@@ -72,6 +72,7 @@
 </head>
 <body>
 <div id="viewer"></div>
+<div id="loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#666;font-size:15px;z-index:1;pointer-events:none">Loading map&hellip;</div>
 <div id="tint"></div>
 <canvas id="overlay"></canvas>
 
@@ -141,7 +142,8 @@ function imgToScreen(x,y){
 function pxPerM(){
   var a=viewer.viewport.viewportToImageCoordinates(new OpenSeadragon.Point(0,0));
   var b=viewer.viewport.viewportToImageCoordinates(new OpenSeadragon.Point(0.01,0));
-  return Math.abs(b.x-a.x)/0.01/PPM; // screen px per metre, approx via 1% viewport width
+  var imgPerViewport=Math.abs(b.x-a.x)/0.01; // image px per full viewport width
+  return (viewer.element.clientWidth/imgPerViewport)*PPM; // screen px per metre
 }
 
 /* ---------- state ---------- */
@@ -213,7 +215,10 @@ function fetchWx(){
     else if(golden) tint.style.background="rgba(255,170,60,0.12)";
     else if(c.cloud_cover>=80) tint.style.background="rgba(90,100,125,0.16)";
     else tint.style.background="transparent";
-  }).catch(function(){document.getElementById("wx-main").textContent="Weather unavailable"});
+  }).catch(function(){
+    document.getElementById("wx-main").textContent="Weather unavailable — retrying…";
+    setTimeout(fetchWx,5000);
+  });
 }
 
 /* ---------- planes ---------- */
@@ -331,7 +336,7 @@ fetchWx(); fetchPlanes();
 setInterval(fetchWx,15*60*1000);
 setInterval(fetchPlanes,60*1000);
 setInterval(renderPlanesPanel,30*1000);
-viewer.addHandler("open",function(){requestAnimationFrame(draw)});
+viewer.addHandler("open",function(){var l=document.getElementById("loading");if(l)l.remove();requestAnimationFrame(draw)});
 viewer.addHandler("open-failed",function(){document.getElementById("title").insertAdjacentHTML("beforeend","<p>Map image failed to load.</p>")});
 })();
 </script>
