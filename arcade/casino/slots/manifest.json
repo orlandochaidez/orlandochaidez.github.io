@@ -1,12 +1,12 @@
 {
- "source": "../site-tmp",
- "generatedAt": "2026-12-07T23:40:25.525Z",
+ "source": "../site-golive",
+ "generatedAt": "2026-12-08T00:21:28.281Z",
  "games": {
   "dragon-fortune": {
    "source": "arcade/lucky-lights-slots",
    "files": 42,
    "sourceIndexSha256": "1f14f8785a3554640e596aafa5c27f3eaaa2ef7af96185c02ebc70d5de2d8288",
-   "copyIndexSha256": "cb0374df11b1ca769990f09765f737d6cf53655bb1cd214e1a7ef3fa1bf31fb9",
+   "copyIndexSha256": "8504ede5481106adb2a525fe61b528f1caf4bd99fe5eaa4b998b740cedbb7286",
    "fileHashes": {
     "assets/audio/bonus_trigger.mp3": "7ac2f496b687b9ce44f3b87b608f765c8c51a17c9604e5e84a6f37c3280b1be0",
     "assets/audio/coin_collect.mp3": "f7755c5da8f815b1de73d0349f0da681bb2a03376075e656c0443ef51245ea56",
@@ -56,7 +56,7 @@
    "source": "arcade/sirena-bonita-slots",
    "files": 42,
    "sourceIndexSha256": "623825bf9c5be0e56586c49b2e524884e602d44280a180784a23a73a1dcd9574",
-   "copyIndexSha256": "1fb00cb22422429daa178a5c3e725494194aa2a39b1b4281a47c8ace2790aca0",
+   "copyIndexSha256": "fe4a9853bb3e3c80cb95eda78231b4b5a26be48fc34393f8e3b19f59f96ed670",
    "fileHashes": {
     "assets/audio/bonus_trigger.mp3": "b157e11f682c0309d08d2aa8d01327a5d02bfebe4503359a95edb1cdae731fed",
     "assets/audio/coin_collect.mp3": "c0e88e1706efdf5cc1dd34dc5f81eb08afdb684ec7fbbd2acd319a66db9b1df5",
