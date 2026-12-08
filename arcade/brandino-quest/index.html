@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Brandino Quest — Cavern of the Steel Mill Wizard</title>
+<meta name="description" content="A typed-commands text adventure: Brandino, wizards, a dragon, and Mom's grocery list in Youngstown, Ohio. Type anything.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:#000;color:#55ff55;font-family:"Courier New",ui-monospace,monospace;touch-action:manipulation}
+  .wrap{width:min(640px,100%);margin:0 auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+  h1{font-size:19px;margin:2px 0 2px;color:#55ffff;letter-spacing:1px;text-align:center}
+  .sub{color:#ff55ff;text-align:center;font-size:12px;margin-bottom:8px}
+  .hud{display:flex;gap:6px;margin-bottom:8px}
+  .hud div{flex:1;border:2px solid #00aaaa;color:#ffff55;text-align:center;padding:4px 2px;font-size:12px;font-weight:bold}
+  #scene{border:3px solid #aa00aa;background:#0000aa22;text-align:center;font-size:52px;padding:10px 4px 6px;line-height:1.15}
+  #scene small{display:block;font-size:13px;color:#55ffff;letter-spacing:2px;margin-top:4px}
+  #log{height:42dvh;overflow-y:auto;border:2px solid #00aa00;padding:10px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;background:#010a01}
+  #log .you{color:#ffff55}
+  #log .sys{color:#55ffff}
+  #log .bad{color:#ff5555}
+  #log .good{color:#aaffaa}
+  #chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  #chips button{background:#001a1a;color:#55ffff;border:2px solid #00aaaa;font-family:inherit;font-size:13px;padding:7px 10px;cursor:pointer}
+  #chips button:active{background:#00aaaa;color:#000}
+  .inputrow{display:flex;gap:6px;position:sticky;bottom:8px}
+  #cmd{flex:1;background:#000;color:#ffff55;border:3px solid #ffff55;font-family:inherit;font-size:17px;padding:12px 10px;outline:none;min-width:0}
+  #cmd::placeholder{color:#777722}
+  #send{background:#aa00aa;color:#fff;border:3px solid #ff55ff;font-family:inherit;font-weight:bold;font-size:16px;padding:0 18px;cursor:pointer}
+  footer{color:#008800;font-size:11px;text-align:center;margin-top:10px}
+  footer a{color:#55ffff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>BRANDINO QUEST</h1>
+  <div class="sub">~ Cavern of the Steel Mill Wizard ~ Youngstown, Ohio ~</div>
+  <div class="hud">
+    <div>📍 <span id="hudRoom">Mom's Kitchen</span></div>
+    <div>💵 $<span id="hudCash">20</span></div>
+    <div>⭐ <span id="hudScore">0</span></div>
+    <div>🌀 CHAOS <span id="hudChaos">0</span></div>
+  </div>
+  <div id="scene">🏠🧊🧙‍♂️<small>MOM'S KITCHEN</small></div>
+  <div id="log"></div>
+  <div id="chips"></div>
+  <form class="inputrow" id="form">
+    <input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type anything... (try: talk to mom)">
+    <button id="send" type="submit">➤</button>
+  </form>
+  <footer>Type HELP for ideas. The game improvises. · <a href="../index.html">← all games</a></footer>
+</div>
+<script>
+'use strict';
+/* ===== BRANDINO QUEST — typed text adventure with an improvisation engine =====
+   No server, no API key: a local intent parser + world sim that reacts to
+   creative commands (moods, chaos, consequences) instead of "I don't understand." */
+const SAVE_KEY='brandino-quest-v1';
+const ITEMS={
+  list:{name:"Mom's grocery list",ico:'📝',desc:'Milk. Eggs. Hot sauce. In Mom handwriting, which means it is law.'},
+  milk:{name:'milk',ico:'🥛',price:4,desc:'A gallon of milk. Cold as the wizard\'s heart.'},
+  eggs:{name:'eggs',ico:'🥚',price:5,desc:'A dozen eggs. Handle like they owe you money: carefully.'},
+  hotsauce:{name:'hot sauce',ico:'🌶️',price:3,desc:'Youngstown-grade hot sauce. Legally a thermal weapon in three counties.'},
+  beer:{name:'beer',ico:'🍺',price:6,desc:'A cold one. Currency of the factory dock.'},
+  pod:{name:'thermal pod',ico:'🔥',desc:'A humming thermal pod from the knife factory. Warm to the touch. Wizard-melting grade.'},
+  knife:{name:'factory knife',ico:'🔪',desc:'Fresh off the sharpening line. Brandino is not supposed to take these home.'},
+  chain:{name:'gold chain',ico:'⛓️',desc:'Brandino\'s gold chain. The ponytail is load-bearing too.'},
+};
+const ROOMS={
+  kitchen:{name:"Mom's Kitchen",scene:'🏠🧊👩',desc:'You are standing in Mom\'s kitchen in Youngstown, Ohio. The pipes are frozen solid. Mom is giving you THE look. Something magical and stupid has happened to this town, and somehow it is your problem.\nMom says: "Brandino. Store. NOW. And figure out why my sink is an ice sculpture."',
+    exits:{out:'street',street:'street',outside:'street'}},
+  street:{name:"Brandino's Street",scene:'🏘️❄️🏭',desc:'Your street, frozen over. The liquor store glows east, the knife factory hums north, Shotz bar sits west next to the permanently-locked West Side Bowl, and the old steel mill looms south, iced up like a wedding cake.',
+    exits:{home:'kitchen',kitchen:'kitchen',liquor:'liquor',store:'liquor',factory:'factory',mill:'millgate',shotz:'shotz',bar:'shotz'}},
+  liquor:{name:'Liquor Store',scene:'🏪🍺🧊',desc:'The liquor store. Parker Lopez is behind the counter, wearing a coat indoors because the heat is frozen too. Shelves of milk, eggs, hot sauce, and beer.',
+    exits:{out:'street',street:'street'}},
+  factory:{name:'Knife Factory Dock',scene:'🏭🔪🚬',desc:'The knife sharpening factory loading dock. Eddie Compton is out here on break, guarding a crate of humming thermal pods like they are his children.',
+    exits:{out:'street',street:'street'}},
+  shotz:{name:'Shotz Bar',scene:'🍻🎵❄️',desc:'Shotz. The jukebox only plays one song now because the other buttons froze. The bartender nods at you like you are a regular, because you are.',
+    exits:{out:'street',street:'street'}},
+  millgate:{name:'Steel Mill Gate',scene:'🏭🧊🚧',desc:'The old steel mill gate. Ice everywhere, shaped almost like warning signs. A frozen sign reads: NO WIZARDS. Someone scratched under it: "too late lol".',
+    exits:{street:'street',north:'street',in:'mill',mill:'mill',inside:'mill'}},
+  mill:{name:'Inside the Steel Mill',scene:'🧙‍♂️🧊⚙️',desc:'Inside the mill. A wall of magical ice blocks the furnace room. THE ICE WIZARD OF THE MAHONING stands before it, ice scepter raised, surrounded by the carcasses of slain ice dwarfs. (Union dwarfs. Very sad.)',
+    exits:{out:'millgate',gate:'millgate',furnace:'lair',lair:'lair'}},
+  lair:{name:'The Furnace Room',scene:'🐉🔥🏭',desc:'The furnace room. A DRAGON the size of a city bus is curled around the great furnace, asleep and lightly frosted. This is Smokestack, the Youngstown dragon. He used to keep the whole town warm.',
+    exits:{out:'mill',mill:'mill'}},
+};
+let S=freshState();
+function freshState(){return{room:'kitchen',inv:['chain'],cash:20,score:0,chaos:0,turns:0,
+  flags:{},moods:{mom:0,parker:0,eddie:0,wizard:0,dragon:0},awaitingMelt:false,won:false,seen:{}};}
+try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const p=JSON.parse(raw);if(p&&p.room&&ROOMS[p.room])S=Object.assign(freshState(),p);}}catch(e){}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+const has=i=>S.inv.includes(i);
+const groceries=()=>['milk','eggs','hotsauce'].filter(has);
+function addScore(n,why){S.score+=n;return '\n⭐ +'+n+' points'+(why?' — '+why:'');}
+function chaos(n){S.chaos+=n;return n>0?'\n🌀 Chaos +'+n:'';}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+
+/* ===== parser: synonyms + fuzzy matching so typing feels human ===== */
+const VERBS={go:'go',walk:'go',head:'go',enter:'go',visit:'go',run:'go',
+ look:'look',examine:'look',inspect:'look',check:'look',read:'look',x:'look',l:'look',
+ take:'take',grab:'take',get:'take',pickup:'take',steal:'take',
+ drop:'drop',leave:'drop',talk:'talk',speak:'talk',ask:'talk',chat:'talk',say:'say',yell:'say',shout:'say',
+ buy:'buy',pay:'buy',give:'give',hand:'give',trade:'give',show:'give',
+ throw:'throw',toss:'throw',chuck:'throw',melt:'melt',attack:'attack',hit:'attack',fight:'attack',punch:'attack',kick:'attack',stab:'attack',kill:'attack',slay:'attack',
+ hug:'hug',kiss:'hug',compliment:'hug',praise:'hug',insult:'insult',mock:'insult',roast:'insult',
+ eat:'eat',drink:'eat',use:'use',open:'open',wake:'wake',poke:'wake',sing:'sing',dance:'sing',
+ sleep:'sleep',nap:'sleep',help:'help',inventory:'inv',inv:'inv',i:'inv',score:'score',save:'save',reset:'reset',restart:'reset',
+ work:'work',shift:'work',dance2:'sing',cry:'emote',laugh:'emote',flex:'emote',pray:'emote',smoke:'emote'};
+const NOUNS={mom:'mom',mother:'mom',mama:'mom',parker:'parker',lopez:'parker',eddie:'eddie',compton:'eddie',
+ wizard:'wizard',dragon:'dragon',smokestack:'dragon',bartender:'bartender',
+ milk:'milk',eggs:'eggs',egg:'eggs',hotsauce:'hotsauce',sauce:'hotsauce',beer:'beer',pod:'pod',thermal:'pod',
+ knife:'knife',chain:'chain',list:'list',groceries:'groceries',grocery:'groceries',jukebox:'jukebox',
+ ice:'ice',wall:'ice',scepter:'scepter',furnace:'furnace',dwarfs:'dwarfs',dwarves:'dwarfs',bowl:'bowl',sink:'sink',pipes:'sink'};
+function lev(a,b){const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++)d[i]=[i];for(let j=0;j<=n;j++)d[0][j]=j;
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n];}
+function fuzzy(word,dict){if(dict[word])return dict[word];const maxD=word.length>=5?2:word.length>=3?1:0;let best=null,bd=maxD+1;
+ for(const k in dict){const dd=lev(word,k);if(dd<bd){bd=dd;best=dict[k];}}return bd<=maxD?best:null;}
+function parse(raw){
+  const text=' '+raw.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()+' ';
+  const words=text.trim().split(' ').filter(w=>!['the','a','an','to','at','with','on','in','of','please','brandino'].includes(w));
+  let verb=null,noun=null,dir=null;
+  const dirs=['north','south','east','west','out','inside','home','liquor','store','factory','mill','shotz','bar','kitchen','street','furnace','lair','gate'];
+  for(const w of words){if(!verb&&VERBS[w])verb=VERBS[w];if(!noun&&NOUNS[w])noun=NOUNS[w];if(!dir&&dirs.includes(w))dir=w;}
+  for(const w of words){if(VERBS[w]||NOUNS[w])continue;
+    if(!verb)verb=fuzzy(w,VERBS);else if(!noun)noun=fuzzy(w,NOUNS);}
+  if(words.length===1&&dirs.includes(words[0])){verb='go';dir=words[0];}
+  if(text.includes('hot sauce'))noun='hotsauce';
+  if(text.includes('thermal pod'))noun='pod';
+  if(text.includes('grocery list'))noun='list';
+  return{verb:verb,noun:noun,dir:dir,words:words,text:text};
+}
+function roomDesc(){
+  const r=ROOMS[S.room];let out=r.desc;
+  if(S.room==='mill'&&S.flags.iceMelted)out='Inside the mill. The ice wall is a puddle with ambitions. The furnace room is open to the south — er, the furnace. Go: furnace.';
+  if(S.room==='lair'&&S.flags.dragonAwake)out='The furnace room. Smokestack the dragon is awake, warm, and roasting marshmallows on the furnace he just relit. The whole mill hums.';
+  const exits=Object.keys(r.exits).filter((v,i,a)=>a.indexOf(v)===i);
+  out+='\n🧭 Exits: '+exits.join(', ');
+  return out;
+}
+function npcHere(){return{kitchen:'mom',liquor:'parker',factory:'eddie',shotz:'bartender',mill:'wizard',lair:'dragon'}[S.room]||null;}
+function moodWord(n){return n>=2?'loves you':n===1?'likes you':n===0?'neutral':n===-1?'annoyed':'furious';}
+
+/* ===== story beats ===== */
+function meltWizard(withWhat){
+  if(S.flags.iceMelted)return 'The wizard is already a puddle and a memory. The ice wall is gone.';
+  if(withWhat==='pod'&&has('pod')){
+    S.inv=S.inv.filter(i=>i!=='pod');S.flags.iceMelted=true;S.awaitingMelt=false;
+    return 'You throw the thermal pod. It lands at the wizard\'s feet and goes off like a tiny sun.\nThe Ice Wizard of the Mahoning shrieks, "MY ONE WEAKNESS: SPECIFIED HEAT!" and melts into a puddle wearing a hat. The ice wall collapses into slush.\nThe furnace room is open. Go: furnace.'+addScore(50,'wizard melted, thermal-pod style');
+  }
+  if(withWhat==='hotsauce'&&has('hotsauce')){
+    S.inv=S.inv.filter(i=>i!=='hotsauce');S.flags.iceMelted=true;S.awaitingMelt=false;
+    return 'You throw the hot sauce. The bottle shatters on the wizard\'s robe.\nHe licks one drop. His eyes go wide. "OH. OH NO. THAT\'S THE YOUNGSTOWN STUFF."\nHe melts from the inside out, screaming about dairy. The ice wall slumps into slush. (Mom still needs hot sauce, genius.)'+addScore(50,'wizard melted, hot-sauce style')+chaos(2);
+  }
+  if(withWhat==='pod')return 'You do not have a thermal pod. Eddie at the knife factory dock has a crate of them. He can be bribed. Eddie can always be bribed.';
+  if(withWhat==='hotsauce')return 'You do not have hot sauce. Parker sells it at the liquor store for $3.';
+  return 'That does not melt a wizard. Think hotter. Thermal. Pod-shaped, maybe.';
+}
+function wakeDragon(how){
+  if(S.flags.dragonAwake)return 'Smokestack is already awake and toasty. He offers you a marshmallow.';
+  S.flags.dragonAwake=true;
+  const sweet=S.moods.dragon>=1||how==='hug'||how==='sing';
+  let out=(how==='sing'?'You sing to the dragon. It is not good. It is, however, heartfelt, and dragons respect that.\n':
+    how==='hug'?'You hug the dragon\'s snout. One giant eye opens. "…Brandino? You smell like hair gel and loyalty."\n':
+    how==='hotsauce'?'You wave hot sauce under the dragon\'s nose. His nostrils flare. "IS THAT THE YOUNGSTOWN STUFF?"\n':
+    'You poke the dragon. A sound like a garage door opening rolls out of him.\n');
+  out+='Smokestack stretches, shakes off the frost, and breathes a long, lazy river of fire into the furnace.\nThe mill ROARS back to life. All over Youngstown, pipes thaw, radiators clank, and somebody\'s grandma yells "FINALLY."\nSmokestack says: "Tell your mom I said hi. And bring those groceries home before she thaws out and comes looking for you."';
+  return out+addScore(50,'dragon awake, town thawed')+(sweet?addScore(10,'you were nice to the dragon'):'');
+}
+function talkTo(who){
+  if(who==='mom'){
+    if(!has('list')&&!S.flags.gotList){S.flags.gotList=true;S.inv.push('list');
+      return 'Mom hands you the grocery list like it is a royal decree.\n"Milk, eggs, hot sauce. And Brandino — the wizard froze the mill, the dragon\'s asleep, the pipes are ice. Fix it. You\'re a grown man living in my house."\n📝 Got: Mom\'s grocery list.'+addScore(5,'quest accepted (no choice)');}
+    if(groceries().length===3&&S.flags.dragonAwake)return endGame();
+    if(groceries().length===3)return 'Mom eyes the groceries. "Good. Now why is my sink still a glacier, Brandino? Mill. Dragon. GO."';
+    return pick(['Mom: "Store. Groceries. Wizard. Dragon. In that order or any order, just GO."',
+      'Mom: "Parker at the liquor store has everything on the list. Eddie at the factory owes you a favor. Use your brain, I paid for it."',
+      'Mom: "Your cousin has a house. A HOUSE, Brandino." (This is not a hint. This is just Mom.)']);
+  }
+  if(who==='parker'){
+    if(!S.flags.metParker){S.flags.metParker=true;
+      return 'Parker Lopez leans on the counter. "Brandino. Let me guess — Mom, list, frozen town, wizard. The usual Tuesday."\n"Milk $4, eggs $5, hot sauce $3, beer $6. Type BUY MILK and so on. Cash only, the card reader froze."';}
+    return pick(['Parker: "Eddie\'s been asking for a beer since the freeze. Man\'s thirsty. Man\'s got thermal pods. Connect the dots."',
+      'Parker: "Wizard melted my slushie machine. MY slushie machine, Brandino. End him."',
+      'Parker: "You hear the dragon snoring from the mill? Whole street vibrates. Cute, honestly."']);
+  }
+  if(who==='eddie'){
+    if(has('pod'))return 'Eddie: "You melt that wizard yet? Tell him Eddie Compton sends his regards and a thermal pod."';
+    if(S.flags.eddieBeer)return 'Eddie is happily drinking your beer. The thermal pods are right there. TAKE POD, Brandino.';
+    return 'Eddie Compton guards the thermal pod crate. "Brandino. These pods? Company property. Very warm company property."\n"Bring me a cold beer from Parker\'s and one of these bad boys walks away with you. I saw nothing."';
+  }
+  if(who==='wizard'){
+    if(S.flags.iceMelted)return 'The wizard is a puddle. The puddle says nothing. Rude.';
+    return 'The Ice Wizard of the Mahoning sneers. "Brandino. Your mother\'s pipes are MINE. Your dragon sleeps. Your town is a popsicle."\n"You cannot melt me. Nobody has ever specified HOW."';
+  }
+  if(who==='dragon')return S.flags.dragonAwake?'Smokestack: "Groceries. Mom. Home. I believe in you, little ponytail man."':wakeDragon('talk');
+  if(who==='bartender')return 'The bartender slides you a water. "On the house. Everything else is frozen. Even the ice is frozen, which feels redundant."';
+  return 'There is nobody here by that name. Youngstown is small, but not that small.';
+}
+function endGame(){
+  if(S.won)return 'You already saved Youngstown. Mom is making dinner. You win forever.';
+  S.won=true;S.inv=S.inv.filter(i=>!['milk','eggs','hotsauce','list'].includes(i));
+  const rank=S.score>=130?'LEGEND OF YOUNGSTOWN':S.score>=100?'HERO OF THE MAHONING':S.score>=70?'LOCAL MENACE (AFFECTIONATE)':'MOM\'S FAVORITE (TODAY)';
+  return 'You hand Mom the groceries: milk, eggs, hot sauce. The sink runs warm. The radiator clanks like applause.\nMom looks at you for a long moment.\n"…Good boy, Brandino. Dinner\'s at six. Wash your hands, you smell like dragon."\n\n🏆 YOU WIN! Youngstown is thawed, the wizard is soup, the dragon is your friend, and Mom is proud.\nFinal score: '+S.score+' · Chaos: '+S.chaos+' · Turns: '+S.turns+'\nRank: '+rank+'\n(Type RESET to play again, or keep wandering — the town is yours.)'+addScore(25,'groceries delivered');
+}
+
+/* ===== the improvisation engine: creative commands change the world ===== */
+function improvise(p,raw){
+  const who=npcHere();
+  const target=p.noun;
+  // social verbs on whoever is here
+  if(['hug','insult','sing','attack','eat','throw','use','open','wake'].includes(p.verb)||!p.verb){
+    const person=(target&&['mom','parker','eddie','wizard','dragon','bartender'].includes(target))?target:who;
+    if(p.verb==='hug'&&person){
+      if(person==='dragon'&&!S.flags.dragonAwake)return wakeDragon('hug');
+      S.moods[person]=(S.moods[person]||0)+1;
+      return pick(['You hug '+person+'. It is awkward. It is also, somehow, exactly what Youngstown needed.',
+        person+' stiffens, then relaxes. "…Okay. Okay, Brandino."'])+' ('+person+' '+moodWord(S.moods[person])+' now.)'+chaos(1);
+    }
+    if(p.verb==='insult'&&person){
+      S.moods[person]=(S.moods[person]||0)-1;
+      if(person==='mom')return 'You insult Mom. The temperature in the kitchen drops ten degrees and it is NOT the wizard.\nMom: "Excuse me?"\nYou apologize at a speed science cannot measure.'+chaos(3);
+      if(person==='wizard')return 'You roast the wizard\'s robe, hat, and whole ice aesthetic. He gasps. "MY AESTHETIC?!" The ice wall cracks a little from pure embarrassment.'+chaos(2);
+      return 'You insult '+person+'. '+person+' will remember this. Youngstown always remembers.'+chaos(2);
+    }
+    if(p.verb==='attack'){
+      if(person==='wizard'&&!S.flags.iceMelted)return 'You charge the wizard. He raises the ice scepter. "Your hesitancy has cost you dearly, Brandino."\nYou freeze mid-punch for exactly one (1) embarrassing minute, then thaw. Mom would be furious. Think HOTTER.'+chaos(2);
+      if(person==='dragon')return 'You punch a dragon. The dragon does not wake up, but your hand files a formal complaint.'+chaos(2);
+      if(person)return 'You swing on '+person+'. '+person+' sidesteps like this happens every week. Because it does.'+chaos(2);
+      return 'You attack the air. The air wins on points.'+chaos(1);
+    }
+    if(p.verb==='sing'){
+      if(S.room==='lair'&&!S.flags.dragonAwake)return wakeDragon('sing');
+      if(S.room==='shotz')return 'You sing along with the jukebox. The whole bar joins in. Somewhere, a pipe thaws out of respect.'+addScore(5,'bar singalong')+chaos(1);
+      return 'You sing. A neighbor bangs on the wall in rhythm. Youngstown has culture.'+chaos(1);
+    }
+    if(p.verb==='eat'){
+      if(target&&has(target)&&ITEMS[target]){S.inv=S.inv.filter(i=>i!==target);
+        return 'You eat/drink the '+ITEMS[target].name+'. It is gone. If Mom needed that, you are in trouble.'+chaos(2);}
+      return 'You eat some snow. Tastes like Youngstown and decisions.'+chaos(1);
+    }
+    if(p.verb==='throw'&&target&&has(target)){
+      if(S.room==='mill'&&(target==='pod'||target==='hotsauce'))return meltWizard(target);
+      S.inv=S.inv.filter(i=>i!==target);
+      return 'You throw the '+ITEMS[target].name+' into the snow. It is gone. The snow accepts your offering.'+chaos(2);
+    }
+    if(p.verb==='wake'&&S.room==='lair')return wakeDragon('poke');
+  }
+  if(p.verb==='emote')return pick(['Brandino does that. Iconic.','The ponytail sways with emotion.','Somewhere, Mom senses a disturbance.'])+chaos(1);
+  if(p.verb==='sleep'){
+    if(S.room==='kitchen')return 'You nap on Mom\'s couch for twenty minutes. You dream of a thermal pod. Wake up, hero.';
+    return 'You cannot sleep here. The cold would unionize against you.';
+  }
+  if(p.verb==='work'){
+    if(S.room==='factory'){S.cash+=15;return 'You work a quick shift sharpening knives. Eddie slips you $15 and pretends it is not happening. 💵 Cash: $'+S.cash;}
+    if(S.room==='liquor'){S.cash+=10;return 'You stock shelves for Parker for an hour. $10, cash. 💵 Cash: $'+S.cash;}
+    return 'No shifts here. Your jobs are the knife factory and Parker\'s store, remember?';
+  }
+  if(!p.verb&&p.words.length){
+    // totally freeform: the narrator rolls with it
+    return pick([
+      'You try "'+raw.trim()+'". Youngstown watches. Youngstown judges. Youngstown, honestly, respects the attempt.',
+      '"'+raw.trim()+'" — bold. The frozen town creaks in response. Nothing breaks. This time.',
+      'Brandino attempts it with full confidence and zero plan. The ponytail believes. The world does not change, but morale does.'])+chaos(1)+'\n(Try HELP for verbs the town understands, or keep being weird — chaos is tracked.)';
+  }
+  return 'The town considers "'+raw.trim()+'" and shrugs. Try HELP.';
+}
+function cmd(rawInput){
+  const raw=String(rawInput||'').trim();if(!raw)return '';
+  S.turns++;const p=parse(raw);let out='';
+  // answering the wizard's question, Big-style
+  if(S.awaitingMelt&&S.room==='mill'){
+    if(p.noun==='pod'||p.noun==='hotsauce'){out=meltWizard(p.noun);save();render();return out;}
+    if(p.verb&&p.verb!=='melt')S.awaitingMelt=false;
+  }
+  if(p.text.includes('xyzzy'))out='A hollow voice says: "Wrong game, Brandino."'+chaos(1);
+  else if(p.verb==='help')out='HOW TO PLAY: type what Brandino does. Examples:\n• TALK TO MOM · BUY MILK · GIVE BEER TO EDDIE · TAKE POD\n• GO LIQUOR / GO FACTORY / GO MILL / GO HOME (or just: liquor, factory, mill, home)\n• MELT WIZARD · THROW THERMAL POD · WAKE DRAGON\n• LOOK · INVENTORY · SCORE · RESET\nAnd the fun part: type ANYTHING. Hug the dragon. Roast the wizard. Sing at Shotz. The town reacts, moods change, chaos is tracked. There is no "I don\'t understand" in Youngstown.';
+  else if(p.verb==='reset'){S=freshState();out='New game. The town freezes again. Mom is already yelling.\n\n'+roomDesc();}
+  else if(p.verb==='inv')out='🎒 Brandino is carrying: '+(S.inv.length?S.inv.map(i=>ITEMS[i].ico+' '+ITEMS[i].name).join(', '):'nothing but confidence')+'\n💵 Cash: $'+S.cash+'\n🛒 Groceries: '+groceries().length+'/3'+(has('list')?' (list: milk, eggs, hot sauce)':'');
+  else if(p.verb==='score')out='⭐ Score: '+S.score+' · 🌀 Chaos: '+S.chaos+' · Turns: '+S.turns+'\nMoods: '+Object.keys(S.moods).map(k=>k+' '+moodWord(S.moods[k])).join(', ');
+  else if(p.verb==='save'){save();out='Saved. Brandino\'s progress is safe in this browser.';}
+  else if(p.verb==='look'&&!p.noun)out=roomDesc();
+  else if(p.verb==='look'&&p.noun){
+    if(ITEMS[p.noun]&&has(p.noun))out=ITEMS[p.noun].ico+' '+ITEMS[p.noun].desc;
+    else if(p.noun==='ice')out=S.flags.iceMelted?'A puddle. Formerly a wall. Formerly a wizard.':'A wall of magical ice. It hums. It needs heat — specified heat.';
+    else if(p.noun==='dwarfs')out='Slain ice dwarfs. A tiny frozen sign: "LOCAL 330 — WE TRIED." Pour one out.';
+    else if(p.noun==='bowl')out='West Side Bowl. Locked since forever. The lock is not even frozen. It is just locked. It is a whole thing.';
+    else if(p.noun==='jukebox')out='The jukebox plays one song on loop. Sing along? (SING)';
+    else if(p.noun==='sink')out=S.flags.dragonAwake?'Warm water runs. Mom is pleased.':'Frozen solid. A tiny ice sculpture of your failures.';
+    else out=talkTo(p.noun)==='There is nobody here by that name. Youngstown is small, but not that small.'?'You look at the '+p.noun+'. It looks back.':'You look at '+p.noun+'. '+(npcHere()===p.noun?'They are right here. TALK TO them.':'They are not here.');
+  }
+  else if(p.verb==='go'||(!p.verb&&p.dir)){
+    const dest=p.dir||p.words[p.words.length-1];
+    if(dest==='bowl'||p.noun==='bowl')out='West Side Bowl is locked. It has always been locked. It will always be locked. Brandino accepts this.';
+    else if(ROOMS[S.room].exits[dest]){
+      const target=ROOMS[S.room].exits[dest];
+      if(target==='lair'&&!S.flags.iceMelted)out='The ice wall blocks the furnace room. The wizard smirks. "Specify your heat, Brandino." (MELT WIZARD)';
+      else{S.room=target;out=roomDesc();}
+    }
+    else out='You cannot go "'+dest+'" from here. Exits: '+Object.keys(ROOMS[S.room].exits).join(', ');
+  }
+  else if(p.verb==='talk'||p.verb==='say'){
+    const who=p.noun||npcHere();
+    out=who?talkTo(who):'You talk to yourself. Brandino does this. It helps.';
+  }
+  else if(p.verb==='buy'){
+    if(S.room!=='liquor')out='Nothing to buy here. Parker\'s liquor store has the goods.';
+    else if(!p.noun||!ITEMS[p.noun]||!ITEMS[p.noun].price)out='Parker: "Milk $4, eggs $5, hot sauce $3, beer $6. Pick one, Brandino."';
+    else if(has(p.noun))out='Parker: "You already got '+ITEMS[p.noun].name+'. Mom does not need two."';
+    else if(S.cash<ITEMS[p.noun].price)out='Parker: "That\'s $'+ITEMS[p.noun].price+'. You got $'+S.cash+'. Work a shift at the factory, hero."';
+    else{S.cash-=ITEMS[p.noun].price;S.inv.push(p.noun);
+      out='Parker rings up the '+ITEMS[p.noun].name+'. '+ITEMS[p.noun].ico+' Got it. 💵 Cash left: $'+S.cash;
+      if(groceries().length===3)out+='\n🛒 That is the whole list! Mom will be thrilled. Eventually. After the wizard thing.';}
+  }
+  else if(p.verb==='take'){
+    if(p.noun==='pod'&&S.room==='factory'){
+      if(has('pod'))out='You already have the thermal pod. It hums against your leg.';
+      else if(S.flags.eddieBeer){S.inv.push('pod');out='You take the thermal pod. Eddie looks at the sky. "Never saw it. Never saw you." 🔥 Got: thermal pod.'+addScore(10,'thermal pod acquired');}
+      else out='Eddie blocks the crate. "Beer first, Brandino. Parker\'s. Cold one. Then we talk pods."';
+    }
+    else if(p.noun==='knife'&&S.room==='factory'){if(has('knife'))out='One factory knife is enough trouble.';else{S.inv.push('knife');out='You pocket a factory knife. Eddie pretends not to notice. 🔪';}}
+    else if(p.noun==='list'&&S.room==='kitchen')out=talkTo('mom');
+    else if(p.noun&&ITEMS[p.noun])out='The '+ITEMS[p.noun].name+' is not just lying around here. '+(ITEMS[p.noun].price?'BUY it at Parker\'s.':'');
+    else out='There is nothing like that to take here.';
+  }
+  else if(p.verb==='give'){
+    if(p.noun==='beer'&&S.room==='factory'&&has('beer')){
+      S.inv=S.inv.filter(i=>i!=='beer');S.flags.eddieBeer=true;S.moods.eddie+=1;
+      out='You hand Eddie the cold beer. He cracks it with his teeth like a man who has done this professionally.\n"Brandino. You beautiful ponytail. Take a thermal pod. TAKE POD."'+addScore(10,'Eddie bribed, correctly');
+    }
+    else if((p.noun==='groceries'||p.noun==='milk'||p.noun==='eggs'||p.noun==='hotsauce')&&S.room==='kitchen'){
+      if(groceries().length===3&&S.flags.dragonAwake)out=endGame();
+      else if(groceries().length===3)out='Mom: "Groceries, good. Frozen town, bad. Mill, Brandino."';
+      else out='Mom counts: '+groceries().length+' of 3. "Milk. Eggs. Hot sauce. It is a list, not a riddle."';
+    }
+    else if(p.noun==='hotsauce'&&S.room==='lair'&&has('hotsauce'))out=wakeDragon('hotsauce');
+    else if(p.noun&&has(p.noun))out='Nobody here wants the '+ITEMS[p.noun].name+' right now. Youngstown is picky.';
+    else out='You do not have that to give.';
+  }
+  else if(p.verb==='melt'){
+    if(S.room!=='mill')out='Nothing wizard-shaped to melt here.';
+    else if(p.noun==='pod'||p.noun==='hotsauce')out=meltWizard(p.noun);
+    else{S.awaitingMelt=true;out='You point at the wizard. "MELT!"\nThe wizard tilts his head. The game itself asks:\n\n❄️ WHAT DO YOU WANT TO MELT HIM WITH?\n\n(Answer it. You know the answer. Josh knew the answer.)';}
+  }
+  else if(p.verb==='throw'&&(p.noun==='pod'||p.noun==='hotsauce')&&S.room==='mill')out=meltWizard(p.noun);
+  else if(p.verb==='wake'&&S.room==='lair')out=wakeDragon('poke');
+  else if(p.verb==='drop'&&p.noun&&has(p.noun)){S.inv=S.inv.filter(i=>i!==p.noun);out='You drop the '+ITEMS[p.noun].name+'. It sits in the snow, judging you.';}
+  else out=improvise(p,raw);
+  save();render();
+  return out;
+}
+
+/* ===== UI ===== */
+const logEl=document.getElementById('log'),cmdEl=document.getElementById('cmd');
+function print(text,cls){
+  const d=document.createElement('div');if(cls)d.className=cls;d.textContent=text;
+  logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight;
+}
+function chipsFor(){
+  const base=['look','inventory','help'];
+  const byRoom={kitchen:['talk to mom','go street','give groceries to mom'],
+    street:['go liquor','go factory','go mill','go home','go shotz'],
+    liquor:['talk to parker','buy milk','buy eggs','buy hot sauce','buy beer','go street'],
+    factory:['talk to eddie','give beer to eddie','take pod','work','go street'],
+    shotz:['sing','talk to bartender','go street'],
+    millgate:['go mill','go street'],
+    mill:['melt wizard','throw thermal pod','talk to wizard','go furnace'],
+    lair:['wake dragon','hug dragon','sing','talk to dragon','go mill']};
+  return (byRoom[S.room]||[]).concat(base);
+}
+function render(){
+  document.getElementById('hudRoom').textContent=ROOMS[S.room].name;
+  document.getElementById('hudCash').textContent=S.cash;
+  document.getElementById('hudScore').textContent=S.score;
+  document.getElementById('hudChaos').textContent=S.chaos;
+  const sc=document.getElementById('scene');
+  sc.innerHTML=ROOMS[S.room].scene+'<small>'+ROOMS[S.room].name.toUpperCase()+'</small>';
+  const chips=document.getElementById('chips');chips.innerHTML='';
+  chipsFor().forEach(c=>{
+    const b=document.createElement('button');b.type='button';b.textContent=c;
+    b.addEventListener('click',()=>submit(c));chips.appendChild(b);
+  });
+}
+function submit(text){
+  const t=String(text||'').trim();if(!t)return;
+  print('> '+t,'you');
+  const out=cmd(t);
+  print(out,out.includes('YOU WIN')?'good':'');
+}
+document.getElementById('form').addEventListener('submit',e=>{
+  e.preventDefault();const v=cmdEl.value;cmdEl.value='';submit(v);
+});
+print('BRANDINO QUEST','sys');
+print('Youngstown, Ohio. The Ice Wizard of the Mahoning froze the steel mill, put the dragon to sleep, and froze Mom\'s pipes. Mom has a grocery list and zero patience.\nYou are Brandino. Ponytail. Gold chain. Local legend (pending).\nType anything — or tap a suggestion. HELP if you get stuck.','sys');
+print(roomDesc());
+render();
+window.__bq={S:()=>S,cmd:cmd,reset:()=>{S=freshState();save();render();return roomDesc();},ROOMS:ROOMS,ITEMS:ITEMS};
+</script>
+</body>
+</html>
