@@ -35,6 +35,9 @@
   .ticker{flex:1;background:#1b1f27;border:2px solid #333a47;border-radius:8px;padding:9px 11px;font-size:13px;line-height:1.45;color:#c9d2de}
   .ticker b{color:#ffe9a8;display:block;margin-bottom:2px}
   /* floating translucent joystick — blooms wherever the thumb lands */
+  #tb{position:absolute;right:8px;bottom:8px;display:none;flex-direction:column;gap:6px;z-index:7}
+  #tb button{width:40px;height:40px;border-radius:10px;border:2px solid #000;background:rgba(20,24,30,.72);color:#fff;font-size:20px;font-weight:900;padding:0;cursor:pointer;font-family:inherit}
+  #tb button.on{background:#2f8f3f}
   #joy{position:absolute;width:104px;height:104px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(20,26,36,.25);z-index:6;display:none;pointer-events:none;transform:translate(-50%,-50%)}
   #joyKnob{position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.42);border:2px solid rgba(255,255,255,.55);transform:translate(-50%,-50%)}
   .row{display:flex;margin-top:12px}
@@ -55,6 +58,7 @@
   <div class="stage">
     <canvas id="game" width="960" height="640"></canvas>
     <div id="joy"><div id="joyKnob"></div></div>
+    <div id="tb"><button id="bSk" title="Skateboard">🛹</button><button id="bIn" title="Zoom in">＋</button><button id="bOut" title="Zoom out">－</button><button id="bMap" title="Whole map">🗺️</button></div>
   </div>
   <div id="actions"><p class="where" id="actWhere"></p><div class="grid" id="actGrid"></div></div>
   <div id="log"><h3>📓 WHAT HAPPENED</h3><div id="logBody"></div></div>
@@ -62,7 +66,7 @@
     <div class="ticker"><b id="placeName">🏠 Mom's Crib</b><span id="placeText"></span></div>
   </div>
   <div class="row"><select id="busSel" aria-label="Take the bus"><option value="">🚌 Bus anywhere · $1 · 1 hr</option></select><button id="resetBtn">Start over</button></div>
-  <p class="note">Drag anywhere on the game — a floating joystick blooms under your thumb (mouse works too). WASD / arrow keys on desktop. Step on a yellow door mat to go inside. Town is the real Youngstown from the Small Youngstown map: walk, borrow Mom's Buick, or ride the bus.<br>Walk up to furniture, counters, and people to do stuff. Game saves automatically.</p>
+  <p class="note">Drag anywhere on the game — a floating joystick blooms under your thumb (mouse works too). WASD / arrow keys on desktop. Step on a yellow door mat to go inside. Town is the real Youngstown from the Small Youngstown map: walk, skate 🛹, borrow Mom's Buick, or ride the bus. ＋/－ or the mouse wheel zooms, 🗺️ shows the whole map (keys: K skate, M map).<br>Walk up to furniture, counters, and people to do stuff. Game saves automatically.</p>
 </div>
 <script>
 (() => {
@@ -158,7 +162,7 @@
   let actPlace='home';
   function act(id){
     const place=actPlace;
-    if(id==='rtDrive'){ RT.driving=true; const c=rtCar(); P.i=c.x; P.j=c.y; curSpotKey='__force__'; toast='🚗 Driving'; toastT=1.5; return; }
+    if(id==='rtDrive'){ RT.driving=true; RT.skate=false; const c=rtCar(); P.i=c.x; P.j=c.y; curSpotKey='__force__'; toast='🚗 Driving'; toastT=1.5; return; }
     if(id==='rtPark'){ RT.driving=false; const c=rtCar(); P.i=c.x+(Math.cos(c.a)*0-20); P.j=c.y+14; curSpotKey='__force__'; save(); return; }
     switch(id){
       case 'sleep': sleep(); renderHUD(); return;
@@ -699,7 +703,7 @@
   const RT_TILES='../../small-youngstown/map/patch_files/', RT_W=45056, RT_H=27648, RT_TS=510;
   const RTP={"home":{"label":"Mom's Crib","x":9508,"y":8587,"door":[9632,8586]},"factory":{"label":"Knife Factory","x":19959,"y":9364,"door":[19954,9520]},"liquor":{"label":"Liquor Store","x":9884,"y":8935,"door":[9883,8963]},"shotz":{"label":"Shotz","x":4572,"y":9027,"door":[4573,8895]},"bowl":{"label":"Westside Bowl","x":8067,"y":9089,"door":[8074,8957]},"hunan":{"label":"Hunan Express","x":13723,"y":9151,"door":[13718,9199]},"circlek":{"label":"Circle K","x":13470,"y":9403,"door":[13479,9300]},"wedgewood":{"label":"Wedgewood","x":3991,"y":8953,"door":[3992,8833]},"schwebels":{"label":"Schwebel's (abandoned)","x":18540,"y":9591,"door":[18537,9631]},"laterrazza":{"label":"La Terrazza (abandoned)","x":14104,"y":9154,"door":[14091,9279]},"steel":{"label":"Steel Mill (abandoned)","x":25352,"y":9973,"door":[25353,9711]},"ysu":{"label":"YSU","x":34648,"y":6941,"door":[34841,6727]}};
   const RT_EMOJI={home:'🏠',factory:'🔪',liquor:'🍾',shotz:'🍸',bowl:'🎳',hunan:'🥡',circlek:'⛽',wedgewood:'🍕',schwebels:'🍞',laterrazza:'🌮',steel:'🏭',ysu:'🎓'};
-  window.__rtp=RTP; const RT={k:0.8,tiles:new Map(),grid:null,occ:null,driving:false};
+  window.__rtp=RTP; const RT={uz:1,mapView:false,skate:false,k:0.8,tiles:new Map(),grid:null,occ:null,driving:false};
   const ENTRY={}; // where you land inside each building (from the old block's door list)
   function rtAway(k,dist){ const p=RTP[k]; let vx=p.door[0]-p.x, vy=p.door[1]-p.y; const d=Math.hypot(vx,vy)||1; return [p.door[0]+vx/d*dist, p.door[1]+vy/d*dist]; }
   function rtEddie(){ const a=rtAway('factory',26); return [a[0]+46,a[1]]; }
@@ -740,7 +744,7 @@
       if(Math.hypot(P.i-p.door[0],(P.j-p.door[1])*1.4)<20){ const at=ENTRY[k]||[2,2]; switchScene(k,at[0],at[1]); return; } }
   }
   function rtMove(ux,uy,inLen,dt){
-    const car=rtCar(), spd=(RT.driving?30:9)*Math.min(1,inLen);
+    const car=rtCar(), spd=(RT.driving?30:(RT.skate?17:9))*Math.min(1,inLen);
     const nx=P.i+ux*spd*6.4*dt, ny=P.j+uy*spd*4.53*dt, stuck=rtBlocked(P.i,P.j);
     if(stuck||!rtBlocked(nx,P.j)) P.i=nx;
     if(stuck||!rtBlocked(P.i,ny)) P.j=ny;
@@ -771,8 +775,9 @@
     ctx.fillStyle='#ffe9a8'; ctx.fillRect(15,-5,2,3); ctx.fillRect(15,2,2,3);
     ctx.restore(); }
   function drawTown(){
-    const kT=RT.driving?0.42:0.8; RT.k+=(kT-RT.k)*0.08; const k=RT.k;
-    const camX=P.i, camY=P.j-60;
+    const kT=RT.mapView?Math.min(480/RT_W,320/RT_H)*0.98:(RT.driving?0.42:(RT.skate?0.62:0.8))*RT.uz; RT.k+=(kT-RT.k)*0.12; const k=RT.k;
+    let camX=P.i, camY=P.j-60*Math.min(1,k/0.8);
+    if(RT.mapView){ const hw=240/k, hh=160/k; camX=Math.max(Math.min(hw,RT_W/2),Math.min(RT_W-hw,camX)); camY=Math.max(Math.min(hh,RT_H/2),Math.min(RT_H-hh,camY)); }
     ctx.fillStyle='#2d3a2a'; ctx.fillRect(0,0,480,320);
     // tiles: deepest DZI level whose resolution covers the 2x backing store
     const L=16+Math.min(0,Math.ceil(Math.log2(2*k))), ls=Math.pow(2,L-16);
@@ -793,14 +798,18 @@
     for(const r of RT.roam){ peeps.push({y:r.y,f:()=>{ ctx.save(); ctx.translate(r.x,r.y); ctx.scale(1/k,1/k); drawPeep(0,0,r.pal,r.moving?Math.floor(performance.now()/280+r.off)%2:0,r.face<0,1.25); ctx.restore(); }}); }
     peeps.push({y:P.j,f:()=>{ const hid=rtHidden(P.i,P.j); if(hid) ctx.globalAlpha=0.55;
       if(RT.driving) rtCarSprite(P.i,P.j,car.a);
-      else { ctx.save(); ctx.translate(P.i,P.j); ctx.scale(1/k,1/k); drawPeep(0,0,PAL_B,P.moving&&P.frame?1:0,P.face<0,1.25); ctx.restore(); }
+      else { ctx.save(); ctx.translate(P.i,P.j); ctx.scale(1/k,1/k);
+        if(RT.skate){ ctx.fillStyle='#14161c'; ctx.fillRect(-9,-1,3,3); ctx.fillRect(6,-1,3,3); ctx.fillStyle='#c9403d'; ctx.fillRect(-11,-4,22,3); ctx.fillStyle='#f5c542'; ctx.fillRect(-11,-4,3,3); drawPeep(0,-4,PAL_B,0,P.face<0,1.25); }
+        else drawPeep(0,0,PAL_B,P.moving&&P.frame?1:0,P.face<0,1.25);
+        if(k<0.3){ ctx.strokeStyle='#ff4fd8'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(0,-10,16,0,Math.PI*2); ctx.stroke(); }
+        ctx.restore(); }
       ctx.globalAlpha=1; }});
-    peeps.sort((a,b)=>a.y-b.y); for(const p of peeps) p.f();
+    peeps.sort((a,b)=>a.y-b.y); for(const p of peeps) if(k>=0.25||p.y===P.j) p.f();
     ctx.restore();
     // place labels (screen space) + arrows to anything off screen
     ctx.font='bold 10px ui-monospace,monospace'; ctx.textAlign='center';
     for(const key in RTP){ const p=RTP[key], sx=240+(p.x-camX)*k, sy=160+(p.y-camY)*k-22;
-      const txt=(RT_EMOJI[key]||'📍')+' '+p.label;
+      const txt=k<0.25?(RT_EMOJI[key]||'📍'):(RT_EMOJI[key]||'📍')+' '+p.label;
       if(sx>-40&&sx<520&&sy>-10&&sy<340){ const w=ctx.measureText(txt).width+10;
         ctx.fillStyle=SCENES[key]?'rgba(14,26,22,.82)':'rgba(40,40,44,.75)'; ctx.beginPath(); ctx.roundRect(sx-w/2,sy-9,w,15,5); ctx.fill();
         ctx.fillStyle=SCENES[key]?'#ffe9a8':'#b8b8b8'; ctx.fillText(txt,sx,sy+2); }
@@ -812,7 +821,48 @@
     if(toastT>0){ ctx.font='bold 13px ui-monospace,monospace'; const w=ctx.measureText(toast).width+18;
       ctx.fillStyle='rgba(14,26,22,.88)'; ctx.beginPath(); ctx.roundRect(240-w/2,8,w,24,8); ctx.fill();
       ctx.fillStyle='#ffe9a8'; ctx.textAlign='center'; ctx.fillText(toast,240,24); }
+    if(!RT.mapView) drawRadar(); drawSA();
   }
+
+  // ---- San Andreas style HUD: radar bottom-left, clock / money / bars / stars top-right ----
+  function saText(t,x,y,size,fill,align){ ctx.font='900 '+size+'px Impact,"Arial Black",sans-serif'; ctx.textAlign=align||'right';
+    ctx.lineWidth=Math.max(2,size/5); ctx.strokeStyle='#000'; ctx.lineJoin='round'; ctx.strokeText(t,x,y); ctx.fillStyle=fill; ctx.fillText(t,x,y); }
+  function saBar(x,y,w,v,col){ ctx.fillStyle='#000'; ctx.fillRect(x-1,y-1,w+2,8); ctx.fillStyle=col+'55'; ctx.fillRect(x,y,w,6); ctx.fillStyle=col; ctx.fillRect(x,y,w*Math.max(0,Math.min(1,v/100)),6); }
+  function drawSA(){
+    const h=Math.floor(S.hour)%24, m=Math.floor((S.hour%1)*60);
+    // weapon slot: what Brandino is "holding"
+    ctx.fillStyle='rgba(0,0,0,.55)'; ctx.strokeStyle='#000'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(356,26,18,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.font='20px sans-serif'; ctx.textAlign='center'; ctx.fillText(scene==='town'?(RT.driving?'🚗':RT.skate?'🛹':'👊'):'👊',356,33);
+    saText(String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'),474,26,22,'#e8e8e8');
+    saBar(380,32,94,S.health,'#c8202a'); saBar(380,42,94,S.energy,'#3a7bd5');
+    saText('$'+String(Math.max(0,S.cash)).padStart(8,'0'),474,70,20,'#2f8f3f');
+    // wanted level = how mad Mom is
+    const stars=Math.max(0,Math.min(6,Math.round((50-S.mom)/8)));
+    ctx.font='900 15px sans-serif'; ctx.textAlign='right';
+    for(let i=0;i<6;i++){ const x=474-i*15; ctx.lineWidth=3; ctx.strokeStyle='#000'; ctx.strokeText('★',x,88); ctx.fillStyle=i<stars?'#f0c419':'rgba(120,120,120,.55)'; ctx.fillText('★',x,88); }
+  }
+  function drawRadar(){
+    const R=44, cx=56, cy=262, sc=0.06; // 1 radar px = ~2.6 m east-west
+    ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fillStyle='#1d2a1d'; ctx.fill(); ctx.clip();
+    const L=12, ls=1/16;
+    const x0=P.i-R/sc, y0=P.j-R/sc, x1=P.i+R/sc, y1=P.j+R/sc;
+    for(let c=Math.max(0,Math.floor(x0*ls/RT_TS));c<=Math.floor(x1*ls/RT_TS);c++) for(let r=Math.max(0,Math.floor(y0*ls/RT_TS));r<=Math.floor(y1*ls/RT_TS);r++){
+      if(c*RT_TS>RT_W*ls||r*RT_TS>RT_H*ls) continue; const t=rtTile(L,c,r);
+      if(t.complete&&t.naturalWidth) ctx.drawImage(t,cx+((c*RT_TS-(c?1:0))/ls-P.i)*sc,cy+((r*RT_TS-(r?1:0))/ls-P.j)*sc,t.naturalWidth/ls*sc,t.naturalHeight/ls*sc); }
+    ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(cx-R,cy-R,2*R,2*R);
+    ctx.font='10px sans-serif'; ctx.textAlign='center';
+    for(const key in RTP){ const p=RTP[key]; let dx=(p.door[0]-P.i)*sc, dy=(p.door[1]-P.j)*sc; const d=Math.hypot(dx,dy);
+      if(d>R-7){ dx*=(R-7)/d; dy*=(R-7)/d; } ctx.fillText(RT_EMOJI[key]||'•',cx+dx,cy+dy+4); }
+    ctx.restore();
+    ctx.lineWidth=3; ctx.strokeStyle='#000'; ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.stroke();
+    // player arrow
+    const a=RT.driving?(S.car?S.car.a:0):(P.face<0?Math.PI:0);
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(a); ctx.fillStyle='#fff'; ctx.strokeStyle='#000'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(7,0); ctx.lineTo(-5,-5); ctx.lineTo(-2,0); ctx.lineTo(-5,5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    saText('N',cx,cy-R+4,11,'#fff','center');
+  }
+  function rtUI(){ const show=scene==='town'; const tb=$('tb'); if((tb.style.display==='flex')!==show) tb.style.display=show?'flex':'none';
+    $('bSk').classList.toggle('on',RT.skate); $('bMap').classList.toggle('on',RT.mapView); }
   // YSU students drifting along the plaza
   RT.roam=[[-70,10,70,10,PAL_STU1,0.9,0],[60,40,60,-60,PAL_STU2,0.7,1],[-40,-30,40,60,PAL_STU3,0.8,2]].map(([ax,ay,bx,by,pal,sp,off])=>{
     const d=RTP.ysu.door; return {a:[d[0]+ax,d[1]+ay+30],b:[d[0]+bx,d[1]+by+30],x:d[0]+ax,y:d[1]+ay+30,t:0,dir:1,pal,sp,off,face:1,moving:true,pause:0}; });
@@ -974,6 +1024,7 @@
     if(toastT>0){ ctx.font='bold 13px ui-monospace,monospace'; const w=ctx.measureText(toast).width+18;
       ctx.fillStyle='rgba(14,26,22,.88)'; ctx.beginPath(); ctx.roundRect(240-w/2,8,w,24,8); ctx.fill();
       ctx.fillStyle='#ffe9a8'; ctx.textAlign='center'; ctx.fillText(toast,240,24); }
+    drawSA();
   }
 
   // ================= input + main loop =================
@@ -1044,11 +1095,18 @@
     updateMom(dt);
     updateRoamers(dt);
     updateActionBar();
+    rtUI();
     draw();
     requestAnimationFrame(frame);
   }
   $('resetBtn').onclick=()=>{ if(confirm('Start Brandino over from Day 1?')){ try{ localStorage.removeItem('brand-theft-auto-v1'); }catch(e){} S=fresh(); RT.driving=false; switchScene('home',3.5,4.4); renderHUD(); } };
   for(const key in RTP){ if(!SCENES[key]) continue; const o=document.createElement('option'); o.value=key; o.textContent=(RT_EMOJI[key]||'')+' '+RTP[key].label; $('busSel').appendChild(o); }
+  $('bSk').onclick=()=>{ if(RT.driving){ toast='Park the Buick first'; toastT=1.5; return; } RT.skate=!RT.skate; toast=RT.skate?'🛹 Skating':'👟 Walking'; toastT=1.2; };
+  $('bIn').onclick=()=>{ RT.mapView=false; RT.uz=Math.min(1.8,RT.uz*1.4); };
+  $('bOut').onclick=()=>{ if(RT.uz<=0.13){ RT.mapView=true; return; } RT.uz=Math.max(0.12,RT.uz/1.4); };
+  $('bMap').onclick=()=>{ RT.mapView=!RT.mapView; if(!RT.mapView) RT.uz=1; };
+  cv.addEventListener('wheel',e=>{ if(scene!=='town') return; e.preventDefault(); RT.mapView=false; RT.uz=Math.max(0.12,Math.min(1.8,RT.uz*(e.deltaY>0?1/1.15:1.15))); },{passive:false});
+  addEventListener('keydown',e=>{ if(scene!=='town') return; const k=e.key.toLowerCase(); if(k==='m') $('bMap').onclick(); else if(k==='k') $('bSk').onclick(); else if(k==='='||k==='+') $('bIn').onclick(); else if(k==='-') $('bOut').onclick(); });
   $('busSel').onchange=e=>{ const v=e.target.value; e.target.value=''; e.target.blur(); if(v) rtBus(v); };
   S=load()||fresh();
   $('placeName').textContent=PLACES.home.name; $('placeText').textContent=nz(PLACES.home.text);
