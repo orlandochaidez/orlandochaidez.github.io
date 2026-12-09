@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Brand Theft Auto — RCT Edition</title>
+<title>Brand Theft Auto — Youngstown</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
   body{margin:0;background:#10131a;color:#e8e8e8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;-webkit-user-select:none;user-select:none}
@@ -15,7 +15,7 @@
   .chip{background:#0e2a23;border:1px solid #2a6b58;border-radius:20px;padding:3px 9px;font-size:12px;font-weight:700;color:#cfe8dd;font-family:ui-monospace,Menlo,monospace;white-space:nowrap}
   .chip.warn{border-color:#a33;color:#ffb3b3}
   .stage{position:relative;margin-top:10px}
-  canvas{display:block;width:100%;height:auto;background:#3f7a34;border:2px solid #0b2a22;border-radius:8px;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  canvas{display:block;width:100%;height:auto;background:#3f7a34;border:2px solid #0b2a22;border-radius:8px;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
   /* contextual action bar */
   #actions{margin-top:10px;background:#fff;color:#171a22;border:2px solid #e8dcc0;border-radius:12px;padding:10px;display:none}
   #actions.show{display:block}
@@ -38,6 +38,8 @@
   #joy{position:absolute;width:104px;height:104px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(20,26,36,.25);z-index:6;display:none;pointer-events:none;transform:translate(-50%,-50%)}
   #joyKnob{position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.42);border:2px solid rgba(255,255,255,.55);transform:translate(-50%,-50%)}
   .row{display:flex;margin-top:12px}
+  .row{gap:8px}
+  .row select{flex:1.4;border:1px solid #3a4050;border-radius:10px;padding:10px;font-weight:800;background:#232733;color:#fff;font-family:inherit;font-size:14px}
   .row button{flex:1;border:1px solid #3a4050;border-radius:10px;padding:11px;font-weight:800;cursor:pointer;background:#232733;color:#fff;font-family:inherit}
   .note{text-align:center;color:#8b94a3;font-size:12.5px;margin-top:10px;line-height:1.5}
 </style>
@@ -46,12 +48,12 @@
 <div class="wrap">
   <div class="topbar">
     <a class="back" href="../index.html">← All games</a>
-    <div class="title">🚗 BRAND THEFT AUTO · RCT EDITION 🚗</div>
+    <div class="title">🚗 BRAND THEFT AUTO · YOUNGSTOWN 🚗</div>
     <div class="chips" id="chips1"></div>
     <div class="chips" id="chips2"></div>
   </div>
   <div class="stage">
-    <canvas id="game" width="480" height="320"></canvas>
+    <canvas id="game" width="960" height="640"></canvas>
     <div id="joy"><div id="joyKnob"></div></div>
   </div>
   <div id="actions"><p class="where" id="actWhere"></p><div class="grid" id="actGrid"></div></div>
@@ -59,8 +61,8 @@
   <div class="botbar">
     <div class="ticker"><b id="placeName">🏠 Mom's Crib</b><span id="placeText"></span></div>
   </div>
-  <div class="row"><button id="resetBtn">Start over</button></div>
-  <p class="note">Drag anywhere on the game — a floating joystick blooms under your thumb (mouse works too). WASD / arrow keys on desktop. Step on a door mat to go inside.<br>Walk up to furniture, counters, and people to do stuff. Game saves automatically.</p>
+  <div class="row"><select id="busSel" aria-label="Take the bus"><option value="">🚌 Bus anywhere · $1 · 1 hr</option></select><button id="resetBtn">Start over</button></div>
+  <p class="note">Drag anywhere on the game — a floating joystick blooms under your thumb (mouse works too). WASD / arrow keys on desktop. Step on a yellow door mat to go inside. Town is the real Youngstown from the Small Youngstown map: walk, borrow Mom's Buick, or ride the bus.<br>Walk up to furniture, counters, and people to do stuff. Game saves automatically.</p>
 </div>
 <script>
 (() => {
@@ -81,7 +83,7 @@
     steel:{name:"🏭 Abandoned Steel Factory", text:"The plant that built Youngstown, quiet for decades. Rust, pigeons, and Stevie — the last man on shift."},
     schwebels:{name:"🍞 Schwebel's (Abandoned)", text:"Baked fresh daily for sixty years, then one day just… didn't. The racks are still full of bread built to outlive us all."},
     ysu:{name:"🎓 YSU Lecture Hall", text:"Youngstown State, home of the Penguins. Brandino is not enrolled, but nobody's checking."},
-    town:{name:"🛣️ The Block", text:"YSU's campus caps the north end (Go Penguins), Main Street runs the whole block — both jobs, Mom's, Shotz, Wedgewood slinging pies, the Bowl, Hunan, Circle K, and the ghosts in between (dead steel, Schwebel's, La Terrazza) — and Mill Creek's golf course rolls out down south."}
+    town:{name:"🛣️ Youngstown, OH", text:"The real West Side. Mahoning Avenue runs from Wedgewood and Shotz past the Bowl, Hunan and Circle K, with the dead steel mill toward downtown and YSU up the hill. Hop in Mom's Buick or ride the WRTA bus."}
   };
   let S;
   function fresh(){
@@ -156,6 +158,8 @@
   let actPlace='home';
   function act(id){
     const place=actPlace;
+    if(id==='rtDrive'){ RT.driving=true; const c=rtCar(); P.i=c.x; P.j=c.y; curSpotKey='__force__'; toast='🚗 Driving'; toastT=1.5; return; }
+    if(id==='rtPark'){ RT.driving=false; const c=rtCar(); P.i=c.x+(Math.cos(c.a)*0-20); P.j=c.y+14; curSpotKey='__force__'; save(); return; }
     switch(id){
       case 'sleep': sleep(); renderHUD(); return;
       case 'tv': S.mood=clamp(S.mood+8); S.energy=clamp(S.energy-2); addLog('Brandino watched TV on the couch and let his brain idle.'); passTime(1); break;
@@ -280,7 +284,8 @@
     buyPlate:['🍜 Buy a Plate','$11 · 1 hr · energy ++ · mood +',0], buyEggRoll:['🥟 Buy an Egg Roll','$4 · quick bite · energy +',0],
     buySlice:['🍕 Order a Slice','$4 · quick bite · energy +',0], buyPie:['🍕 Order a Whole Pie','$14 · 1 hr · energy ++ · mood ++',0],
     attendClass:['🎓 Sit In On a Class','1 hr · feel smarter, retain nothing',0], staleBread:['🍞 Eat the Ancient Bread','free · a 1997 original · energy +, health −',0], buySnack:['🍫 Grab a Snack','$4 · eaten on the spot · energy +',0], buyScratcher:['🎟️ Buy a Scratcher','$5 · might hit, probably won’t',0],
-    bowlDoor:['🎳 Try the Door','West Side Bowl is not enterable yet',0]
+    bowlDoor:['🎳 Try the Door','West Side Bowl is not enterable yet',0],
+    rtDrive:['🚗 Drive Mom\'s Buick','Way faster than walking · she said it\'s fine (she did not)',1], rtPark:['🅿️ Park & Get Out','Leave the Buick right here',0]
   };
 
   // ================= isometric pixel engine =================
@@ -381,11 +386,11 @@
   const PAL_GOLF={H:'#f2f2f2',S:'#eec39a',T:'#31517a',G:'#31517a',P:'#e8e8e8',R:'#f2f2f2',cap:true};
   const PAL_SAL={H:'#2a2a2e',S:'#d99e63',T:'#c9403d',G:'#c9403d',P:'#2e2a26',R:'#5d4a36'};
   const MOM_LINES=["Did you eat? You're always not eating.","Your cousin's doing GREAT, by the way.","I saved you a plate. It's in the fridge.","That factory better appreciate you.","Call your aunt. She asks about you.","You look thin. Sit. I'm making something."];
-  function drawPeep(x,y,pal,frame,faceLeft){
+  function drawPeep(x,y,pal,frame,faceLeft,pxs){
     let rows=(pal.spr||SPR).slice();
     if(!pal.spr && frame===1){ for(let r=10;r<16;r++) rows[r]=LEGS_B[r]; } // stride frame swaps ONLY the legs — swapping the whole sprite made heads vanish (the "blinking gingers" bug)
     if(pal.short) rows=['............'].concat(rows.slice(0,12),rows.slice(13)); // one leg-row shorter
-    const w=12,h=16,px=2;
+    const w=12,h=16,px=pxs||2;
     const x0=Math.round(x-w*px/2), y0=Math.round(y-h*px);
     const cell=(c,r,col)=>{ const sc=faceLeft?(w-1-c):c; ctx.fillStyle=col; ctx.fillRect(x0+sc*px,y0+r*px,px,px); };
     if(pal.tail){ // ginger ponytail, swinging off the back of the head
@@ -687,6 +692,135 @@
       const [cx,cy]=iso(i+0.5,j+0.5,sc.oy); ctx.fillText('▼',cx,cy+3); }
   }
 
+
+  // ================= REAL YOUNGSTOWN overworld (Small Youngstown map art) =================
+  // town = the real rendered map (orlandochaidez.com/small-youngstown), coords in map image px.
+  // ~6.4 px per meter east-west, ~4.5 per meter north-south (45-degree view).
+  const RT_TILES='../../small-youngstown/map/patch_files/', RT_W=45056, RT_H=27648, RT_TS=510;
+  const RTP={"home":{"label":"Mom's Crib","x":9508,"y":8587,"door":[9632,8586]},"factory":{"label":"Knife Factory","x":19959,"y":9364,"door":[19954,9520]},"liquor":{"label":"Liquor Store","x":9884,"y":8935,"door":[9883,8963]},"shotz":{"label":"Shotz","x":4572,"y":9027,"door":[4573,8895]},"bowl":{"label":"Westside Bowl","x":8067,"y":9089,"door":[8074,8957]},"hunan":{"label":"Hunan Express","x":13723,"y":9151,"door":[13718,9199]},"circlek":{"label":"Circle K","x":13470,"y":9403,"door":[13479,9300]},"wedgewood":{"label":"Wedgewood","x":3991,"y":8953,"door":[3992,8833]},"schwebels":{"label":"Schwebel's (abandoned)","x":18540,"y":9591,"door":[18537,9631]},"laterrazza":{"label":"La Terrazza (abandoned)","x":14104,"y":9154,"door":[14091,9279]},"steel":{"label":"Steel Mill (abandoned)","x":25352,"y":9973,"door":[25353,9711]},"ysu":{"label":"YSU","x":34648,"y":6941,"door":[34841,6727]}};
+  const RT_EMOJI={home:'🏠',factory:'🔪',liquor:'🍾',shotz:'🍸',bowl:'🎳',hunan:'🥡',circlek:'⛽',wedgewood:'🍕',schwebels:'🍞',laterrazza:'🌮',steel:'🏭',ysu:'🎓'};
+  window.__rtp=RTP; const RT={k:0.8,tiles:new Map(),grid:null,occ:null,driving:false};
+  const ENTRY={}; // where you land inside each building (from the old block's door list)
+  function rtAway(k,dist){ const p=RTP[k]; let vx=p.door[0]-p.x, vy=p.door[1]-p.y; const d=Math.hypot(vx,vy)||1; return [p.door[0]+vx/d*dist, p.door[1]+vy/d*dist]; }
+  function rtEddie(){ const a=rtAway('factory',26); return [a[0]+46,a[1]]; }
+  function rtCar(){ if(!S.car){ const a=rtAway('home',40); S.car={x:a[0],y:a[1]+18,a:0}; } return S.car; }
+  // building footprints (roof outlines from the map, dropped to the ground) block walking and hide you behind tall ones
+  (function(){ const sc=document.createElement('script'); sc.src='bld.js'; sc.onload=()=>{
+    const b=window.SNOW.b, DPM=4.5255, G=new Map(), O=new Map(); let i=0;
+    while(i<b.length){ const n=b[i], h=b[i+1], d=h*DPM; let x=b[i+2], y=b[i+3]; const g=new Float32Array(n*2); let x0=x,x1=x,y0=y+d,y1=y+d; g[0]=x; g[1]=y+d;
+      for(let q=1;q<n;q++){ x+=b[i+2+q*2]; y+=b[i+3+q*2]; g[q*2]=x; g[q*2+1]=y+d; if(x<x0)x0=x; if(x>x1)x1=x; if(y+d<y0)y0=y+d; if(y+d>y1)y1=y+d; }
+      const o={g,x0,x1,y0,y1,d};
+      for(let cx=Math.floor(x0/256);cx<=Math.floor(x1/256);cx++) for(let cy=Math.floor((y0-d)/256);cy<=Math.floor(y1/256);cy++){
+        const key=cx*4096+cy; if(cy>=Math.floor(y0/256)){ let L=G.get(key); if(!L) G.set(key,L=[]); L.push(o); }
+        let M=O.get(key); if(!M) O.set(key,M=[]); M.push(o); }
+      i+=2+n*2; }
+    RT.grid=G; RT.occ=O; delete window.SNOW; };
+    document.head.appendChild(sc); })();
+  function inPolyF(g,x,y){ let c=false; for(let i=0,j=g.length-2;i<g.length;j=i,i+=2){ const xi=g[i],yi=g[i+1],xj=g[j],yj=g[j+1]; if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi) c=!c; } return c; }
+  function rtBlocked(x,y){
+    if(x<20||y<20||x>RT_W-20||y>RT_H-20) return true;
+    if(!RT.grid) return false;
+    const L=RT.grid.get(Math.floor(x/256)*4096+Math.floor(y/256)); if(!L) return false;
+    for(const o of L){ if(x<o.x0||x>o.x1||y<o.y0||y>o.y1) continue; if(inPolyF(o.g,x,y)) return true; }
+    return false;
+  }
+  function rtHidden(x,y){ // a roof drawn over this spot? (you're walking behind a building)
+    if(!RT.occ) return false; const L=RT.occ.get(Math.floor(x/256)*4096+Math.floor(y/256)); if(!L) return false;
+    for(const o of L){ if(x<o.x0||x>o.x1||y>o.y1||y<o.y0-o.d||o.d<14) continue; const y2=y+o.d; if(inPolyF(o.g,x,y)) continue;
+      if(inPolyF(o.g,x,y2)) return true; }
+    return false;
+  }
+  function rtTile(L,c,r){ const key=L+'/'+c+'_'+r; let t=RT.tiles.get(key);
+    if(!t){ t=new Image(); t.decoding='async'; t.src=RT_TILES+key+'.jpg'; RT.tiles.set(key,t);
+      if(RT.tiles.size>260){ const first=RT.tiles.keys().next().value; RT.tiles.delete(first); } }
+    return t; }
+  function rtTryDoor(){
+    if(RT.driving||doorCool>0) return;
+    for(const k in RTP){ if(!SCENES[k]||k==='town') continue; const p=RTP[k];
+      if(Math.hypot(P.i-p.door[0],(P.j-p.door[1])*1.4)<20){ const at=ENTRY[k]||[2,2]; switchScene(k,at[0],at[1]); return; } }
+  }
+  function rtMove(ux,uy,inLen,dt){
+    const car=rtCar(), spd=(RT.driving?30:9)*Math.min(1,inLen);
+    const nx=P.i+ux*spd*6.4*dt, ny=P.j+uy*spd*4.53*dt, stuck=rtBlocked(P.i,P.j);
+    if(stuck||!rtBlocked(nx,P.j)) P.i=nx;
+    if(stuck||!rtBlocked(P.i,ny)) P.j=ny;
+    if(Math.abs(ux)>0.25) P.face=ux<0?-1:1;
+    if(RT.driving){ car.x=P.i; car.y=P.j; car.a=Math.atan2(uy,ux); }
+    rtTryDoor();
+  }
+  function rtSpots(){
+    const list=[], e=rtEddie(), car=rtCar();
+    list.push({p:e,r:34,acts:['buyWeed'],place:'factory',label:'Eddie, by the loading dock'});
+    if(RT.driving) list.push({p:[P.i,P.j],r:9999,acts:['rtPark'],place:'town',label:"Mom's Buick"});
+    else list.push({p:[car.x,car.y],r:40,acts:['rtDrive'],place:'town',label:"Mom's Buick"});
+    return list;
+  }
+  function rtBus(k){
+    if(scene!=='town'){ toast='Walk outside to catch the bus'; toastT=2; return; }
+    if(!spend(1)){ toast='Bus fare is $1. Brandino is broke.'; toastT=2; return; }
+    RT.driving=false; const a=rtAway(k,30); P.i=a[0]; P.j=a[1]; passTime(1);
+    addLog('Brandino rode the WRTA bus to '+RTP[k].label+'. $1, one hour, one guy talking to himself the whole ride.');
+    toast='🚌 '+RTP[k].label; toastT=2; curSpotKey='__force__'; renderHUD();
+  }
+  function rtCarSprite(x,y,a){ // Mom's maroon Buick, top-down, ~5 m long
+    ctx.save(); ctx.translate(x,y); ctx.scale(1,4.53/6.4); ctx.rotate(a);
+    ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(-15,-5,34,14);
+    ctx.fillStyle='#7a1f2b'; ctx.beginPath(); ctx.roundRect(-17,-6.5,34,13,3); ctx.fill();
+    ctx.fillStyle='#2a3440'; ctx.fillRect(3,-5,6,10); ctx.fillRect(-11,-5,5,10);
+    ctx.fillStyle='#93303e'; ctx.fillRect(-6,-5,9,10);
+    ctx.fillStyle='#ffe9a8'; ctx.fillRect(15,-5,2,3); ctx.fillRect(15,2,2,3);
+    ctx.restore(); }
+  function drawTown(){
+    const kT=RT.driving?0.42:0.8; RT.k+=(kT-RT.k)*0.08; const k=RT.k;
+    const camX=P.i, camY=P.j-60;
+    ctx.fillStyle='#2d3a2a'; ctx.fillRect(0,0,480,320);
+    // tiles: deepest DZI level whose resolution covers the 2x backing store
+    const L=16+Math.min(0,Math.ceil(Math.log2(2*k))), ls=Math.pow(2,L-16);
+    const x0=camX-240/k, y0=camY-160/k, x1=camX+240/k, y1=camY+160/k;
+    const c0=Math.max(0,Math.floor(x0*ls/RT_TS)), c1=Math.min(Math.ceil(RT_W*ls/RT_TS)-1,Math.floor(x1*ls/RT_TS));
+    const r0=Math.max(0,Math.floor(y0*ls/RT_TS)), r1=Math.min(Math.ceil(RT_H*ls/RT_TS)-1,Math.floor(y1*ls/RT_TS));
+    ctx.save(); ctx.translate(240,160); ctx.scale(k,k); ctx.translate(-camX,-camY);
+    for(let c=c0;c<=c1;c++) for(let r=r0;r<=r1;r++){ const t=rtTile(L,c,r);
+      if(t.complete&&t.naturalWidth){ const ox=(c*RT_TS-(c?1:0))/ls, oy=(r*RT_TS-(r?1:0))/ls; ctx.drawImage(t,ox,oy,t.naturalWidth/ls,t.naturalHeight/ls); } }
+    // door mats for every building you can walk into
+    for(const key in RTP){ if(!SCENES[key]||key==='town') continue; const d=RTP[key].door;
+      ctx.fillStyle='#e8c85a'; ctx.strokeStyle='#7a5b12'; ctx.lineWidth=2/k;
+      ctx.beginPath(); ctx.ellipse(d[0],d[1],13,9,0,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
+    const car=rtCar(), e=rtEddie();
+    const peeps=[];
+    if(!RT.driving) peeps.push({y:car.y,f:()=>rtCarSprite(car.x,car.y,car.a)});
+    peeps.push({y:e[1],f:()=>{ ctx.save(); ctx.translate(e[0],e[1]); ctx.scale(1/k,1/k); drawPeep(0,0,PAL_E,0,false,1.25); ctx.restore(); }});
+    for(const r of RT.roam){ peeps.push({y:r.y,f:()=>{ ctx.save(); ctx.translate(r.x,r.y); ctx.scale(1/k,1/k); drawPeep(0,0,r.pal,r.moving?Math.floor(performance.now()/280+r.off)%2:0,r.face<0,1.25); ctx.restore(); }}); }
+    peeps.push({y:P.j,f:()=>{ const hid=rtHidden(P.i,P.j); if(hid) ctx.globalAlpha=0.55;
+      if(RT.driving) rtCarSprite(P.i,P.j,car.a);
+      else { ctx.save(); ctx.translate(P.i,P.j); ctx.scale(1/k,1/k); drawPeep(0,0,PAL_B,P.moving&&P.frame?1:0,P.face<0,1.25); ctx.restore(); }
+      ctx.globalAlpha=1; }});
+    peeps.sort((a,b)=>a.y-b.y); for(const p of peeps) p.f();
+    ctx.restore();
+    // place labels (screen space) + arrows to anything off screen
+    ctx.font='bold 10px ui-monospace,monospace'; ctx.textAlign='center';
+    for(const key in RTP){ const p=RTP[key], sx=240+(p.x-camX)*k, sy=160+(p.y-camY)*k-22;
+      const txt=(RT_EMOJI[key]||'📍')+' '+p.label;
+      if(sx>-40&&sx<520&&sy>-10&&sy<340){ const w=ctx.measureText(txt).width+10;
+        ctx.fillStyle=SCENES[key]?'rgba(14,26,22,.82)':'rgba(40,40,44,.75)'; ctx.beginPath(); ctx.roundRect(sx-w/2,sy-9,w,15,5); ctx.fill();
+        ctx.fillStyle=SCENES[key]?'#ffe9a8':'#b8b8b8'; ctx.fillText(txt,sx,sy+2); }
+      else { const dx=sx-240, dy=sy-160, s=Math.min(218/Math.abs(dx||1e-6),138/Math.abs(dy||1e-6)), ax=240+dx*s, ay=160+dy*s;
+        ctx.fillStyle='rgba(14,26,22,.7)'; ctx.beginPath(); ctx.arc(ax,ay,10,0,Math.PI*2); ctx.fill();
+        ctx.font='11px sans-serif'; ctx.fillText(RT_EMOJI[key]||'📍',ax,ay+4); ctx.font='bold 10px ui-monospace,monospace'; } }
+    if(!RT.driving&&Math.hypot(P.i-e[0],P.j-e[1])<70){ bubble(240+(e[0]-camX)*k,160+(e[1]-camY)*k-26,'psst… $25. you know the deal.'); }
+    if(!RT.grid){ ctx.fillStyle='rgba(0,0,0,.5)'; ctx.fillRect(0,300,480,20); ctx.fillStyle='#fff'; ctx.fillText('loading Youngstown…',240,314); }
+    if(toastT>0){ ctx.font='bold 13px ui-monospace,monospace'; const w=ctx.measureText(toast).width+18;
+      ctx.fillStyle='rgba(14,26,22,.88)'; ctx.beginPath(); ctx.roundRect(240-w/2,8,w,24,8); ctx.fill();
+      ctx.fillStyle='#ffe9a8'; ctx.textAlign='center'; ctx.fillText(toast,240,24); }
+  }
+  // YSU students drifting along the plaza
+  RT.roam=[[-70,10,70,10,PAL_STU1,0.9,0],[60,40,60,-60,PAL_STU2,0.7,1],[-40,-30,40,60,PAL_STU3,0.8,2]].map(([ax,ay,bx,by,pal,sp,off])=>{
+    const d=RTP.ysu.door; return {a:[d[0]+ax,d[1]+ay+30],b:[d[0]+bx,d[1]+by+30],x:d[0]+ax,y:d[1]+ay+30,t:0,dir:1,pal,sp,off,face:1,moving:true,pause:0}; });
+  function rtRoam(dt){ for(const r of RT.roam){ if(r.pause>0){ r.pause-=dt; r.moving=false; continue; } r.moving=true;
+    r.t+=r.dir*r.sp*dt*0.25; if(r.t>=1||r.t<=0){ r.t=Math.max(0,Math.min(1,r.t)); r.dir*=-1; r.pause=1+Math.random()*2; }
+    const nx=r.a[0]+(r.b[0]-r.a[0])*r.t; r.face=nx<r.x?-1:1; r.x=nx; r.y=r.a[1]+(r.b[1]-r.a[1])*r.t; } }
+  for(const key in SCENES.town.doors){ const d=SCENES.town.doors[key]; ENTRY[d.to]=d.at; }
+
   // ================= world state, scenes, HUD =================
   let scene='home';
   const P={i:3.5,j:4.4,face:1,frame:0,moving:false};
@@ -695,6 +829,8 @@
   function curScene(){ return SCENES[scene]; }
   function goHome(){ switchScene('home',1.5,2.9); }
   function switchScene(to,atX,atY){
+    if(to==='town'&&RTP[scene]){ const a=rtAway(scene,30); atX=a[0]; atY=a[1]; }
+    if(to!=='town') RT.driving=false;
     scene=to; P.i=atX; P.j=atY; doorCool=0.6;
     toast=PLACES[to].name; toastT=2.2;
     $('placeName').textContent=PLACES[to].name;
@@ -713,6 +849,7 @@
   }
   function updateRoamers(dt){ // students and street wanderers, waypoint loops with hang-out pauses
     if(scene!=='town') return;
+    rtRoam(dt); return;
     const sc=curScene(); if(!sc.roamers) return;
     for(const r of sc.roamers){
       if(r.i===undefined){ r.i=r.path[0][0]; r.j=r.path[0][1]; r.wp=1%r.path.length; r.pause=0; r.face=1; r.moving=false; }
@@ -724,6 +861,7 @@
     }
   }
   function allSpots(){
+    if(scene==='town') return rtSpots();
     const list=curScene().spots.slice();
     if(scene==='home') list.push({p:[mom.i,mom.j],r:1.3,acts:['chillMom'],place:'home',label:'Mom',dyn:true});
     return list;
@@ -768,6 +906,8 @@
     bar.querySelectorAll('[data-act]').forEach(b=>{ b.onclick=()=>act(b.dataset.act); });
   }
   function draw(){
+    ctx.setTransform(2,0,0,2,0,0);
+    if(scene==='town'){ drawTown(); return; }
     const sc=curScene();
     ctx.fillStyle=scene==='town'?'#2e6630':'#241d16';
     ctx.fillRect(0,0,480,320);
@@ -887,6 +1027,8 @@
     P.moving=inLen>0.05;
     if(P.moving){
       const ux=mx/inLen, uy=my/inLen;
+      if(scene==='town'){ rtMove(ux,uy,inLen,dt); stepAcc+=dt; if(stepAcc>0.16){ P.frame=P.frame?0:1; stepAcc=0; } }
+      else {
       const vx=(ux+uy)*Math.SQRT1_2, vy=(uy-ux)*Math.SQRT1_2; // screen dirs -> grid: up = screen-up, right = screen-right
       const sp=3.4*dt*Math.min(1,inLen), nx=P.i+vx*sp, ny=P.j+vy*sp; // analog: gentle push = gentle walk
       if(Math.abs(vx)>0.25) P.face=vx<0?-1:1;
@@ -897,6 +1039,7 @@
         const d=sc.doors[Math.floor(P.i)+','+Math.floor(P.j)];
         if(d) switchScene(d.to,d.at[0],d.at[1]);
       }
+      }
     } else P.frame=0;
     updateMom(dt);
     updateRoamers(dt);
@@ -904,7 +1047,9 @@
     draw();
     requestAnimationFrame(frame);
   }
-  $('resetBtn').onclick=()=>{ if(confirm('Start Brandino over from Day 1?')){ try{ localStorage.removeItem('brand-theft-auto-v1'); }catch(e){} S=fresh(); switchScene('home',3.5,4.4); renderHUD(); } };
+  $('resetBtn').onclick=()=>{ if(confirm('Start Brandino over from Day 1?')){ try{ localStorage.removeItem('brand-theft-auto-v1'); }catch(e){} S=fresh(); RT.driving=false; switchScene('home',3.5,4.4); renderHUD(); } };
+  for(const key in RTP){ if(!SCENES[key]) continue; const o=document.createElement('option'); o.value=key; o.textContent=(RT_EMOJI[key]||'')+' '+RTP[key].label; $('busSel').appendChild(o); }
+  $('busSel').onchange=e=>{ const v=e.target.value; e.target.value=''; e.target.blur(); if(v) rtBus(v); };
   S=load()||fresh();
   $('placeName').textContent=PLACES.home.name; $('placeText').textContent=nz(PLACES.home.text);
   renderHUD();
