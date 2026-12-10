@@ -744,7 +744,7 @@
       if(Math.hypot(P.i-p.door[0],(P.j-p.door[1])*1.4)<20){ const at=ENTRY[k]||[2,2]; switchScene(k,at[0],at[1]); return; } }
   }
   function rtMove(ux,uy,inLen,dt){
-    const car=rtCar(), spd=(RT.driving?30:(RT.skate?17:9))*Math.min(1,inLen);
+    const car=rtCar(), spd=(RT.driving?30:(RT.skate?34:9))*Math.min(1,inLen);
     const nx=P.i+ux*spd*6.4*dt, ny=P.j+uy*spd*4.53*dt, stuck=rtBlocked(P.i,P.j);
     if(stuck||!rtBlocked(nx,P.j)) P.i=nx;
     if(stuck||!rtBlocked(P.i,ny)) P.j=ny;
@@ -775,7 +775,7 @@
     ctx.fillStyle='#ffe9a8'; ctx.fillRect(15,-5,2,3); ctx.fillRect(15,2,2,3);
     ctx.restore(); }
   function drawTown(){
-    const kT=RT.mapView?Math.min(480/RT_W,320/RT_H)*0.98:(RT.driving?0.42:(RT.skate?0.62:0.8))*RT.uz; RT.k+=(kT-RT.k)*0.12; const k=RT.k;
+    const kT=RT.mapView?Math.min(480/RT_W,320/RT_H)*0.98:(RT.driving?0.42:(RT.skate?0.5:0.8))*RT.uz; RT.k+=(kT-RT.k)*0.12; const k=RT.k;
     let camX=P.i, camY=P.j-60*Math.min(1,k/0.8);
     if(RT.mapView){ const hw=240/k, hh=160/k; camX=Math.max(Math.min(hw,RT_W/2),Math.min(RT_W-hw,camX)); camY=Math.max(Math.min(hh,RT_H/2),Math.min(RT_H-hh,camY)); }
     ctx.fillStyle='#2d3a2a'; ctx.fillRect(0,0,480,320);
