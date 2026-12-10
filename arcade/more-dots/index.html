@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>More Dots! — Number Sense Test</title>
+<meta name="description" content="Blue dots vs yellow dots, flashed for a blink. Which color has more? A Panamath-style approximate number sense game. No counting!">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1a1d24;color:#f2f4f8;touch-action:manipulation}
+  .wrap{width:min(640px,100%);margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  h1{font-size:26px;margin:2px 0 2px;text-align:center;letter-spacing:.5px}
+  h1 .b{color:#4da3ff} h1 .y{color:#ffd23f}
+  .sub{text-align:center;color:#9aa3b2;font-size:13px;margin-bottom:10px}
+  .hud{display:flex;gap:6px;margin-bottom:10px}
+  .hud div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:12px;text-align:center;padding:6px 2px;font-size:12px;color:#9aa3b2}
+  .hud b{display:block;font-size:18px;color:#fff}
+  .modes{display:flex;gap:6px;margin-bottom:10px}
+  .modes button{flex:1;background:#232833;color:#c8d0de;border:2px solid #343c4d;border-radius:12px;padding:9px 4px;font-size:14px;font-weight:700;cursor:pointer}
+  .modes button.on{border-color:#ffd23f;color:#ffd23f}
+  #stage{display:flex;gap:8px}
+  .panel{flex:1;border-radius:16px;overflow:hidden;border:3px solid #343c4d;background:#2b303c;cursor:pointer;position:relative}
+  .panel.blue{border-color:#2b5ea8}.panel.yellow{border-color:#a8841c}
+  .panel canvas{width:100%;height:300px;display:block}
+  .panel .tag{position:absolute;top:8px;left:0;right:0;text-align:center;font-weight:900;letter-spacing:2px;font-size:13px;pointer-events:none}
+  .panel.blue .tag{color:#8fc2ff}.panel.yellow .tag{color:#ffe27a}
+  .panel.flash-good{box-shadow:0 0 0 4px #3ddc84 inset}
+  .panel.flash-bad{box-shadow:0 0 0 4px #ff5a4a inset}
+  #msg{min-height:52px;text-align:center;font-size:17px;font-weight:700;margin:12px 4px 4px;line-height:1.35}
+  #msg small{display:block;font-size:13px;color:#9aa3b2;font-weight:500;margin-top:3px}
+  #start{width:100%;background:linear-gradient(180deg,#ffd23f,#f5a623);color:#231a00;border:0;border-radius:16px;padding:17px;font-size:20px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #9a6508}
+  #start:active{transform:translateY(3px);box-shadow:0 1px 0 #9a6508}
+  .bar{height:10px;background:#232833;border-radius:6px;overflow:hidden;margin:10px 0 2px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#4da3ff,#ffd23f);width:0%;transition:width .3s}
+  footer{color:#6b7385;font-size:11.5px;text-align:center;margin-top:12px;line-height:1.5}
+  footer a{color:#8fc2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="b">MORE</span> <span class="y">DOTS!</span></h1>
+  <div class="sub">Blue vs yellow, flashed for a blink. Which color has more? No counting — trust your gut.</div>
+  <div class="hud">
+    <div>ROUND<b id="hudRound">–/20</b></div>
+    <div>SCORE<b id="hudScore">0</b></div>
+    <div>STREAK<b id="hudStreak">0</b></div>
+    <div>BEST<b id="hudBest">–</b></div>
+  </div>
+  <div class="modes" id="modes">
+    <button data-flash="1600">🐢 Chill 1.6s</button>
+    <button data-flash="750" class="on">⚡ Classic 0.75s</button>
+    <button data-flash="400">👁️ Blink 0.4s</button>
+  </div>
+  <div id="stage">
+    <div class="panel" id="panelL"><div class="tag" id="tagL"></div><canvas id="cvL" width="360" height="600"></canvas></div>
+    <div class="panel" id="panelR"><div class="tag" id="tagR"></div><canvas id="cvR" width="360" height="600"></canvas></div>
+  </div>
+  <div class="bar"><i id="prog"></i></div>
+  <div id="msg">20 rounds. The ratios get closer every time you nail one.<small>Dot sizes are randomized so you can't cheat by total blob size.</small></div>
+  <button id="start">▶ START</button>
+  <footer>Based on the Panamath approximate number sense test (Johns Hopkins).<br><a href="../index.html">← all games</a></footer>
+</div>
+<script>
+'use strict';
+/* MORE DOTS — Panamath-style approximate number sense game.
+   Adaptive staircase on the ratio; half the trials are area-controlled
+   (equal total ink) so blob size can't be the cue. */
+const ROUNDS=20;
+let flashMs=750;
+let G=null; // game state
+let best=null;
+try{best=JSON.parse(localStorage.getItem('more-dots-v1')||'null');}catch(e){}
+function saveBest(){try{localStorage.setItem('more-dots-v1',JSON.stringify(best));}catch(e){}}
+function rand(a,b){return a+Math.random()*(b-a);}
+function genTrial(ratio){
+  // smaller count 6..22, larger = smaller*ratio (at least +1)
+  const small=6+Math.floor(Math.random()*17);
+  let large=Math.max(small+1,Math.round(small*ratio));
+  const blueMore=Math.random()<0.5;
+  const blue=blueMore?large:small, yellow=blueMore?small:large;
+  const blueLeft=Math.random()<0.5;
+  const areaControlled=Math.random()<0.5;
+  return{blue:blue,yellow:yellow,blueLeft:blueLeft,areaControlled:areaControlled,
+    ratio:large/small,answer:blueMore?'blue':'yellow'};
+}
+function dotRadii(count,areaControlled,otherCount){
+  // base radius ~26 (canvas 360x600); area-controlled: total ink equal across sides
+  let base=26;
+  if(areaControlled)base=26*Math.sqrt(14/count); // total ink constant across sides
+  const rs=[];
+  for(let i=0;i<count;i++)rs.push(Math.max(9,base*rand(0.65,1.35)));
+  return rs;
+}
+function placeDots(count,radii,W,H){
+  const pts=[];
+  for(let i=0;i<count;i++){
+    let bestP=null,bestD=-1e9;
+    for(let t=0;t<60;t++){
+      const r=radii[i];
+      const x=rand(r+6,W-r-6),y=rand(r+34,H-r-6);
+      let d=1e9;
+      for(let j=0;j<pts.length;j++){const dd=Math.hypot(x-pts[j].x,y-pts[j].y)-radii[j]-r;if(dd<d)d=dd;}
+      if(d>bestD){bestD=d;bestP={x:x,y:y};}
+      if(d>4)break;
+    }
+    pts.push(bestP);
+  }
+  return pts;
+}
+
+const cvL=document.getElementById('cvL'),cvR=document.getElementById('cvR');
+const panelL=document.getElementById('panelL'),panelR=document.getElementById('panelR');
+function drawSide(cv,count,color,areaControlled,otherCount){
+  const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
+  if(!count)return;
+  const radii=dotRadii(count,areaControlled,otherCount);
+  const pts=placeDots(count,radii,cv.width,cv.height);
+  ctx.fillStyle=color;
+  pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,radii[i],0,6.29);ctx.fill();});
+}
+function setMsg(html){document.getElementById('msg').innerHTML=html;}
+function hud(){
+  document.getElementById('hudRound').textContent=G?Math.min(G.round,ROUNDS)+'/'+ROUNDS:'–/'+ROUNDS;
+  document.getElementById('hudScore').textContent=G?G.score:0;
+  document.getElementById('hudStreak').textContent=G?G.streak:0;
+  document.getElementById('hudBest').textContent=best?best.score:'–';
+  document.getElementById('prog').style.width=(G?(G.round-1)/ROUNDS*100:0)+'%';
+}
+function startGame(){
+  G={round:1,score:0,streak:0,bestStreak:0,correct:0,ratio:2.0,trial:null,phase:'idle',history:[]};
+  document.getElementById('start').style.display='none';
+  nextTrial();
+}
+function nextTrial(){
+  if(G.round>ROUNDS)return endGame();
+  G.trial=genTrial(G.ratio);G.phase='showing';hud();
+  const t=G.trial;
+  const leftColor=t.blueLeft?'blue':'yellow',rightColor=t.blueLeft?'yellow':'blue';
+  panelL.className='panel '+leftColor;panelR.className='panel '+rightColor;
+  document.getElementById('tagL').textContent=leftColor.toUpperCase();
+  document.getElementById('tagR').textContent=rightColor.toUpperCase();
+  drawSide(cvL,t.blueLeft?t.blue:t.yellow,leftColor==='blue'?'#4da3ff':'#ffd23f',t.areaControlled,t.blueLeft?t.yellow:t.blue);
+  drawSide(cvR,t.blueLeft?t.yellow:t.blue,rightColor==='blue'?'#4da3ff':'#ffd23f',t.areaControlled,t.blueLeft?t.blue:t.yellow);
+  setMsg('👀 Which has more?');
+  setTimeout(()=>{
+    if(!G||G.phase!=='showing')return;
+    drawSide(cvL,0);drawSide(cvR,0);G.phase='answer';
+    setMsg('🤔 Blue or yellow?<small>Tap the side you think had more dots.</small>');
+  },flashMs);
+}
+function answer(color){
+  if(!G||G.phase!=='answer')return null;
+  const t=G.trial,ok=color===t.answer;
+  G.phase='feedback';G.history.push({ratio:t.ratio,ok:ok});
+  const panel=(color==='blue')===t.blueLeft?panelL:panelR;
+  panel.classList.add(ok?'flash-good':'flash-bad');
+  if(ok){
+    G.correct++;G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);
+    const pts=Math.round(50+(2.2-t.ratio)*120)+G.streak*5;
+    G.score+=pts;
+    G.ratio=Math.max(1.06,G.ratio*0.88); // harder
+    setMsg('✅ Correct! '+t.blue+' blue vs '+t.yellow+' yellow.<small>+'+pts+' pts · ratio '+t.ratio.toFixed(2)+' — tightening…</small>');
+  }else{
+    G.streak=0;
+    G.ratio=Math.min(2.4,G.ratio*1.14); // easier
+    setMsg('❌ Nope — '+t.blue+' blue vs '+t.yellow+' yellow.<small>Ratio was '+t.ratio.toFixed(2)+'. Easing off a touch.</small>');
+  }
+  hud();
+  setTimeout(()=>{panel.classList.remove('flash-good','flash-bad');G.round++;nextTrial();},1150);
+  return ok;
+}
+function acuity(){
+  // smallest ratio where they were still mostly right, from history
+  if(!G||!G.history.length)return null;
+  const sorted=G.history.slice().sort((a,b)=>a.ratio-b.ratio);
+  let est=2.0;
+  for(const h of sorted){if(h.ok)est=Math.min(est,h.ratio);}
+  const acc=G.correct/ROUNDS;
+  return{ratio:est,acc:acc};
+}
+function rating(r){
+  if(r<=1.12)return['🦅 EAGLE EYES','You can split 9 dots from 10. Elite number sense.'];
+  if(r<=1.25)return['🎯 SHARP','You feel differences most people can\'t see.'];
+  if(r<=1.45)return['👍 SOLID','Right in the healthy adult range.'];
+  if(r<=1.75)return['🌱 WARMING UP','Your gut is learning. Run it back.'];
+  return['🐣 NUMBER CUB','Everybody starts somewhere — even babies do this test.'];
+}
+function endGame(){
+  G.phase='done';hud();
+  document.getElementById('prog').style.width='100%';
+  const a=acuity(),r=rating(a.ratio);
+  const isBest=!best||G.score>best.score;
+  if(isBest){best={score:G.score,ratio:a.ratio,acc:a.acc};saveBest();}
+  setMsg(r[0]+' — '+G.score+' pts'+(isBest?' 🏆 NEW BEST!':'')+
+    '<small>'+G.correct+'/'+ROUNDS+' correct · best streak '+G.bestStreak+
+    ' · sharpest ratio you beat: '+a.ratio.toFixed(2)+' (like telling '+
+    Math.round(10*a.ratio)+' dots from 10)<br>'+r[1]+'</small>');
+  const b=document.getElementById('start');b.textContent='↻ PLAY AGAIN';b.style.display='block';
+  hud();
+}
+panelL.addEventListener('click',()=>{if(G&&G.trial)answer(G.trial.blueLeft?'blue':'yellow');});
+panelR.addEventListener('click',()=>{if(G&&G.trial)answer(G.trial.blueLeft?'yellow':'blue');});
+document.getElementById('start').addEventListener('click',startGame);
+document.getElementById('modes').addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('[data-flash]'):null;if(!b)return;
+  flashMs=+b.getAttribute('data-flash');
+  document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x===b));
+});
+window.addEventListener('keydown',e=>{
+  if(!G||G.phase!=='answer')return;
+  if(e.key==='ArrowLeft')answer(G.trial.blueLeft?'blue':'yellow');
+  if(e.key==='ArrowRight')answer(G.trial.blueLeft?'yellow':'blue');
+  if(e.key.toLowerCase()==='b')answer('blue');
+  if(e.key.toLowerCase()==='y')answer('yellow');
+});
+hud();
+window.__dots={genTrial:genTrial,dotRadii:dotRadii,answer:answer,startGame:startGame,
+  state:()=>G,acuity:acuity,rating:rating,ROUNDS:ROUNDS,
+  setFlash:ms=>{flashMs=ms;}};
+</script>
+</body>
+</html>
