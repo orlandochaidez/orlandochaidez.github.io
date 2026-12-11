@@ -16,10 +16,18 @@
   .hud{display:flex;gap:6px;margin-bottom:10px}
   .hud div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:12px;text-align:center;padding:6px 2px;font-size:12px;color:#9aa3b2}
   .hud b{display:block;font-size:18px;color:#fff}
-  .modes{display:flex;gap:6px;margin-bottom:10px}
+  .modes{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .modes button{flex:1 1 40%}
   .modes button{flex:1;background:#232833;color:#c8d0de;border:2px solid #343c4d;border-radius:12px;padding:9px 4px;font-size:14px;font-weight:700;cursor:pointer}
   .modes button.on{border-color:#ffd23f;color:#ffd23f}
   #stage{display:flex;gap:8px}
+  #panelM{flex:1;border-radius:16px;overflow:hidden;border:3px solid #343c4d;background:#2b303c;position:relative;display:none}
+  #panelM canvas{width:100%;height:300px;display:block}
+  #answerBtns{display:none;gap:8px;margin-top:8px}
+  #answerBtns button{flex:1;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:900;letter-spacing:2px;cursor:pointer}
+  #btnBlue{background:#2b5ea8;color:#dbeaff}#btnYellow{background:#a8841c;color:#fff3c4}
+  #answerBtns button.flash-good{box-shadow:0 0 0 4px #3ddc84 inset}
+  #answerBtns button.flash-bad{box-shadow:0 0 0 4px #ff5a4a inset}
   .panel{flex:1;border-radius:16px;overflow:hidden;border:3px solid #343c4d;background:#2b303c;cursor:pointer;position:relative}
   .panel.blue{border-color:#2b5ea8}.panel.yellow{border-color:#a8841c}
   .panel canvas{width:100%;height:300px;display:block}
@@ -60,10 +68,20 @@
     <button data-flash="1600">🐢 Chill 1.6s</button>
     <button data-flash="750" class="on">⚡ Classic 0.75s</button>
     <button data-flash="400">👁️ Blink 0.4s</button>
+    <button data-flash="200">🚀 Ludicrous 0.2s</button>
+  </div>
+  <div class="modes" id="layouts">
+    <button data-layout="split" class="on">◧ Split sides</button>
+    <button data-layout="mixed">🌀 Mixed together</button>
   </div>
   <div id="stage">
     <div class="panel" id="panelL"><div class="tag" id="tagL"></div><canvas id="cvL" width="360" height="600"></canvas></div>
     <div class="panel" id="panelR"><div class="tag" id="tagR"></div><canvas id="cvR" width="360" height="600"></canvas></div>
+    <div id="panelM"><canvas id="cvM" width="720" height="600"></canvas></div>
+  </div>
+  <div id="answerBtns">
+    <button id="btnBlue">🔵 BLUE</button>
+    <button id="btnYellow">🟡 YELLOW</button>
   </div>
   <div class="bar"><i id="prog"></i></div>
   <div id="msg">20 rounds. The ratios get closer every time you nail one.<small>Dot sizes are randomized so you can't cheat by total blob size.</small></div>
@@ -82,6 +100,27 @@
    (equal total ink) so blob size can't be the cue. */
 const ROUNDS=20;
 let flashMs=750;
+let layout='split';
+try{layout=localStorage.getItem('more-dots-layout')==='mixed'?'mixed':'split';}catch(e){}
+function setLayout(l){
+  layout=l;
+  try{localStorage.setItem('more-dots-layout',l);}catch(e){}
+  document.getElementById('panelL').style.display=l==='mixed'?'none':'';
+  document.getElementById('panelR').style.display=l==='mixed'?'none':'';
+  document.getElementById('panelM').style.display=l==='mixed'?'block':'none';
+  document.getElementById('answerBtns').style.display=l==='mixed'?'flex':'none';
+  document.querySelectorAll('#layouts button').forEach(x=>x.classList.toggle('on',x.getAttribute('data-layout')===l));
+}
+function drawMixed(t){
+  const cv=document.getElementById('cvM'),ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const rb=dotRadii(t.blue,t.areaControlled,t.yellow);
+  const ry=dotRadii(t.yellow,t.areaControlled,t.blue);
+  const dots=rb.map(r=>({r:r,c:'#4da3ff'})).concat(ry.map(r=>({r:r,c:'#ffd23f'})));
+  for(let i=dots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=dots[i];dots[i]=dots[j];dots[j]=tmp;}
+  const pts=placeDots(dots.length,dots.map(d=>d.r),cv.width,cv.height);
+  dots.forEach((d,i)=>{ctx.fillStyle=d.c;ctx.beginPath();ctx.arc(pts[i].x,pts[i].y,d.r,0,6.29);ctx.fill();});
+}
 let G=null; // game state
 let best=null;
 try{best=JSON.parse(localStorage.getItem('more-dots-v1')||'null');}catch(e){}
@@ -89,7 +128,7 @@ function saveBest(){try{localStorage.setItem('more-dots-v1',JSON.stringify(best)
 let history=[];
 try{history=JSON.parse(localStorage.getItem('more-dots-history-v1')||'[]');if(!Array.isArray(history))history=[];}catch(e){history=[];}
 function saveHistory(){try{localStorage.setItem('more-dots-history-v1',JSON.stringify(history.slice(0,50)));}catch(e){}}
-function modeLabel(ms){return ms>=1200?'🐢 Chill':ms>=550?'⚡ Classic':'👁️ Blink';}
+function modeLabel(ms){return ms>=1200?'🐢 Chill':ms>=550?'⚡ Classic':ms>=300?'👁️ Blink':'🚀 Ludicrous';}
 function renderHistory(){
   const list=document.getElementById('histList'),sum=document.getElementById('histSummary');
   if(!list||!sum)return;
@@ -102,7 +141,7 @@ function renderHistory(){
     const d=new Date(h.t);
     const when=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?'pm':'am');
     return '<div class="hrow'+(h.score===bestScore?' best':'')+'"><span class="hs">'+h.score+'</span>'
-      +'<span class="hm">'+h.rating+'<br>'+h.correct+'/20 · streak '+h.streak+' · ratio '+h.ratio.toFixed(2)+' · '+modeLabel(h.flash)+'</span>'
+      +'<span class="hm">'+h.rating+'<br>'+h.correct+'/20 · streak '+h.streak+' · ratio '+h.ratio.toFixed(2)+' · '+modeLabel(h.flash)+(h.layout==='mixed'?' · 🌀 mixed':'')+'</span>'
       +'<span class="hd">'+when+(h.score===bestScore?'<br>🏆 best':'')+'</span></div>';
   }).join('');
 }
@@ -174,20 +213,25 @@ function nextTrial(){
   panelL.className='panel '+leftColor;panelR.className='panel '+rightColor;
   document.getElementById('tagL').textContent=leftColor.toUpperCase();
   document.getElementById('tagR').textContent=rightColor.toUpperCase();
-  drawSide(cvL,t.blueLeft?t.blue:t.yellow,leftColor==='blue'?'#4da3ff':'#ffd23f',t.areaControlled,t.blueLeft?t.yellow:t.blue);
-  drawSide(cvR,t.blueLeft?t.yellow:t.blue,rightColor==='blue'?'#4da3ff':'#ffd23f',t.areaControlled,t.blueLeft?t.blue:t.yellow);
+  if(layout==='mixed'){drawMixed(t);}
+  else{
+    drawSide(cvL,t.blueLeft?t.blue:t.yellow,leftColor==='blue'?'#4da3ff':'#ffd23f',t.areaControlled,t.blueLeft?t.yellow:t.blue);
+    drawSide(cvR,t.blueLeft?t.yellow:t.blue,rightColor==='blue'?'#4da3ff':'#ffd23f',t.areaControlled,t.blueLeft?t.blue:t.yellow);
+  }
   setMsg('👀 Which has more?');
   setTimeout(()=>{
     if(!G||G.phase!=='showing')return;
-    drawSide(cvL,0);drawSide(cvR,0);G.phase='answer';
-    setMsg('🤔 Blue or yellow?<small>Tap the side you think had more dots.</small>');
+    drawSide(cvL,0);drawSide(cvR,0);
+    const cvM=document.getElementById('cvM');cvM.getContext('2d').clearRect(0,0,cvM.width,cvM.height);
+    G.phase='answer';
+    setMsg('🤔 Blue or yellow?<small>'+(layout==='mixed'?'Tap the color you think had more dots.':'Tap the side you think had more dots.')+'</small>');
   },flashMs);
 }
 function answer(color){
   if(!G||G.phase!=='answer')return null;
   const t=G.trial,ok=color===t.answer;
   G.phase='feedback';G.history.push({ratio:t.ratio,ok:ok});
-  const panel=(color==='blue')===t.blueLeft?panelL:panelR;
+  const panel=layout==='mixed'?document.getElementById(color==='blue'?'btnBlue':'btnYellow'):((color==='blue')===t.blueLeft?panelL:panelR);
   panel.classList.add(ok?'flash-good':'flash-bad');
   if(ok){
     G.correct++;G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);
@@ -226,7 +270,7 @@ function endGame(){
   const a=acuity(),r=rating(a.ratio);
   const isBest=!best||G.score>best.score;
   if(isBest){best={score:G.score,ratio:a.ratio,acc:a.acc};saveBest();}
-  history.unshift({t:Date.now(),score:G.score,correct:G.correct,streak:G.bestStreak,ratio:a.ratio,rating:r[0],flash:flashMs});
+  history.unshift({t:Date.now(),score:G.score,correct:G.correct,streak:G.bestStreak,ratio:a.ratio,rating:r[0],flash:flashMs,layout:layout});
   history=history.slice(0,50);saveHistory();renderHistory();
   setMsg(r[0]+' — '+G.score+' pts'+(isBest?' 🏆 NEW BEST!':'')+
     '<small>'+G.correct+'/'+ROUNDS+' correct · best streak '+G.bestStreak+
@@ -238,6 +282,12 @@ function endGame(){
 panelL.addEventListener('click',()=>{if(G&&G.trial)answer(G.trial.blueLeft?'blue':'yellow');});
 panelR.addEventListener('click',()=>{if(G&&G.trial)answer(G.trial.blueLeft?'yellow':'blue');});
 document.getElementById('start').addEventListener('click',startGame);
+document.getElementById('btnBlue').addEventListener('click',()=>answer('blue'));
+document.getElementById('btnYellow').addEventListener('click',()=>answer('yellow'));
+document.getElementById('layouts').addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('[data-layout]'):null;if(!b)return;
+  setLayout(b.getAttribute('data-layout'));
+});
 document.getElementById('modes').addEventListener('click',e=>{
   const b=e.target.closest?e.target.closest('[data-flash]'):null;if(!b)return;
   flashMs=+b.getAttribute('data-flash');
@@ -250,10 +300,10 @@ window.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='b')answer('blue');
   if(e.key.toLowerCase()==='y')answer('yellow');
 });
-hud();renderHistory();
+hud();renderHistory();setLayout(layout);
 window.__dots={genTrial:genTrial,dotRadii:dotRadii,answer:answer,startGame:startGame,
   state:()=>G,history:()=>history,renderHistory:renderHistory,acuity:acuity,rating:rating,ROUNDS:ROUNDS,
-  setFlash:ms=>{flashMs=ms;}};
+  setFlash:ms=>{flashMs=ms;},setLayout:setLayout,layout:()=>layout,drawMixed:drawMixed};
 </script>
 </body>
 </html>
