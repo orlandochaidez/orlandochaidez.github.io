@@ -1,6 +1,6 @@
 {
- "source": "../site-sx-live",
- "generatedAt": "2026-12-11T10:50:30.329Z",
+ "source": "../orlandochaidez.github.io",
+ "generatedAt": "2026-12-11T11:16:50.811Z",
  "games": {
   "dragon-fortune": {
    "source": "arcade/lucky-lights-slots",
@@ -50,56 +50,6 @@
     "assets/sym_lantern.webp": "9954f8b1ce4747d1d3528e07a2ea0b7caf45e2eb13bc979a2c22ba91c081c878",
     "assets/sym_wild.webp": "77c88e43b5356954506bd0397230c8df9e0d3df3632f62823ad6cae2943abfbc",
     "index.html": "1f14f8785a3554640e596aafa5c27f3eaaa2ef7af96185c02ebc70d5de2d8288"
-   }
-  },
-  "sirena-bonita": {
-   "source": "arcade/sirena-bonita-slots",
-   "files": 42,
-   "sourceIndexSha256": "623825bf9c5be0e56586c49b2e524884e602d44280a180784a23a73a1dcd9574",
-   "copyIndexSha256": "fe4a9853bb3e3c80cb95eda78231b4b5a26be48fc34393f8e3b19f59f96ed670",
-   "fileHashes": {
-    "assets/audio/bonus_trigger.mp3": "b157e11f682c0309d08d2aa8d01327a5d02bfebe4503359a95edb1cdae731fed",
-    "assets/audio/coin_collect.mp3": "c0e88e1706efdf5cc1dd34dc5f81eb08afdb684ec7fbbd2acd319a66db9b1df5",
-    "assets/audio/coin_land.mp3": "0ad877c76f6a7b263eee578fc9870f0d3b3bf26e64acf9d98e9d3020236cf8da",
-    "assets/audio/jackpot.mp3": "0f13e940cae2e877b91d990688224ee30472036a3ca5115099169ad7be3e0810",
-    "assets/audio/lightning.mp3": "d184226eb48c536ca5ee086db01a125081744ff5b81b44d6598a8c043aef2332",
-    "assets/audio/music.mp3": "0b284f5ba53e797c0ccfaf31bd9e0fcce4711e65a6c96108709af6faa53f92b2",
-    "assets/audio/music.ogg": "2b5f5be161ded53bd953e8b245777b1dc97d55d5c3757168c06926b0ac1a6172",
-    "assets/audio/reel_loop.mp3": "84586ed04673302f7d5f319176a5dcee0a74edd48458454ac2c200a4704601a0",
-    "assets/audio/reel_loop.ogg": "b4b5d2b365c2229064ad25836bafb6df8f92412fce14a574fbf65fe2d80f0712",
-    "assets/audio/reel_stop.mp3": "c1bcfefbed1710a113469fb8d4528bfb473e5743a55283bb4a63899f41a0b976",
-    "assets/audio/spin.mp3": "27fa3b1c4dc7b0b69ae7c6aa2320f2946ee862ccb93c0052f289e1ba766eb42b",
-    "assets/audio/win_big.mp3": "dbe11caa8697a5d00c11ce9b2f311a4a9221d99f6c286046302609facd8b08a8",
-    "assets/audio/win_small.mp3": "516b9a7bf14633c438457e5cafe1f156f5f9f2ada9705ea739c3e58a93a6569d",
-    "assets/bg.webp": "035875e2503fc66e8eff208ae33da392daf692a2d79b64077fed2108c4581e54",
-    "assets/coin.webp": "19bec348eaf0cc509c106e75aafe94abe43f1ed9bb8bfcc56693a1e282c719be",
-    "assets/coin_grand.webp": "60cd7437979496d5a71cc91fa0fdbb8e603a037d708ca0ba4beb5d9868354ff5",
-    "assets/coin_major.webp": "c9677aa1cba2b9d6de4430fef838603eede35fe6cda8922934ca4508e743c762",
-    "assets/coin_mini.webp": "0795d9634836b0159b89098d16af4db92432ebe1d9588dc81b497d09e7fe0cde",
-    "assets/coin_minor.webp": "01d14300fc67953b02038eafc39816dc807a2c6fd8510acd0fd16e0748a21d98",
-    "assets/frame9.webp": "e8b67fd86dba094279a594dbcf6307061be2c9a03d7e247be14cfbfa8c4a12ae",
-    "assets/game-B65ikaKD.js": "a86ffc236edec44d278fd0e242b058f7283a9f49592e1b0e68d20b75f3e087e0",
-    "assets/index-Cj22_M5c.js": "9a189bcc513548f7af5df093e5dcf59063bc0c3f6f84796d2a9ce34f63438e95",
-    "assets/logo.webp": "5ff56ca09f869c1bd2c4469b91424580835d407527576aeffec96c90748811c5",
-    "assets/phaser-NnmzN3s0.js": "fea32d3e50dbaca73c3c70110ca71d564616de2349a8733fdadd25a48ab88cdd",
-    "assets/plaque_grand.webp": "c712dd53577663aff95d383f4d00dfd5f9788234cdd8fdc1afa64ed4ce9ace72",
-    "assets/plaque_major.webp": "5695b2adbad2b5022977571885f1c3428357c587c2ecb25fb97da4fc6811fc73",
-    "assets/plaque_mini.webp": "c3c3b465e1ac431e4aac5f693b1466c31ff3e3acd07bb73fde8b962dda22a983",
-    "assets/plaque_minor.webp": "d7e314c0bca5766e067d4546608d10345dcca0c0dd7a14bf447d0ece26e6819d",
-    "assets/rolldown-runtime-Dl_DZoUm.js": "7a1c0346b11423c38dcbc809c9d58e8fe4ec9729b5485a68ba43b83bcbff0a89",
-    "assets/spin.webp": "08ae8e7b7411dc5adabea3d57faf029140433818007f51153286ff9bd9e129ed",
-    "assets/sym_10.webp": "4659a4641c8d887d1765e8d915ec49fef211e988dfc5dee6c6f7203d289b8751",
-    "assets/sym_A.webp": "994281bd5cec629ab727ba168b9cf4c7dc032d011408fe9d2f67c5b2551f7ba3",
-    "assets/sym_J.webp": "653dbd0e6ef53cd8da06a52a40d54021725a2275c54ebb27311e4d1da06ca92b",
-    "assets/sym_K.webp": "99baa450bcb428afabcf3fcc361718a279697c4543efc41bfbfc88ed6b0be9db",
-    "assets/sym_Q.webp": "c9d7fc8e00dc52d2fa9c3d7084232f94aeb803a32a2ed63d15e51584b69bb47d",
-    "assets/sym_accordion.webp": "a6fec5ce949d441b274026c5827d56b9eed8135a2cf42515b8757771295137f0",
-    "assets/sym_guitar.webp": "0911c630040a387006695b026e5617095ed5bd01d55c76430a637e30af92cc07",
-    "assets/sym_maracas.webp": "719e7c89ad3c0a5ace785e4ff2a13df11d5362abbac2e882e9916ab87b3f6ace",
-    "assets/sym_sirena.webp": "3cc024098801372915bcb1725d806422e152f8e62e743a86020ff8b8637b1515",
-    "assets/sym_trumpet.webp": "11285dec5482041c83201ad890d8799849ece0b428f0ef82d81dd4c870f48beb",
-    "assets/sym_wild.webp": "10ec1baf21bc11ff2a275b8b7538d040c5a292bde3c600d52e60dfd027637f0d",
-    "index.html": "623825bf9c5be0e56586c49b2e524884e602d44280a180784a23a73a1dcd9574"
    }
   }
  }
