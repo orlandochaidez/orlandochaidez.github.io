@@ -85,20 +85,21 @@ function rating(count){
   return '🍌 BANANA BRAIN — the chimp is laughing';
 }
 function newLevel(){
-  G.count=3+G.level;G.next=1;G.hidden=false;G.phase='play';
+  G.count=3+G.level;G.next=1;G.hidden=false;G.revealed=false;G.phase='play';
   const spots=new Set();
   while(spots.size<G.count)spots.add(Math.floor(Math.random()*CELLS));
   G.pos={};let n=1;spots.forEach(c=>{G.pos[c]=n++;});
   render();hud();
   setMsg('👀 Memorize! Tap <b>1</b> when ready — the rest will hide.');
 }
-function render(wrongCell){
+function render(wrongCell,reveal){
   let html='';
   for(let i=0;i<CELLS;i++){
     const num=G&&G.pos[i];
     let cls='cell',label='';
     if(num){
-      if(num<G.next){cls+=' done';label='✓';}
+      if(reveal){cls+=num<G.next?' done':' num';label=num;}
+      else if(num<G.next){cls+=' done';label='✓';}
       else if(G.hidden){cls+=' hidden-num';label=num;}
       else{cls+=' num';label=num;}
     }
@@ -129,15 +130,15 @@ function tapCell(i){
     }
     render();return true;
   }
-  G.strikes++;render(i);hud();
+  G.strikes++;G.revealed=true;render(i,true);hud();
   if(G.strikes>=3)return endGame(),false;
-  setMsg('❌ Strike '+G.strikes+'/3 — that was '+num+', you needed '+G.next+'.<small>Same level again. Focus!</small>');
+  setMsg('❌ Strike '+G.strikes+'/3 — that was '+num+', you needed '+G.next+'.<small>That\'s where they were. Same level again…</small>');
   G.phase='between';
-  setTimeout(()=>{if(G){G.phase='play';newLevel();}},1300);
+  setTimeout(()=>{if(G&&G.phase==='between')newLevel();},1600);
   return false;
 }
 function endGame(){
-  G.phase='done';
+  G.phase='done';G.revealed=true;render(null,true);
   const count=Math.max(G.bestCount,3+G.level-1);
   const r=rating(count);
   history.unshift({t:Date.now(),count:count,rating:r});
