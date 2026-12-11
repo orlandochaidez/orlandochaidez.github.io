@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Reaction Time</title>
+<meta name="description" content="Wait for green, tap as fast as you can. 5 rounds, your average vs the average human.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1a1d24;color:#f2f4f8;touch-action:manipulation}
+  .wrap{width:min(560px,100%);margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  h1{font-size:26px;margin:2px 0;text-align:center}
+  .sub{text-align:center;color:#9aa3b2;font-size:13px;margin-bottom:10px}
+  .hud{display:flex;gap:6px;margin-bottom:10px}
+  .hud div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:12px;text-align:center;padding:6px 2px;font-size:12px;color:#9aa3b2}
+  .hud b{display:block;font-size:18px;color:#fff}
+  #pad{height:340px;border-radius:18px;background:#2b5ea8;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-user-select:none;text-align:center;padding:16px}
+  #pad.wait{background:#b03a2e}#pad.go{background:#27ae60}#pad.early{background:#7d3c98}
+  #padBig{font-size:34px;font-weight:900;line-height:1.15}
+  #padSmall{font-size:15px;opacity:.85;margin-top:8px;line-height:1.4}
+  #times{display:flex;gap:6px;margin-top:10px}
+  #times div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:10px;text-align:center;padding:8px 2px;font-size:13px;color:#9aa3b2}
+  #times b{display:block;font-size:16px;color:#fff}
+  #history{margin-top:16px;background:#232833;border:1px solid #343c4d;border-radius:16px;padding:12px 14px}
+  #history h2{font-size:15px;margin:0 0 4px;letter-spacing:1px}
+  #histSummary{color:#9aa3b2;font-size:12.5px;margin-bottom:8px}
+  .hrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-size:13.5px}
+  .hrow:nth-child(odd){background:#1d222d}
+  .hrow .hs{font-weight:900;font-size:16px;min-width:74px}
+  .hrow .hm{color:#9aa3b2;flex:1}
+  .hrow .hd{color:#6b7385;font-size:11.5px;text-align:right}
+  .hrow.best{outline:2px solid #ffd23f}
+  footer{color:#6b7385;font-size:11.5px;text-align:center;margin-top:12px;line-height:1.5}
+  footer a{color:#8fc2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⚡ REACTION TIME</h1>
+  <div class="sub">Wait for green, then tap as fast as you can. 5 rounds. Average human: ~250ms.</div>
+  <div class="hud">
+    <div>ROUND<b id="hudRound">–/5</b></div>
+    <div>AVERAGE<b id="hudAvg">–</b></div>
+    <div>BEST TAP<b id="hudBestTap">–</b></div>
+    <div>BEST AVG<b id="hudBest">–</b></div>
+  </div>
+  <div id="pad"><div id="padBig">Tap to start</div><div id="padSmall">Red = wait. Green = TAP. Too soon and the round restarts.</div></div>
+  <div id="times"></div>
+  <div id="history"><h2>📜 PREVIOUS SCORES</h2><div id="histSummary">No games yet — your runs will show up here.</div><div id="histList"></div></div>
+  <footer><a href="../index.html">← all games</a> · <a href="../more-dots/">Dots</a></footer>
+</div>
+<script>
+'use strict';
+const ROUNDS=5;
+let G={phase:'idle',times:[],timer:null,goAt:0},history=[];
+try{history=JSON.parse(localStorage.getItem('reaction-history-v1')||'[]');if(!Array.isArray(history))history=[];}catch(e){history=[];}
+function saveHistory(){try{localStorage.setItem('reaction-history-v1',JSON.stringify(history.slice(0,50)));}catch(e){}}
+function pad(cls,big,small){
+  const p=document.getElementById('pad');p.className=cls;
+  document.getElementById('padBig').innerHTML=big;
+  document.getElementById('padSmall').innerHTML=small||'';
+}
+function hud(){
+  document.getElementById('hudRound').textContent=Math.min(G.times.length+1,ROUNDS)+'/'+ROUNDS;
+  document.getElementById('hudAvg').textContent=G.times.length?Math.round(G.times.reduce((a,b)=>a+b,0)/G.times.length)+'ms':'–';
+  document.getElementById('hudBestTap').textContent=G.times.length?Math.min.apply(null,G.times)+'ms':'–';
+  document.getElementById('hudBest').textContent=history.length?Math.min.apply(null,history.map(h=>h.avg))+'ms':'–';
+  document.getElementById('times').innerHTML=[0,1,2,3,4].map(i=>'<div>Round '+(i+1)+'<b>'+(G.times[i]!=null?G.times[i]+'ms':'–')+'</b></div>').join('');
+}
+function renderHistory(){
+  const list=document.getElementById('histList'),sum=document.getElementById('histSummary');
+  if(!history.length){sum.textContent='No games yet — your runs will show up here.';list.innerHTML='';return;}
+  const best=Math.min.apply(null,history.map(h=>h.avg));
+  sum.textContent=history.length+' game'+(history.length>1?'s':'')+' played · best average '+best+'ms';
+  list.innerHTML=history.slice(0,10).map(h=>{
+    const d=new Date(h.t);
+    const when=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?'pm':'am');
+    return '<div class="hrow'+(h.avg===best?' best':'')+'"><span class="hs">'+h.avg+'ms avg</span><span class="hm">'+h.rating+'<br>best tap '+h.best+'ms</span><span class="hd">'+when+(h.avg===best?'<br>🏆 best':'')+'</span></div>';
+  }).join('');
+}
+function rating(avg){
+  if(avg<180)return '🚀 INHUMAN — pro gamer / F1 driver territory';
+  if(avg<215)return '⚡ LIGHTNING — faster than ~90% of humans';
+  if(avg<250)return '🔥 QUICK — above average';
+  if(avg<300)return '👍 HUMAN — right around average';
+  if(avg<400)return '🐢 CHILL — the green waited for YOU';
+  return '🦥 SLOTH MODE — were you blinking?';
+}
+function armRound(){
+  G.phase='wait';
+  pad('wait','Wait for green…','Round '+(G.times.length+1)+' of '+ROUNDS);
+  G.timer=setTimeout(()=>{
+    G.phase='go';G.goAt=performance.now();
+    pad('go','TAP!','');
+  },1200+Math.random()*2800);
+}
+function finish(){
+  G.phase='done';
+  const avg=Math.round(G.times.reduce((a,b)=>a+b,0)/ROUNDS);
+  const best=Math.min.apply(null,G.times);
+  const r=rating(avg);
+  history.unshift({t:Date.now(),avg:avg,best:best,rating:r});
+  history=history.slice(0,50);saveHistory();renderHistory();hud();
+  pad('',avg+'ms average',r+'<br>Best tap: '+best+'ms · Tap to play again');
+}
+function tap(){
+  if(G.phase==='idle'||G.phase==='done'){G.times=[];hud();armRound();return 'start';}
+  if(G.phase==='wait'){
+    clearTimeout(G.timer);G.phase='early';
+    pad('early','Too soon! 😤','Tap to retry this round');
+    return 'early';
+  }
+  if(G.phase==='early'){armRound();return 'retry';}
+  if(G.phase==='go'){
+    const ms=Math.round(performance.now()-G.goAt);
+    G.times.push(ms);hud();
+    if(G.times.length>=ROUNDS){finish();return ms;}
+    G.phase='result';
+    pad('',ms+'ms','Tap for round '+(G.times.length+1));
+    return ms;
+  }
+  if(G.phase==='result'){armRound();return 'next';}
+  return null;
+}
+document.getElementById('pad').addEventListener('pointerdown',e=>{e.preventDefault();tap();});
+hud();renderHistory();
+window.__reaction={tap:tap,state:()=>G,history:()=>history,rating:rating,armRound:armRound};
+</script>
+</body>
+</html>

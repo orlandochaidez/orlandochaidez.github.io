@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Stroop Test — Brain vs Brain</title>
+<meta name="description" content="The word says RED, the ink is blue. Tap the ink color, not the word. 30 seconds.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1a1d24;color:#f2f4f8;touch-action:manipulation}
+  .wrap{width:min(560px,100%);margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  h1{font-size:26px;margin:2px 0;text-align:center}
+  .sub{text-align:center;color:#9aa3b2;font-size:13px;margin-bottom:10px}
+  .hud{display:flex;gap:6px;margin-bottom:10px}
+  .hud div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:12px;text-align:center;padding:6px 2px;font-size:12px;color:#9aa3b2}
+  .hud b{display:block;font-size:18px;color:#fff}
+  #wordBox{background:#232833;border:2px solid #343c4d;border-radius:18px;height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  #word{font-size:58px;font-weight:900;letter-spacing:2px;line-height:1}
+  #wordHint{color:#9aa3b2;font-size:13px;margin-top:10px}
+  .bar{height:10px;background:#232833;border-radius:6px;overflow:hidden;margin:10px 0 2px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff5a4a,#ffd23f,#3ddc84);width:100%}
+  #btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  #btns button{border:0;border-radius:14px;padding:20px;font-size:18px;font-weight:900;letter-spacing:2px;cursor:pointer;color:#14161c}
+  #msg{min-height:50px;text-align:center;font-size:17px;font-weight:700;margin:12px 4px 4px;line-height:1.35}
+  #msg small{display:block;font-size:13px;color:#9aa3b2;font-weight:500;margin-top:3px}
+  #start{width:100%;background:linear-gradient(180deg,#ffd23f,#f5a623);color:#231a00;border:0;border-radius:16px;padding:17px;font-size:20px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #9a6508}
+  #start:active{transform:translateY(3px);box-shadow:0 1px 0 #9a6508}
+  #history{margin-top:16px;background:#232833;border:1px solid #343c4d;border-radius:16px;padding:12px 14px}
+  #history h2{font-size:15px;margin:0 0 4px;letter-spacing:1px}
+  #histSummary{color:#9aa3b2;font-size:12.5px;margin-bottom:8px}
+  .hrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-size:13.5px}
+  .hrow:nth-child(odd){background:#1d222d}
+  .hrow .hs{font-weight:900;font-size:16px;min-width:58px}
+  .hrow .hm{color:#9aa3b2;flex:1}
+  .hrow .hd{color:#6b7385;font-size:11.5px;text-align:right}
+  .hrow.best{outline:2px solid #ffd23f}
+  footer{color:#6b7385;font-size:11.5px;text-align:center;margin-top:12px;line-height:1.5}
+  footer a{color:#8fc2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎨 STROOP TEST</h1>
+  <div class="sub">Tap the <b>ink color</b>, NOT what the word says. 30 seconds. Your brain will fight you.</div>
+  <div class="hud">
+    <div>TIME<b id="hudTime">30</b></div>
+    <div>SCORE<b id="hudScore">0</b></div>
+    <div>STREAK<b id="hudStreak">0</b></div>
+    <div>BEST<b id="hudBest">–</b></div>
+  </div>
+  <div id="wordBox"><div id="word">READY?</div><div id="wordHint">the ink color, not the word</div></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div id="btns"></div>
+  <div id="msg">Word says RED but it's printed blue? Tap BLUE.<small>+10 per correct, streaks pay bonus, wrong tap −5.</small></div>
+  <button id="start">▶ START</button>
+  <div id="history"><h2>📜 PREVIOUS SCORES</h2><div id="histSummary">No games yet — your runs will show up here.</div><div id="histList"></div></div>
+  <footer><a href="../index.html">← all games</a> · <a href="../more-dots/">Dots</a></footer>
+</div>
+<script>
+'use strict';
+const COLORS=[
+  {name:'RED',hex:'#ff5a4a'},{name:'BLUE',hex:'#4da3ff'},
+  {name:'GREEN',hex:'#3ddc84'},{name:'YELLOW',hex:'#ffd23f'},
+  {name:'PURPLE',hex:'#b388ff'},{name:'ORANGE',hex:'#ff9f43'}
+];
+const GAME_MS=30000;
+let G=null,history=[];
+try{history=JSON.parse(localStorage.getItem('stroop-history-v1')||'[]');if(!Array.isArray(history))history=[];}catch(e){history=[];}
+function saveHistory(){try{localStorage.setItem('stroop-history-v1',JSON.stringify(history.slice(0,50)));}catch(e){}}
+function setMsg(h){document.getElementById('msg').innerHTML=h;}
+function hud(){
+  document.getElementById('hudScore').textContent=G?G.score:0;
+  document.getElementById('hudStreak').textContent=G?G.streak:0;
+  document.getElementById('hudBest').textContent=history.length?Math.max.apply(null,history.map(h=>h.score)):'–';
+}
+function renderHistory(){
+  const list=document.getElementById('histList'),sum=document.getElementById('histSummary');
+  if(!history.length){sum.textContent='No games yet — your runs will show up here.';list.innerHTML='';return;}
+  const best=Math.max.apply(null,history.map(h=>h.score));
+  sum.textContent=history.length+' game'+(history.length>1?'s':'')+' played · best '+best+' pts';
+  list.innerHTML=history.slice(0,10).map(h=>{
+    const d=new Date(h.t);
+    const when=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?'pm':'am');
+    return '<div class="hrow'+(h.score===best?' best':'')+'"><span class="hs">'+h.score+' pts</span><span class="hm">'+h.rating+'<br>'+h.correct+' correct · '+h.acc+'% accuracy</span><span class="hd">'+when+(h.score===best?'<br>🏆 best':'')+'</span></div>';
+  }).join('');
+}
+function rating(score,acc){
+  if(score>=420)return '🧘 ZEN MASTER — word and ink, one mind';
+  if(score>=320)return '🎯 LASER FOCUS — barely flinched';
+  if(score>=220)return '🔥 SHARP — your brain mostly obeyed';
+  if(score>=130)return '👍 HUMAN — the word got you a few times';
+  return '🌀 BRAIN SCRAMBLED — the words won';
+}
+function nextWord(){
+  let word,ink;
+  do{
+    word=COLORS[Math.floor(Math.random()*COLORS.length)];
+    ink=COLORS[Math.floor(Math.random()*COLORS.length)];
+  }while(Math.random()<0.85&&word.name===ink.name); // mostly mismatched
+  G.word=word;G.ink=ink;
+  const w=document.getElementById('word');
+  w.textContent=word.name;w.style.color=ink.hex;
+  // shuffle buttons so position can't be memorized
+  const btns=COLORS.slice();
+  for(let i=btns.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=btns[i];btns[i]=btns[j];btns[j]=t;}
+  document.getElementById('btns').innerHTML=btns.map(c=>'<button data-color="'+c.name+'" style="background:'+c.hex+'">'+c.name+'</button>').join('');
+}
+function startGame(){
+  G={score:0,streak:0,bestStreak:0,correct:0,wrong:0,phase:'play',endsAt:Date.now()+GAME_MS,word:null,ink:null};
+  document.getElementById('start').style.display='none';
+  nextWord();hud();
+  setMsg('🎨 Go! Ink color only!');
+  G.tick=setInterval(()=>{
+    const left=Math.max(0,G.endsAt-Date.now());
+    document.getElementById('hudTime').textContent=Math.ceil(left/1000);
+    document.getElementById('prog').style.width=(left/GAME_MS*100)+'%';
+    if(left<=0)endGame();
+  },100);
+}
+function answer(name){
+  if(!G||G.phase!=='play')return null;
+  const ok=name===G.ink.name;
+  if(ok){
+    G.correct++;G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);
+    G.score+=10+Math.min(10,G.streak);
+  }else{
+    G.wrong++;G.streak=0;G.score=Math.max(0,G.score-5);
+    setMsg('❌ That ink was '+G.ink.name+'!<small>Word said '+G.word.name+'. Sneaky.</small>');
+  }
+  hud();nextWord();
+  return ok;
+}
+function endGame(){
+  if(!G||G.phase==='done')return;
+  G.phase='done';clearInterval(G.tick);
+  document.getElementById('hudTime').textContent='0';
+  document.getElementById('prog').style.width='0%';
+  const total=G.correct+G.wrong,acc=total?Math.round(G.correct/total*100):0;
+  const r=rating(G.score,acc);
+  history.unshift({t:Date.now(),score:G.score,correct:G.correct,acc:acc,rating:r});
+  history=history.slice(0,50);saveHistory();renderHistory();hud();
+  document.getElementById('word').textContent='DONE';
+  document.getElementById('word').style.color='#f2f4f8';
+  setMsg(r+'<small>'+G.score+' pts · '+G.correct+' correct · '+acc+'% accuracy · best streak '+G.bestStreak+'</small>');
+  const b=document.getElementById('start');b.textContent='↻ PLAY AGAIN';b.style.display='block';
+}
+document.getElementById('btns').addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('[data-color]'):null;
+  if(b)answer(b.getAttribute('data-color'));
+});
+document.getElementById('start').addEventListener('click',startGame);
+hud();renderHistory();
+window.__stroop={startGame:startGame,answer:answer,endGame:endGame,state:()=>G,history:()=>history,rating:rating};
+</script>
+</body>
+</html>
