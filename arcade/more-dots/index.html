@@ -33,6 +33,15 @@
   #start:active{transform:translateY(3px);box-shadow:0 1px 0 #9a6508}
   .bar{height:10px;background:#232833;border-radius:6px;overflow:hidden;margin:10px 0 2px}
   .bar i{display:block;height:100%;background:linear-gradient(90deg,#4da3ff,#ffd23f);width:0%;transition:width .3s}
+  #history{margin-top:16px;background:#232833;border:1px solid #343c4d;border-radius:16px;padding:12px 14px}
+  #history h2{font-size:15px;margin:0 0 4px;letter-spacing:1px}
+  #histSummary{color:#9aa3b2;font-size:12.5px;margin-bottom:8px}
+  .hrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-size:13.5px}
+  .hrow:nth-child(odd){background:#1d222d}
+  .hrow .hs{font-weight:900;font-size:16px;min-width:58px}
+  .hrow .hm{color:#9aa3b2;flex:1}
+  .hrow .hd{color:#6b7385;font-size:11.5px;text-align:right}
+  .hrow.best{outline:2px solid #ffd23f}
   footer{color:#6b7385;font-size:11.5px;text-align:center;margin-top:12px;line-height:1.5}
   footer a{color:#8fc2ff}
 </style>
@@ -59,6 +68,11 @@
   <div class="bar"><i id="prog"></i></div>
   <div id="msg">20 rounds. The ratios get closer every time you nail one.<small>Dot sizes are randomized so you can't cheat by total blob size.</small></div>
   <button id="start">▶ START</button>
+  <div id="history">
+    <h2>📜 PREVIOUS SCORES</h2>
+    <div id="histSummary">No games yet — your runs will show up here.</div>
+    <div id="histList"></div>
+  </div>
   <footer>Based on the Panamath approximate number sense test (Johns Hopkins).<br><a href="../index.html">← all games</a></footer>
 </div>
 <script>
@@ -72,6 +86,26 @@ let G=null; // game state
 let best=null;
 try{best=JSON.parse(localStorage.getItem('more-dots-v1')||'null');}catch(e){}
 function saveBest(){try{localStorage.setItem('more-dots-v1',JSON.stringify(best));}catch(e){}}
+let history=[];
+try{history=JSON.parse(localStorage.getItem('more-dots-history-v1')||'[]');if(!Array.isArray(history))history=[];}catch(e){history=[];}
+function saveHistory(){try{localStorage.setItem('more-dots-history-v1',JSON.stringify(history.slice(0,50)));}catch(e){}}
+function modeLabel(ms){return ms>=1200?'🐢 Chill':ms>=550?'⚡ Classic':'👁️ Blink';}
+function renderHistory(){
+  const list=document.getElementById('histList'),sum=document.getElementById('histSummary');
+  if(!list||!sum)return;
+  if(!history.length){sum.textContent='No games yet — your runs will show up here.';list.innerHTML='';return;}
+  const avg=Math.round(history.reduce((a,h)=>a+h.score,0)/history.length);
+  const bestScore=Math.max.apply(null,history.map(h=>h.score));
+  const sharpest=Math.min.apply(null,history.map(h=>h.ratio));
+  sum.textContent=history.length+' game'+(history.length>1?'s':'')+' played · avg '+avg+' pts · best '+bestScore+' · sharpest ratio '+sharpest.toFixed(2);
+  list.innerHTML=history.slice(0,10).map(h=>{
+    const d=new Date(h.t);
+    const when=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?'pm':'am');
+    return '<div class="hrow'+(h.score===bestScore?' best':'')+'"><span class="hs">'+h.score+'</span>'
+      +'<span class="hm">'+h.rating+'<br>'+h.correct+'/20 · streak '+h.streak+' · ratio '+h.ratio.toFixed(2)+' · '+modeLabel(h.flash)+'</span>'
+      +'<span class="hd">'+when+(h.score===bestScore?'<br>🏆 best':'')+'</span></div>';
+  }).join('');
+}
 function rand(a,b){return a+Math.random()*(b-a);}
 function genTrial(ratio){
   // smaller count 6..22, larger = smaller*ratio (at least +1)
@@ -192,6 +226,8 @@ function endGame(){
   const a=acuity(),r=rating(a.ratio);
   const isBest=!best||G.score>best.score;
   if(isBest){best={score:G.score,ratio:a.ratio,acc:a.acc};saveBest();}
+  history.unshift({t:Date.now(),score:G.score,correct:G.correct,streak:G.bestStreak,ratio:a.ratio,rating:r[0],flash:flashMs});
+  history=history.slice(0,50);saveHistory();renderHistory();
   setMsg(r[0]+' — '+G.score+' pts'+(isBest?' 🏆 NEW BEST!':'')+
     '<small>'+G.correct+'/'+ROUNDS+' correct · best streak '+G.bestStreak+
     ' · sharpest ratio you beat: '+a.ratio.toFixed(2)+' (like telling '+
@@ -214,9 +250,9 @@ window.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='b')answer('blue');
   if(e.key.toLowerCase()==='y')answer('yellow');
 });
-hud();
+hud();renderHistory();
 window.__dots={genTrial:genTrial,dotRadii:dotRadii,answer:answer,startGame:startGame,
-  state:()=>G,acuity:acuity,rating:rating,ROUNDS:ROUNDS,
+  state:()=>G,history:()=>history,renderHistory:renderHistory,acuity:acuity,rating:rating,ROUNDS:ROUNDS,
   setFlash:ms=>{flashMs=ms;}};
 </script>
 </body>
