@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Odd Shade Out</title>
+<meta name="description" content="One tile is a slightly different shade. Find it. Shades get closer every level. 60 seconds.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1a1d24;color:#f2f4f8;touch-action:manipulation}
+  .wrap{width:min(520px,100%);margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  h1{font-size:26px;margin:2px 0;text-align:center}
+  .sub{text-align:center;color:#9aa3b2;font-size:13px;margin-bottom:10px}
+  .hud{display:flex;gap:6px;margin-bottom:10px}
+  .hud div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:12px;text-align:center;padding:6px 2px;font-size:12px;color:#9aa3b2}
+  .hud b{display:block;font-size:18px;color:#fff}
+  #grid{display:grid;gap:6px}
+  .tile{aspect-ratio:1;border-radius:10px;border:0;cursor:pointer;padding:0}
+  .bar{height:10px;background:#232833;border-radius:6px;overflow:hidden;margin:10px 0 2px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff5a4a,#ffd23f,#3ddc84);width:100%}
+  #msg{min-height:50px;text-align:center;font-size:17px;font-weight:700;margin:12px 4px 4px;line-height:1.35}
+  #msg small{display:block;font-size:13px;color:#9aa3b2;font-weight:500;margin-top:3px}
+  #start{width:100%;background:linear-gradient(180deg,#ffd23f,#f5a623);color:#231a00;border:0;border-radius:16px;padding:17px;font-size:20px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #9a6508}
+  #history{margin-top:16px;background:#232833;border:1px solid #343c4d;border-radius:16px;padding:12px 14px}
+  #history h2{font-size:15px;margin:0 0 4px;letter-spacing:1px}
+  #histSummary{color:#9aa3b2;font-size:12.5px;margin-bottom:8px}
+  .hrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-size:13.5px}
+  .hrow:nth-child(odd){background:#1d222d}
+  .hrow .hs{font-weight:900;font-size:16px;min-width:70px}
+  .hrow .hm{color:#9aa3b2;flex:1}
+  .hrow .hd{color:#6b7385;font-size:11.5px;text-align:right}
+  .hrow.best{outline:2px solid #ffd23f}
+  footer{color:#6b7385;font-size:11.5px;text-align:center;margin-top:12px}
+  footer a{color:#8fc2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>👁️ ODD SHADE OUT</h1>
+  <div class="sub">One tile is a slightly different shade. Tap it. 60 seconds, wrong tap −3s.</div>
+  <div class="hud">
+    <div>LEVEL<b id="hudLevel">–</b></div>
+    <div>TIME<b id="hudTime">60</b></div>
+    <div>BEST<b id="hudBest">–</b></div>
+  </div>
+  <div id="grid"></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div id="msg">Grid grows, shades get closer. Trust your eyes.<small>Level 20+ is basically a superpower.</small></div>
+  <button id="start">▶ START</button>
+  <div id="history"><h2>📜 PREVIOUS SCORES</h2><div id="histSummary">No games yet — your runs will show up here.</div><div id="histList"></div></div>
+  <footer><a href="../index.html">← all games</a> · <a href="../more-dots/">Dots</a></footer>
+</div>
+<script>
+'use strict';
+const GAME_MS=60000;
+let G=null,history=[];
+try{history=JSON.parse(localStorage.getItem('odd-shade-history-v1')||'[]');if(!Array.isArray(history))history=[];}catch(e){history=[];}
+function saveHistory(){try{localStorage.setItem('odd-shade-history-v1',JSON.stringify(history.slice(0,50)));}catch(e){}}
+function setMsg(h){document.getElementById('msg').innerHTML=h;}
+function hud(){
+  document.getElementById('hudLevel').textContent=G?G.level:'–';
+  document.getElementById('hudBest').textContent=history.length?'Lv '+Math.max.apply(null,history.map(h=>h.level)):'–';
+}
+function renderHistory(){
+  const list=document.getElementById('histList'),sum=document.getElementById('histSummary');
+  if(!history.length){sum.textContent='No games yet — your runs will show up here.';list.innerHTML='';return;}
+  const best=Math.max.apply(null,history.map(h=>h.level));
+  sum.textContent=history.length+' game'+(history.length>1?'s':'')+' played · best level '+best;
+  list.innerHTML=history.slice(0,10).map(h=>{
+    const d=new Date(h.t);
+    const when=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?'pm':'am');
+    return '<div class="hrow'+(h.level===best?' best':'')+'"><span class="hs">Level '+h.level+'</span><span class="hm">'+h.rating+'</span><span class="hd">'+when+(h.level===best?'<br>🏆 best':'')+'</span></div>';
+  }).join('');
+}
+function rating(level){
+  if(level>=26)return '🦅 HAWK EYES — superhuman color vision';
+  if(level>=21)return '🔥 ELITE — shades fear you';
+  if(level>=16)return '🎯 SHARP — above average eyes';
+  if(level>=11)return '👍 HUMAN — solid';
+  if(level>=7)return '🤔 FUZZY — shades blending';
+  return '🦇 BAT VISION — colors are hard, huh';
+}
+function gridSize(level){return Math.min(9,2+Math.ceil(level/2));}
+function delta(level){return Math.max(4,26-level);} // lightness difference %
+function newLevel(){
+  const size=gridSize(G.level);
+  const hue=Math.floor(Math.random()*360);
+  const light=42+Math.random()*16;
+  const d=delta(G.level)*(Math.random()<0.5?1:-1);
+  G.odd=Math.floor(Math.random()*size*size);
+  const grid=document.getElementById('grid');
+  grid.style.gridTemplateColumns='repeat('+size+',1fr)';
+  let html='';
+  for(let i=0;i<size*size;i++){
+    const l=i===G.odd?light+d:light;
+    html+='<button class="tile" data-i="'+i+'" style="background:hsl('+hue+',65%,'+l+'%)"></button>';
+  }
+  grid.innerHTML=html;hud();
+}
+function startGame(){
+  G={level:1,phase:'play',endsAt:Date.now()+GAME_MS,odd:0};
+  document.getElementById('start').style.display='none';
+  newLevel();
+  setMsg('👁️ Find the odd one!');
+  clearInterval(G.tick);
+  G.tick=setInterval(()=>{
+    if(!G||G.phase!=='play')return;
+    const left=Math.max(0,G.endsAt-Date.now());
+    document.getElementById('hudTime').textContent=Math.ceil(left/1000);
+    document.getElementById('prog').style.width=(left/GAME_MS*100)+'%';
+    if(left<=0)endGame();
+  },100);
+}
+function tap(i){
+  if(!G||G.phase!=='play')return null;
+  if(i===G.odd){
+    G.level++;newLevel();
+    setMsg('✅ Level '+G.level);
+    return true;
+  }
+  G.endsAt-=3000;
+  setMsg('❌ Wrong tile — −3 seconds!');
+  return false;
+}
+function endGame(){
+  if(!G||G.phase==='done')return;
+  G.phase='done';clearInterval(G.tick);
+  document.getElementById('hudTime').textContent='0';
+  document.getElementById('prog').style.width='0%';
+  const level=G.level-1>=1?G.level-1:1;
+  const r=rating(level);
+  history.unshift({t:Date.now(),level:level,rating:r});
+  history=history.slice(0,50);saveHistory();renderHistory();hud();
+  setMsg('⏰ Time!<small>You reached <b>level '+level+'</b> — '+r+'</small>');
+  const b=document.getElementById('start');b.textContent='↻ PLAY AGAIN';b.style.display='block';
+}
+document.getElementById('grid').addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('[data-i]'):null;
+  if(b)tap(+b.getAttribute('data-i'));
+});
+document.getElementById('start').addEventListener('click',startGame);
+hud();renderHistory();
+window.__shade={startGame:startGame,tap:tap,endGame:endGame,state:()=>G,history:()=>history,rating:rating,gridSize:gridSize,delta:delta};
+</script>
+</body>
+</html>
