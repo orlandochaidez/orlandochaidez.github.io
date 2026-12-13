@@ -69,6 +69,13 @@
        padding:10px 4px 8px;background:linear-gradient(#fff 78%,rgba(255,255,255,0))}
   .fade-bottom{position:fixed;left:0;right:0;bottom:0;height:110px;pointer-events:none;z-index:6;
        background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.92));backdrop-filter:blur(2px)}
+
+  /* ---------- game folders (2026-12-13) ---------- */
+  button.card.folder{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:left;padding:0}
+  .folder .chev{display:inline-block;transition:transform .2s ease}
+  .folder.open .chev{transform:rotate(90deg)}
+  .folder-body{margin:0 0 6px}
+  .folder-body .card{margin-left:10px;margin-right:2px}
 </style>
 </head>
 <body>
@@ -86,7 +93,17 @@
   </nav>
   <div class="pager" id="pager">
     <section class="page" id="page-games">
-      <div class="cat">Brain Games</div>
+<button type="button" class="card folder" data-folder="brain" aria-expanded="false">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-folder-brain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b1650"/><stop offset="1" stop-color="#6a3fb5"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-folder-brain)"/>
+      <text x="322" y="96" font-size="72" text-anchor="middle">🧠</text>
+      <text x="322" y="132" font-size="21" text-anchor="middle">🔢 🎯 🧮</text>
+    </svg>
+    <span class="badge">25 games</span>
+    <span class="txt"><span class="name">🧠 Brain Games <span class="chev">▸</span></span><div class="sub">Dots, memory, speed, science — tap to open</div></span>
+  </button>
+<div class="folder-body" id="folder-brain" hidden>
 <a class="card" href="/arcade/more-dots/">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect width="400" height="160" fill="#1a1d24"/>
@@ -342,7 +359,18 @@
     <span class="badge">NEW</span>
     <span class="txt"><span class="name">Orbit Slingshot</span><div class="sub">Gravity bends your shot. Thread the ring.</div></span>
   </a>
-      <div class="cat">Classics</div>
+</div>
+<button type="button" class="card folder" data-folder="classics" aria-expanded="false">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-folder-classics" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f2a3a"/><stop offset="1" stop-color="#17617a"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-folder-classics)"/>
+      <text x="322" y="96" font-size="72" text-anchor="middle">🕹️</text>
+      <text x="322" y="132" font-size="21" text-anchor="middle">🏓 🐍 🧱</text>
+    </svg>
+    <span class="badge">9 games</span>
+    <span class="txt"><span class="name">🕹️ Classics <span class="chev">▸</span></span><div class="sub">Pong, Snake, Tetris & the old-school crew — tap to open</div></span>
+  </button>
+<div class="folder-body" id="folder-classics" hidden>
 <a class="card" href="/arcade/pong/index.html">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs><linearGradient id="g-pong" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#111827"/><stop offset="1" stop-color="#1f2937"/></linearGradient></defs>
@@ -472,7 +500,18 @@
     </svg>
     <span class="txt"><span class="name">Pac-Man</span><div class="sub">Pizza Pac — chomp the maze.</div></span>
   </a>
-<div class="cat">Other Games</div>
+</div>
+<button type="button" class="card folder" data-folder="other" aria-expanded="false">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-folder-other" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a1208"/><stop offset="1" stop-color="#a84a12"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-folder-other)"/>
+      <text x="322" y="96" font-size="72" text-anchor="middle">🚀</text>
+      <text x="322" y="132" font-size="21" text-anchor="middle">🏎️ 🎰 🧟</text>
+    </svg>
+    <span class="badge">14 games</span>
+    <span class="txt"><span class="name">🚀 Other Games <span class="chev">▸</span></span><div class="sub">Racing, casino, tycoons & everything else — tap to open</div></span>
+  </button>
+<div class="folder-body" id="folder-other" hidden>
 <a class="card" href="/arcade/8bit-racing/">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect width="400" height="160" fill="#1a1d24"/>
@@ -717,6 +756,7 @@
     </svg>
     <span class="txt"><span class="name">Ridge Runner</span><div class="sub">Run the ridge.</div></span>
   </a>
+</div>
     </section>
     <section class="page" id="page-stuff">
 <a class="card" href="https://orlandochaidez.com/holy-shelf/">
@@ -968,6 +1008,22 @@
     tabS.classList.toggle("off", !onStuff);
     tabS.textContent = onStuff ? "Stuff" : "Stuff \u2192";
   }, {passive: true});
+
+  /* game folders: tap a folder card to open/close its games */
+  document.querySelectorAll(".folder").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var body = document.getElementById("folder-" + btn.getAttribute("data-folder"));
+      var opening = body.hidden;
+      document.querySelectorAll(".folder-body").forEach(function(b){ b.hidden = true; });
+      document.querySelectorAll(".folder").forEach(function(b){ b.classList.remove("open"); b.setAttribute("aria-expanded","false"); });
+      if(opening){
+        body.hidden = false;
+        btn.classList.add("open");
+        btn.setAttribute("aria-expanded","true");
+        setTimeout(function(){ btn.scrollIntoView({behavior:"smooth", block:"start"}); }, 30);
+      }
+    });
+  });
 </script>
 </body>
 </html>
