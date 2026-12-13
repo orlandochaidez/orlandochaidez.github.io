@@ -23,82 +23,108 @@
          font-weight:900;font-size:12px;letter-spacing:.6px;border-radius:999px;
          padding:4px 11px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
   .back{display:inline-block;margin-bottom:10px;color:#555;text-decoration:none;font-weight:700}
+  .langtoggle{position:fixed;top:14px;right:14px;z-index:20;display:flex;border:2px solid #111;
+    border-radius:999px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  .langtoggle button{border:0;background:#fff;color:#111;font-weight:800;font-size:14px;
+    padding:8px 16px;cursor:pointer}
+  .langtoggle button.on{background:#111;color:#fff}
   footer{color:#888;font-size:13px;margin-top:26px;line-height:1.5}
 </style>
 </head>
 <body>
+<div class="langtoggle"><button id="btn-en" class="on">EN</button><button id="btn-es">ES</button></div>
 <div class="wrap">
   <a class="back" href="/">← orlandochaidez.com</a>
-  <h1>🎓 Learn</h1>
-  <p class="lede">The best free places to learn anything online — real college courses,
+  <h1 data-es="🎓 Aprender">🎓 Learn</h1>
+  <p class="lede" data-es="Los mejores lugares gratuitos para aprender cualquier cosa en línea: cursos universitarios reales, programación, idiomas y más. Aprender no cuesta nada.">The best free places to learn anything online — real college courses,
   coding, languages, all of it. No paywalls on the learning itself.</p>
 
-  <div class="cat">College, free</div>
+  <div class="cat" data-es="Universidad, gratis">College, free</div>
   <a class="card" style="background:linear-gradient(135deg,#7f1d1d,#991b1b)" href="https://ocw.mit.edu" target="_blank" rel="noopener">
-    <span class="badge">FREE</span>
-    <span class="txt"><span class="name">MIT OpenCourseWare</span><div class="sub">Basically all of MIT — lectures, assignments, exams. No signup.</div></span>
+    <span class="badge" data-es="GRATIS">FREE</span>
+    <span class="txt"><span class="name">MIT OpenCourseWare</span><div class="sub" data-es="Casi todo el MIT: clases, tareas y exámenes. Sin registrarse.">Basically all of MIT — lectures, assignments, exams. No signup.</div></span>
   </a>
   <a class="card" style="background:linear-gradient(135deg,#831843,#9d174d)" href="https://oli.cmu.edu" target="_blank" rel="noopener">
-    <span class="badge">FREE</span>
-    <span class="txt"><span class="name">Carnegie Mellon OLI</span><div class="sub">Full college courses with exercises that actually grade you.</div></span>
+    <span class="badge" data-es="GRATIS">FREE</span>
+    <span class="txt"><span class="name">Carnegie Mellon OLI</span><div class="sub" data-es="Cursos universitarios completos con ejercicios que sí le califican.">Full college courses with exercises that actually grade you.</div></span>
   </a>
   <a class="card" style="background:linear-gradient(135deg,#14532d,#166534)" href="https://www.khanacademy.org" target="_blank" rel="noopener">
-    <span class="badge">FREE</span>
-    <span class="txt"><span class="name">Khan Academy</span><div class="sub">Math, science, history — kindergarten through early college.</div></span>
+    <span class="badge" data-es="GRATIS">FREE</span>
+    <span class="txt"><span class="name">Khan Academy</span><div class="sub" data-es="Matemáticas, ciencias e historia, desde kínder hasta la universidad. También en español.">Math, science, history — kindergarten through early college.</div></span>
   </a>
   <a class="card" style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8)" href="https://www.coursera.org" target="_blank" rel="noopener">
-    <span class="badge">AUDIT FREE</span>
-    <span class="txt"><span class="name">Coursera</span><div class="sub">University courses — audit free, certificate costs.</div></span>
+    <span class="badge" data-es="GRATIS SIN CERTIFICADO">AUDIT FREE</span>
+    <span class="txt"><span class="name">Coursera</span><div class="sub" data-es="Cursos universitarios: puede tomarlos gratis; el certificado cuesta.">University courses — audit free, certificate costs.</div></span>
   </a>
   <a class="card" style="background:linear-gradient(135deg,#7c2d12,#9a3412)" href="https://www.edx.org" target="_blank" rel="noopener">
-    <span class="badge">AUDIT FREE</span>
-    <span class="txt"><span class="name">edX</span><div class="sub">Harvard, MIT and friends — audit free, certificate costs.</div></span>
+    <span class="badge" data-es="GRATIS SIN CERTIFICADO">AUDIT FREE</span>
+    <span class="txt"><span class="name">edX</span><div class="sub" data-es="Harvard, el MIT y más: puede tomarlos gratis; el certificado cuesta.">Harvard, MIT and friends — audit free, certificate costs.</div></span>
   </a>
   <a class="card" style="background:linear-gradient(135deg,#365314,#4d7c0f)" href="https://www.saylor.org" target="_blank" rel="noopener">
-    <span class="badge">FREE</span>
-    <span class="txt"><span class="name">Saylor Academy</span><div class="sub">Free college-level courses, some count for real credit.</div></span>
+    <span class="badge" data-es="GRATIS">FREE</span>
+    <span class="txt"><span class="name">Saylor Academy</span><div class="sub" data-es="Cursos gratuitos de nivel universitario; algunos cuentan para crédito real.">Free college-level courses, some count for real credit.</div></span>
   </a>
   <a class="card" style="background:linear-gradient(135deg,#713f12,#a16207)" href="https://openstax.org" target="_blank" rel="noopener">
-    <span class="badge">FREE</span>
-    <span class="txt"><span class="name">OpenStax</span><div class="sub">Free college textbooks from Rice University.</div></span>
+    <span class="badge" data-es="GRATIS">FREE</span>
+    <span class="txt"><span class="name">OpenStax</span><div class="sub" data-es="Libros de texto universitarios gratuitos de la Universidad Rice.">Free college textbooks from Rice University.</div></span>
   </a>
 
-  <div class="cat">Coding</div>
+  <div class="cat" data-es="Programación">Coding</div>
   <a class="card" style="background:linear-gradient(135deg,#111827,#1f2937)" href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener">
-    <span class="badge">FREE</span>
-    <span class="txt"><span class="name">CS50 — Harvard</span><div class="sub">The famous intro to computer science. Start here.</div></span>
+    <span class="badge" data-es="GRATIS">FREE</span>
+    <span class="txt"><span class="name">CS50 — Harvard</span><div class="sub" data-es="El famoso curso de introducción a la computación. Empiece aquí.">The famous intro to computer science. Start here.</div></span>
   </a>
   <a class="card" style="background:linear-gradient(135deg,#0c4a6e,#0369a1)" href="https://www.freecodecamp.org" target="_blank" rel="noopener">
-    <span class="badge">FREE</span>
-    <span class="txt"><span class="name">freeCodeCamp</span><div class="sub">Full coding curriculum with real certificates, actually free.</div></span>
+    <span class="badge" data-es="GRATIS">FREE</span>
+    <span class="txt"><span class="name">freeCodeCamp</span><div class="sub" data-es="Programa completo de programación con certificados reales, totalmente gratis.">Full coding curriculum with real certificates, actually free.</div></span>
   </a>
   <a class="card" style="background:linear-gradient(135deg,#581c87,#7e22ce)" href="https://www.theodinproject.com" target="_blank" rel="noopener">
-    <span class="badge">FREE</span>
-    <span class="txt"><span class="name">The Odin Project</span><div class="sub">Free full-stack web development path, project by project.</div></span>
+    <span class="badge" data-es="GRATIS">FREE</span>
+    <span class="txt"><span class="name">The Odin Project</span><div class="sub" data-es="Ruta gratuita de desarrollo web completo, proyecto por proyecto.">Free full-stack web development path, project by project.</div></span>
   </a>
 
-  <div class="cat">Languages</div>
+  <div class="cat" data-es="Idiomas">Languages</div>
   <a class="card" style="background:linear-gradient(135deg,#166534,#22c55e)" href="https://www.duolingo.com" target="_blank" rel="noopener">
-    <span class="badge">FREE</span>
-    <span class="txt"><span class="name">Duolingo</span><div class="sub">Daily language practice that feels like a game.</div></span>
+    <span class="badge" data-es="GRATIS">FREE</span>
+    <span class="txt"><span class="name">Duolingo</span><div class="sub" data-es="Práctica diaria de idiomas que se siente como un juego.">Daily language practice that feels like a game.</div></span>
   </a>
   <a class="card" style="background:linear-gradient(135deg,#9a3412,#ea580c)" href="https://www.languagetransfer.org" target="_blank" rel="noopener">
-    <span class="badge">FREE</span>
-    <span class="txt"><span class="name">Language Transfer</span><div class="sub">Audio courses that teach you to think in the language.</div></span>
+    <span class="badge" data-es="GRATIS">FREE</span>
+    <span class="txt"><span class="name">Language Transfer</span><div class="sub" data-es="Cursos en audio que le enseñan a pensar en el idioma.">Audio courses that teach you to think in the language.</div></span>
   </a>
 
-  <div class="cat">Watch &amp; learn</div>
+  <div class="cat" data-es="Ver y aprender">Watch &amp; learn</div>
   <a class="card" style="background:linear-gradient(135deg,#155e75,#0e7490)" href="https://www.youtube.com/@3blue1brown" target="_blank" rel="noopener">
-    <span class="badge">FREE</span>
-    <span class="txt"><span class="name">3Blue1Brown</span><div class="sub">Math you can actually see.</div></span>
+    <span class="badge" data-es="GRATIS">FREE</span>
+    <span class="txt"><span class="name">3Blue1Brown</span><div class="sub" data-es="Matemáticas que sí se pueden ver.">Math you can actually see.</div></span>
   </a>
   <a class="card" style="background:linear-gradient(135deg,#831843,#be185d)" href="https://www.youtube.com/@crashcourse" target="_blank" rel="noopener">
-    <span class="badge">FREE</span>
-    <span class="txt"><span class="name">CrashCourse</span><div class="sub">Fast, fun courses on everything from history to astronomy.</div></span>
+    <span class="badge" data-es="GRATIS">FREE</span>
+    <span class="txt"><span class="name">CrashCourse</span><div class="sub" data-es="Cursos rápidos y entretenidos de todo, desde historia hasta astronomía.">Fast, fun courses on everything from history to astronomy.</div></span>
   </a>
 
-  <footer>Every link goes to the real site. Learning is free at all of them;
+  <footer data-es="Cada enlace lleva al sitio oficial. Aprender es gratis en todos; algunos cobran solo si quiere el certificado.">Every link goes to the real site. Learning is free at all of them;
   a couple charge only if you want the certificate.</footer>
 </div>
+
+<script>
+(function(){
+  var els = document.querySelectorAll("[data-es]");
+  els.forEach(function(el){ el.dataset.en = el.textContent; });
+  function setLang(lang){
+    els.forEach(function(el){ el.textContent = lang === "es" ? el.dataset.es : el.dataset.en; });
+    document.getElementById("btn-en").classList.toggle("on", lang === "en");
+    document.getElementById("btn-es").classList.toggle("on", lang === "es");
+    document.documentElement.lang = lang;
+    document.title = lang === "es" ? "Aprender — lugares gratuitos para aprender" : "Learn — free places to learn anything";
+    try{ localStorage.setItem("learn-lang", lang); }catch(e){}
+  }
+  document.getElementById("btn-en").onclick = function(){ setLang("en"); };
+  document.getElementById("btn-es").onclick = function(){ setLang("es"); };
+  var saved = null;
+  try{ saved = localStorage.getItem("learn-lang"); }catch(e){}
+  if (new URLSearchParams(location.search).get("lang") === "es" || saved === "es") setLang("es");
+})();
+</script>
 </body>
 </html>
