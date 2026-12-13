@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Pitch Test — Which Tone Is Higher?</title>
+<meta name="description" content="Two tones play. Which one is higher? They get closer until they sound identical. Sound on.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1a1d24;color:#f2f4f8;touch-action:manipulation}
+  .wrap{width:min(560px,100%);margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  h1{font-size:26px;margin:2px 0;text-align:center}
+  .sub{text-align:center;color:#9aa3b2;font-size:13px;margin-bottom:10px}
+  .hud{display:flex;gap:6px;margin-bottom:10px}
+  .hud div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:12px;text-align:center;padding:6px 2px;font-size:12px;color:#9aa3b2}
+  .hud b{display:block;font-size:18px;color:#fff}
+  #stage{background:#232833;border:2px solid #343c4d;border-radius:18px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
+  #big{font-size:56px;line-height:1}
+  #stageHint{color:#9aa3b2;font-size:14px;margin-top:10px;font-weight:700}
+  .bar{height:10px;background:#232833;border-radius:6px;overflow:hidden;margin:10px 0 2px}
+  .bar i{display:block;height:100%;background:#b388ff;width:0%}
+  #btns{display:flex;gap:8px;margin-top:10px}
+  #btns button{flex:1;border:0;border-radius:14px;padding:20px;font-size:17px;font-weight:900;letter-spacing:1px;cursor:pointer}
+  #btnFirst{background:#2b5ea8;color:#dbeaff}
+  #btnSecond{background:#7d3c98;color:#f3e5ff}
+  #btnReplay{width:100%;margin-top:8px;background:#2b303c;color:#c8d0de;border:2px solid #343c4d;border-radius:14px;padding:12px;font-size:15px;font-weight:700;cursor:pointer}
+  #msg{min-height:50px;text-align:center;font-size:17px;font-weight:700;margin:12px 4px 4px;line-height:1.35}
+  #msg small{display:block;font-size:13px;color:#9aa3b2;font-weight:500;margin-top:3px}
+  #start{width:100%;background:linear-gradient(180deg,#ffd23f,#f5a623);color:#231a00;border:0;border-radius:16px;padding:17px;font-size:20px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #9a6508}
+  #history{margin-top:16px;background:#232833;border:1px solid #343c4d;border-radius:16px;padding:12px 14px}
+  #history h2{font-size:15px;margin:0 0 4px;letter-spacing:1px}
+  #histSummary{color:#9aa3b2;font-size:12.5px;margin-bottom:8px}
+  .hrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-size:13.5px}
+  .hrow:nth-child(odd){background:#1d222d}
+  .hrow .hs{font-weight:900;font-size:16px;min-width:76px}
+  .hrow .hm{color:#9aa3b2;flex:1}
+  .hrow .hd{color:#6b7385;font-size:11.5px;text-align:right}
+  .hrow.best{outline:2px solid #ffd23f}
+  footer{color:#6b7385;font-size:11.5px;text-align:center;margin-top:12px}
+  footer a{color:#8fc2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎵 PITCH TEST</h1>
+  <div class="sub">Two tones play. Which one is <b>higher</b>? They get closer every time you're right. 🔊 Sound on.</div>
+  <div class="hud">
+    <div>ROUND<b id="hudRound">–/20</b></div>
+    <div>SCORE<b id="hudScore">0</b></div>
+    <div>GAP<b id="hudGap">–</b></div>
+    <div>BEST<b id="hudBest">–</b></div>
+  </div>
+  <div id="stage"><div id="big">🎧</div><div id="stageHint">headphones recommended</div></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div id="btns">
+    <button id="btnFirst">1️⃣ FIRST higher</button>
+    <button id="btnSecond">2️⃣ SECOND higher</button>
+  </div>
+  <button id="btnReplay">🔁 Replay tones</button>
+  <div id="msg">A semitone (piano key to next) is 100 cents. Pros hear ~5.<small>20 rounds. Your score is your sharpest gap.</small></div>
+  <button id="start">▶ START</button>
+  <div id="history"><h2>📜 PREVIOUS SCORES</h2><div id="histSummary">No games yet — your runs will show up here.</div><div id="histList"></div></div>
+  <footer><a href="../index.html">← all games</a> · <a href="../simon/">Simon</a></footer>
+</div>
+<script>
+'use strict';
+const ROUNDS=20;
+let G=null,history=[],audioCtx=null;
+try{history=JSON.parse(localStorage.getItem('pitch-test-history-v1')||'[]');if(!Array.isArray(history))history=[];}catch(e){history=[];}
+function saveHistory(){try{localStorage.setItem('pitch-test-history-v1',JSON.stringify(history.slice(0,50)));}catch(e){}}
+function setMsg(h){document.getElementById('msg').innerHTML=h;}
+function hud(){
+  document.getElementById('hudRound').textContent=(G?Math.min(G.round,ROUNDS):0)+'/'+ROUNDS;
+  document.getElementById('hudScore').textContent=G?G.score:0;
+  document.getElementById('hudGap').textContent=G?Math.round(G.cents)+'¢':'–';
+  document.getElementById('hudBest').textContent=history.length?Math.min.apply(null,history.map(h=>h.cents))+'¢':'–';
+  document.getElementById('prog').style.width=(G?(G.round-1)/ROUNDS*100:0)+'%';
+}
+function renderHistory(){
+  const list=document.getElementById('histList'),sum=document.getElementById('histSummary');
+  if(!history.length){sum.textContent='No games yet — your runs will show up here.';list.innerHTML='';return;}
+  const best=Math.min.apply(null,history.map(h=>h.cents));
+  sum.textContent=history.length+' game'+(history.length>1?'s':'')+' played · sharpest gap '+best+' cents';
+  list.innerHTML=history.slice(0,10).map(h=>{
+    const d=new Date(h.t);
+    const when=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?'pm':'am');
+    return '<div class="hrow'+(h.cents===best?' best':'')+'"><span class="hs">'+h.cents+' cents</span><span class="hm">'+h.rating+'<br>'+h.correct+'/20 correct</span><span class="hd">'+when+(h.cents===best?'<br>🏆 best':'')+'</span></div>';
+  }).join('');
+}
+function rating(cents){
+  if(cents<=6)return '🎻 PERFECT PITCH — musician freak';
+  if(cents<=12)return '🔥 ELITE EARS — studio engineer';
+  if(cents<=25)return '🎯 SHARP — above average hearing';
+  if(cents<=50)return '👍 HUMAN — decent ears';
+  if(cents<=100)return '🤔 FUZZY — tones blending';
+  return '🙉 TONE DEAF-ISH — the shower singing makes sense now';
+}
+function tone(freq,delayMs){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const t0=audioCtx.currentTime+delayMs/1000;
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type='sine';o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(0.22,t0+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+0.55);
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start(t0);o.stop(t0+0.6);
+  }catch(e){}
+}
+function playTones(){
+  if(!G||!G.freqs)return;
+  tone(G.freqs[0],0);tone(G.freqs[1],750);
+  document.getElementById('big').textContent='🎵';
+  document.getElementById('stageHint').textContent='which was higher?';
+}
+function nextTrial(){
+  if(G.round>ROUNDS)return endGame();
+  const base=220*Math.pow(2,Math.random()*1.5); // 220-622 Hz
+  const ratio=Math.pow(2,G.cents/1200);
+  G.higherFirst=Math.random()<0.5;
+  G.freqs=G.higherFirst?[base*ratio,base]:[base,base*ratio];
+  G.phase='answer';hud();playTones();
+}
+function startGame(){
+  G={round:1,score:0,correct:0,cents:200,bestCents:200,phase:'answer',freqs:null,higherFirst:true};
+  document.getElementById('start').style.display='none';
+  nextTrial();
+  setMsg('🎧 Listen… which tone is higher?');
+}
+function answer(first){
+  if(!G||G.phase!=='answer')return null;
+  const ok=first===G.higherFirst;
+  if(ok){
+    G.correct++;G.bestCents=Math.min(G.bestCents,G.cents);
+    G.score+=Math.max(5,60-Math.round(G.cents/4));
+    G.cents=Math.max(3,G.cents*0.78);
+    setMsg('✅ Correct! Gap shrinking to '+Math.round(G.cents)+' cents…');
+  }else{
+    G.cents=Math.min(300,G.cents*1.3);
+    setMsg('❌ Nope — the '+(G.higherFirst?'first':'second')+' one was higher.<small>Gap widening to '+Math.round(G.cents)+' cents.</small>');
+  }
+  G.round++;G.phase='between';hud();
+  setTimeout(()=>{if(G&&G.phase==='between')nextTrial();},1100);
+  return ok;
+}
+function endGame(){
+  G.phase='done';
+  document.getElementById('prog').style.width='100%';
+  const cents=Math.round(G.bestCents);
+  const r=rating(cents);
+  history.unshift({t:Date.now(),cents:cents,correct:G.correct,rating:r});
+  history=history.slice(0,50);saveHistory();renderHistory();hud();
+  document.getElementById('big').textContent='🏁';
+  document.getElementById('stageHint').textContent='done';
+  setMsg(r+'<small>Sharpest gap you nailed: <b>'+cents+' cents</b> · '+G.correct+'/20 correct</small>');
+  const b=document.getElementById('start');b.textContent='↻ PLAY AGAIN';b.style.display='block';
+}
+document.getElementById('btnFirst').addEventListener('click',()=>answer(true));
+document.getElementById('btnSecond').addEventListener('click',()=>answer(false));
+document.getElementById('btnReplay').addEventListener('click',playTones);
+document.getElementById('start').addEventListener('click',startGame);
+hud();renderHistory();
+window.__pitch={startGame:startGame,answer:answer,state:()=>G,history:()=>history,rating:rating};
+</script>
+</body>
+</html>

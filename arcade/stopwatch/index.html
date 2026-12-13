@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Stopwatch — Internal Clock</title>
+<meta name="description" content="Stop the timer at exactly 10.00 seconds with the numbers hidden. 5 rounds.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1a1d24;color:#f2f4f8;touch-action:manipulation}
+  .wrap{width:min(560px,100%);margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  h1{font-size:26px;margin:2px 0;text-align:center}
+  .sub{text-align:center;color:#9aa3b2;font-size:13px;margin-bottom:10px}
+  .hud{display:flex;gap:6px;margin-bottom:10px}
+  .hud div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:12px;text-align:center;padding:6px 2px;font-size:12px;color:#9aa3b2}
+  .hud b{display:block;font-size:18px;color:#fff}
+  #pad{height:320px;border-radius:18px;background:#2b5ea8;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-user-select:none;text-align:center;padding:16px}
+  #pad.running{background:#7d3c98}
+  #big{font-size:52px;font-weight:900;font-variant-numeric:tabular-nums}
+  #padHint{font-size:15px;opacity:.88;margin-top:10px;line-height:1.4}
+  #times{display:flex;gap:6px;margin-top:10px}
+  #times div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:10px;text-align:center;padding:8px 2px;font-size:12px;color:#9aa3b2}
+  #times b{display:block;font-size:15px;color:#fff}
+  #history{margin-top:16px;background:#232833;border:1px solid #343c4d;border-radius:16px;padding:12px 14px}
+  #history h2{font-size:15px;margin:0 0 4px;letter-spacing:1px}
+  #histSummary{color:#9aa3b2;font-size:12.5px;margin-bottom:8px}
+  .hrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-size:13.5px}
+  .hrow:nth-child(odd){background:#1d222d}
+  .hrow .hs{font-weight:900;font-size:16px;min-width:84px}
+  .hrow .hm{color:#9aa3b2;flex:1}
+  .hrow .hd{color:#6b7385;font-size:11.5px;text-align:right}
+  .hrow.best{outline:2px solid #ffd23f}
+  footer{color:#6b7385;font-size:11.5px;text-align:center;margin-top:12px}
+  footer a{color:#8fc2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⏱️ STOPWATCH</h1>
+  <div class="sub">Stop it at exactly <b>10.00</b> seconds. Numbers hide while it runs. 5 rounds.</div>
+  <div class="hud">
+    <div>ROUND<b id="hudRound">–/5</b></div>
+    <div>AVG OFF BY<b id="hudAvg">–</b></div>
+    <div>CLOSEST<b id="hudClose">–</b></div>
+    <div>BEST AVG<b id="hudBest">–</b></div>
+  </div>
+  <div id="pad"><div id="big">10.00</div><div id="padHint">Tap to start the clock.<br>It hides after 2 seconds — feel the rest.</div></div>
+  <div id="times"></div>
+  <div id="history"><h2>📜 PREVIOUS SCORES</h2><div id="histSummary">No games yet — your runs will show up here.</div><div id="histList"></div></div>
+  <footer><a href="../index.html">← all games</a> · <a href="../reaction-time/">Reaction Time</a></footer>
+</div>
+<script>
+'use strict';
+const ROUNDS=5,TARGET=10000;
+let G={phase:'idle',diffs:[],startedAt:0,tick:null},history=[];
+try{history=JSON.parse(localStorage.getItem('stopwatch-history-v1')||'[]');if(!Array.isArray(history))history=[];}catch(e){history=[];}
+function saveHistory(){try{localStorage.setItem('stopwatch-history-v1',JSON.stringify(history.slice(0,50)));}catch(e){}}
+function pad(cls,big,hint){
+  document.getElementById('pad').className=cls;
+  document.getElementById('big').innerHTML=big;
+  document.getElementById('padHint').innerHTML=hint||'';
+}
+function hud(){
+  document.getElementById('hudRound').textContent=Math.min(G.diffs.length+1,ROUNDS)+'/'+ROUNDS;
+  document.getElementById('hudAvg').textContent=G.diffs.length?Math.round(G.diffs.reduce((a,b)=>a+Math.abs(b),0)/G.diffs.length)+'ms':'–';
+  document.getElementById('hudClose').textContent=G.diffs.length?Math.min.apply(null,G.diffs.map(Math.abs))+'ms':'–';
+  document.getElementById('hudBest').textContent=history.length?Math.min.apply(null,history.map(h=>h.avgOff))+'ms':'–';
+  document.getElementById('times').innerHTML=[0,1,2,3,4].map(i=>{
+    const d=G.diffs[i];
+    return '<div>Round '+(i+1)+'<b>'+(d==null?'–':((TARGET+d)/1000).toFixed(2)+'s')+'</b></div>';
+  }).join('');
+}
+function renderHistory(){
+  const list=document.getElementById('histList'),sum=document.getElementById('histSummary');
+  if(!history.length){sum.textContent='No games yet — your runs will show up here.';list.innerHTML='';return;}
+  const best=Math.min.apply(null,history.map(h=>h.avgOff));
+  sum.textContent=history.length+' game'+(history.length>1?'s':'')+' played · best average off by '+best+'ms';
+  list.innerHTML=history.slice(0,10).map(h=>{
+    const d=new Date(h.t);
+    const when=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?'pm':'am');
+    return '<div class="hrow'+(h.avgOff===best?' best':'')+'"><span class="hs">±'+h.avgOff+'ms</span><span class="hm">'+h.rating+'<br>closest '+h.closest+'ms</span><span class="hd">'+when+(h.avgOff===best?'<br>🏆 best':'')+'</span></div>';
+  }).join('');
+}
+function rating(avgOff){
+  if(avgOff<=80)return '⏱️ HUMAN STOPWATCH — scary accurate';
+  if(avgOff<=160)return '🎯 ELITE CLOCK — metronome brain';
+  if(avgOff<=280)return '🔥 SHARP — strong internal clock';
+  if(avgOff<=450)return '👍 HUMAN — decent time sense';
+  if(avgOff<=700)return '🤔 WOBBLY — time is slippery';
+  return '🌀 TIME IS FAKE — clock? never met her';
+}
+function startRound(){
+  G.phase='running';G.startedAt=performance.now();
+  pad('running','0.00','Tap to STOP at 10.00');
+  clearInterval(G.tick);
+  G.tick=setInterval(()=>{
+    const el=performance.now()-G.startedAt;
+    if(el<2000)document.getElementById('big').textContent=(el/1000).toFixed(2);
+    else{document.getElementById('big').textContent='?.??';document.getElementById('padHint').textContent='feel it… tap at 10.00';}
+  },31);
+}
+function finish(){
+  G.phase='done';
+  const avgOff=Math.round(G.diffs.reduce((a,b)=>a+Math.abs(b),0)/ROUNDS);
+  const closest=Math.min.apply(null,G.diffs.map(Math.abs));
+  const r=rating(avgOff);
+  history.unshift({t:Date.now(),avgOff:avgOff,closest:closest,rating:r});
+  history=history.slice(0,50);saveHistory();renderHistory();hud();
+  pad('','±'+avgOff+'ms',r+'<br>Closest stop: '+closest+'ms off · Tap to play again');
+}
+function tap(){
+  if(G.phase==='idle'||G.phase==='done'){G.diffs=[];hud();startRound();return 'start';}
+  if(G.phase==='result'){startRound();return 'next';}
+  if(G.phase==='running'){
+    clearInterval(G.tick);
+    const el=Math.round(performance.now()-G.startedAt);
+    const diff=el-TARGET;
+    G.diffs.push(diff);hud();
+    if(G.diffs.length>=ROUNDS){finish();return diff;}
+    G.phase='result';
+    const verdict=Math.abs(diff)<=50?'🎯 DEAD ON!':diff<0?'⏩ '+(Math.abs(diff)/1000).toFixed(2)+'s early':'⏪ '+(diff/1000).toFixed(2)+'s late';
+    pad('',(el/1000).toFixed(2),verdict+'<br>Tap for round '+(G.diffs.length+1));
+    return diff;
+  }
+  return null;
+}
+document.getElementById('pad').addEventListener('pointerdown',e=>{e.preventDefault();tap();});
+hud();renderHistory();
+window.__stopwatch={tap:tap,state:()=>G,history:()=>history,rating:rating};
+</script>
+</body>
+</html>
