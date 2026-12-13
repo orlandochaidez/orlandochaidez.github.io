@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Color Mixer</title>
+<meta name="description" content="Match the target color with RGB sliders.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1a1d24;color:#f2f4f8;touch-action:manipulation}
+  .wrap{width:min(560px,100%);margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  h1{font-size:26px;margin:2px 0;text-align:center}
+  .sub{text-align:center;color:#9aa3b2;font-size:13px;margin-bottom:10px}
+  .hud{display:flex;gap:6px;margin-bottom:10px}
+  .hud div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:12px;text-align:center;padding:6px 2px;font-size:12px;color:#9aa3b2}
+  .hud b{display:block;font-size:18px;color:#fff}
+  #stage{background:#232833;border:2px solid #343c4d;border-radius:18px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
+  #big{font-size:48px;font-weight:900;line-height:1.15;word-break:break-word}
+  #stageHint{color:#9aa3b2;font-size:13px;margin-top:8px}
+  .bar{height:10px;background:#232833;border-radius:6px;overflow:hidden;margin:10px 0 2px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff5a4a,#ffd23f,#3ddc84);width:100%}
+  #btns{display:flex;gap:8px;margin-top:10px}
+  #btns button{flex:1;border:0;border-radius:14px;padding:18px 8px;font-size:17px;font-weight:900;letter-spacing:1px;cursor:pointer}
+  .btnA{background:#2b5ea8;color:#dbeaff}.btnB{background:#a8841c;color:#fff3c4}
+  #msg{min-height:50px;text-align:center;font-size:17px;font-weight:700;margin:12px 4px 4px;line-height:1.35}
+  #msg small{display:block;font-size:13px;color:#9aa3b2;font-weight:500;margin-top:3px}
+  #start{width:100%;background:linear-gradient(180deg,#ffd23f,#f5a623);color:#231a00;border:0;border-radius:16px;padding:17px;font-size:20px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #9a6508}
+  #history{margin-top:16px;background:#232833;border:1px solid #343c4d;border-radius:16px;padding:12px 14px}
+  #history h2{font-size:15px;margin:0 0 4px;letter-spacing:1px}
+  #histSummary{color:#9aa3b2;font-size:12.5px;margin-bottom:8px}
+  .hrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-size:13.5px}
+  .hrow:nth-child(odd){background:#1d222d}
+  .hrow .hs{font-weight:900;font-size:16px;min-width:72px}
+  .hrow .hm{color:#9aa3b2;flex:1}
+  .hrow .hd{color:#6b7385;font-size:11.5px;text-align:right}
+  .hrow.best{outline:2px solid #ffd23f}
+  footer{color:#6b7385;font-size:11.5px;text-align:center;margin-top:12px}
+  footer a{color:#8fc2ff}
+
+  #swatches{display:flex;gap:10px}
+  .swatchWrap{flex:1;text-align:center}
+  .swatch{height:130px;border-radius:16px;border:2px solid #343c4d;background:#808080}
+  .swLabel{font-size:12px;color:#9aa3b2;font-weight:800;letter-spacing:2px;margin-top:6px}
+  #sliders{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+  #sliders label{display:flex;align-items:center;gap:10px;font-weight:800}
+  #sliders input{flex:1;accent-color:#ffd23f;height:28px}
+  #sliders b{min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+  .dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎨 COLOR MIXER</h1>
+  <div class="sub">Match the target color with R/G/B sliders. 8 rounds, closest wins.</div>
+  <div class="hud">
+    <div>ROUND<b id="hudRound">–/8</b></div>
+    <div>SCORE<b id="hudScore">0</b></div>
+    <div>BEST<b id="hudBest">–</b></div>
+  </div>
+  <div id="swatches">
+    <div class="swatchWrap"><div class="swatch" id="targetSw"></div><div class="swLabel">TARGET</div></div>
+    <div class="swatchWrap"><div class="swatch" id="yourSw"></div><div class="swLabel">YOURS</div></div>
+  </div>
+  <div id="sliders">
+    <label><span class="dot" style="background:#ff5a4a"></span>R <input type="range" id="slR" min="0" max="255" value="128"><b id="valR">128</b></label>
+    <label><span class="dot" style="background:#3ddc84"></span>G <input type="range" id="slG" min="0" max="255" value="128"><b id="valG">128</b></label>
+    <label><span class="dot" style="background:#4da3ff"></span>B <input type="range" id="slB" min="0" max="255" value="128"><b id="valB">128</b></label>
+  </div>
+  <div id="msg">Screens make color from red, green, blue light. Mix it.<small>Perfect match = 100 pts a round.</small></div>
+  <button id="start">▶ START</button>
+  <div id="history"><h2>📜 PREVIOUS SCORES</h2><div id="histSummary">No games yet — your runs will show up here.</div><div id="histList"></div></div>
+  <footer><a href="../index.html">← all games</a></footer>
+</div>
+<script>
+'use strict';
+
+let history=[];
+try{history=JSON.parse(localStorage.getItem('color-mixer-history-v1')||'[]');if(!Array.isArray(history))history=[];}catch(e){history=[];}
+function saveHistory(){try{localStorage.setItem('color-mixer-history-v1',JSON.stringify(history.slice(0,50)));}catch(e){}}
+function setMsg(h){document.getElementById('msg').innerHTML=h;}
+function renderHistory(){
+  const list=document.getElementById('histList'),sum=document.getElementById('histSummary');
+  if(!history.length){sum.textContent='No games yet — your runs will show up here.';list.innerHTML='';return;}
+  const best=Math.max.apply(null,history.map(h=>h.score));
+  sum.textContent=history.length+' game'+(history.length>1?'s':'')+' played · '+'best '+best+' pts';
+  list.innerHTML=history.slice(0,10).map(h=>{
+    const d=new Date(h.t);
+    const when=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?'pm':'am');
+    const isBest=(h.score)===best;
+    return '<div class="hrow'+(isBest?' best':'')+'"><span class="hs">'+(h.score+' pts')+'</span><span class="hm">'+h.rating+(h.detail?'<br>'+h.detail:'')+'</span><span class="hd">'+when+(isBest?'<br>🏆 best':'')+'</span></div>';
+  }).join('');
+}
+
+const ROUNDS=8;
+let G=null;
+function hud(){
+  document.getElementById('hudRound').textContent=(G?Math.min(G.round,ROUNDS):0)+'/'+ROUNDS;
+  document.getElementById('hudScore').textContent=G?G.score:0;
+  document.getElementById('hudBest').textContent=history.length?Math.max.apply(null,history.map(h=>h.score)):'–';
+}
+function rating(score){
+  if(score>=720)return '🎨 COLOR WIZARD — print-shop eyes';
+  if(score>=620)return '🔥 ELITE — designer grade';
+  if(score>=500)return '🎯 SHARP — above average eyes';
+  if(score>=380)return '👍 HUMAN — close enough-ish';
+  return '🙈 COLOR CHAOS — the sliders won';
+}
+function yours(){
+  return[+document.getElementById('slR').value,+document.getElementById('slG').value,+document.getElementById('slB').value];
+}
+function paint(){
+  const y=yours();
+  document.getElementById('yourSw').style.background='rgb('+y[0]+','+y[1]+','+y[2]+')';
+  document.getElementById('valR').textContent=y[0];
+  document.getElementById('valG').textContent=y[1];
+  document.getElementById('valB').textContent=y[2];
+}
+function nextRound(){
+  if(G.round>ROUNDS)return endGame();
+  G.target=[0,0,0].map(()=>Math.floor(Math.random()*256));
+  document.getElementById('targetSw').style.background='rgb('+G.target.join(',')+')';
+  ['slR','slG','slB'].forEach(id=>document.getElementById(id).value=128);
+  paint();hud();
+  const b=document.getElementById('start');
+  b.textContent='🎯 LOCK IT IN';b.style.display='block';
+}
+function startGame(){
+  G={round:1,score:0,phase:'play',target:[0,0,0],diffs:[]};
+  nextRound();
+  setMsg('🎨 Mix it, then lock it in.');
+}
+function lockIn(){
+  if(!G||G.phase!=='play')return null;
+  const y=yours();
+  const dist=Math.sqrt(y.reduce((a,v,i)=>a+(v-G.target[i])*(v-G.target[i]),0));
+  const pts=Math.max(0,Math.round(100-dist/2.2));
+  G.score+=pts;G.diffs.push(Math.round(dist));
+  setMsg((pts>=90?'🎯 Nearly perfect!':pts>=70?'✅ Close!':pts>=45?'👍 In the neighborhood':'🙈 Way off')+
+    ' +'+pts+' pts<small>Target was RGB('+G.target.join(', ')+') · you mixed RGB('+y.join(', ')+')</small>');
+  G.round++;hud();
+  if(G.round>ROUNDS)return endGame(),pts;
+  G.phase='between';
+  document.getElementById('start').style.display='none';
+  setTimeout(()=>{if(G&&G.phase==='between'){G.phase='play';nextRound();}},1600);
+  return pts;
+}
+function endGame(){
+  G.phase='done';
+  const r=rating(G.score);
+  const avgDiff=Math.round(G.diffs.reduce((a,b)=>a+b,0)/ROUNDS);
+  history.unshift({t:Date.now(),score:G.score,rating:r,detail:'avg distance '+avgDiff});
+  history=history.slice(0,50);saveHistory();renderHistory();hud();
+  setMsg(r+'<small>'+G.score+' / 800 pts · average color distance '+avgDiff+'</small>');
+  const b=document.getElementById('start');b.textContent='↻ PLAY AGAIN';b.style.display='block';
+}
+['slR','slG','slB'].forEach(id=>document.getElementById(id).addEventListener('input',paint));
+document.getElementById('start').addEventListener('click',()=>{
+  if(G&&G.phase==='play')lockIn();else startGame();
+});
+paint();hud();renderHistory();
+window.__mixer={startGame:startGame,lockIn:lockIn,state:()=>G,history:()=>history,rating:rating,
+  setSliders:(r,g,b)=>{document.getElementById('slR').value=r;document.getElementById('slG').value=g;document.getElementById('slB').value=b;paint();}};
+
+</script>
+</body>
+</html>

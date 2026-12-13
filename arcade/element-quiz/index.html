@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Element Quiz</title>
+<meta name="description" content="Symbol shows, pick the element. Periodic table speed round.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1a1d24;color:#f2f4f8;touch-action:manipulation}
+  .wrap{width:min(560px,100%);margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  h1{font-size:26px;margin:2px 0;text-align:center}
+  .sub{text-align:center;color:#9aa3b2;font-size:13px;margin-bottom:10px}
+  .hud{display:flex;gap:6px;margin-bottom:10px}
+  .hud div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:12px;text-align:center;padding:6px 2px;font-size:12px;color:#9aa3b2}
+  .hud b{display:block;font-size:18px;color:#fff}
+  #stage{background:#232833;border:2px solid #343c4d;border-radius:18px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
+  #big{font-size:48px;font-weight:900;line-height:1.15;word-break:break-word}
+  #stageHint{color:#9aa3b2;font-size:13px;margin-top:8px}
+  .bar{height:10px;background:#232833;border-radius:6px;overflow:hidden;margin:10px 0 2px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff5a4a,#ffd23f,#3ddc84);width:100%}
+  #btns{display:flex;gap:8px;margin-top:10px}
+  #btns button{flex:1;border:0;border-radius:14px;padding:18px 8px;font-size:17px;font-weight:900;letter-spacing:1px;cursor:pointer}
+  .btnA{background:#2b5ea8;color:#dbeaff}.btnB{background:#a8841c;color:#fff3c4}
+  #msg{min-height:50px;text-align:center;font-size:17px;font-weight:700;margin:12px 4px 4px;line-height:1.35}
+  #msg small{display:block;font-size:13px;color:#9aa3b2;font-weight:500;margin-top:3px}
+  #start{width:100%;background:linear-gradient(180deg,#ffd23f,#f5a623);color:#231a00;border:0;border-radius:16px;padding:17px;font-size:20px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #9a6508}
+  #history{margin-top:16px;background:#232833;border:1px solid #343c4d;border-radius:16px;padding:12px 14px}
+  #history h2{font-size:15px;margin:0 0 4px;letter-spacing:1px}
+  #histSummary{color:#9aa3b2;font-size:12.5px;margin-bottom:8px}
+  .hrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-size:13.5px}
+  .hrow:nth-child(odd){background:#1d222d}
+  .hrow .hs{font-weight:900;font-size:16px;min-width:72px}
+  .hrow .hm{color:#9aa3b2;flex:1}
+  .hrow .hd{color:#6b7385;font-size:11.5px;text-align:right}
+  .hrow.best{outline:2px solid #ffd23f}
+  footer{color:#6b7385;font-size:11.5px;text-align:center;margin-top:12px}
+  footer a{color:#8fc2ff}
+
+  #choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  #choices button{background:#2b303c;color:#fff;border:2px solid #343c4d;border-radius:14px;padding:16px 8px;font-size:16px;font-weight:800;cursor:pointer}
+  #choices button:active{background:#3a4256}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⚗️ ELEMENT QUIZ</h1>
+  <div class="sub">Symbol shows, pick the element. 60 seconds. Fe is not Fluorine.</div>
+  <div class="hud">
+    <div>TIME<b id="hudTime">60</b></div>
+    <div>SCORE<b id="hudScore">0</b></div>
+    <div>STREAK<b id="hudStreak">0</b></div>
+    <div>BEST<b id="hudBest">–</b></div>
+  </div>
+  <div id="stage"><div id="big">READY?</div><div id="stageHint">periodic table speed round</div></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div id="choices"></div>
+  <div id="msg">+10 per element, streak bonus, wrong −5.<small>Gold is Au. Blame the Romans.</small></div>
+  <button id="start">▶ START</button>
+  <div id="history"><h2>📜 PREVIOUS SCORES</h2><div id="histSummary">No games yet — your runs will show up here.</div><div id="histList"></div></div>
+  <footer><a href="../index.html">← all games</a></footer>
+</div>
+<script>
+'use strict';
+
+let history=[];
+try{history=JSON.parse(localStorage.getItem('element-quiz-history-v1')||'[]');if(!Array.isArray(history))history=[];}catch(e){history=[];}
+function saveHistory(){try{localStorage.setItem('element-quiz-history-v1',JSON.stringify(history.slice(0,50)));}catch(e){}}
+function setMsg(h){document.getElementById('msg').innerHTML=h;}
+function renderHistory(){
+  const list=document.getElementById('histList'),sum=document.getElementById('histSummary');
+  if(!history.length){sum.textContent='No games yet — your runs will show up here.';list.innerHTML='';return;}
+  const best=Math.max.apply(null,history.map(h=>h.score));
+  sum.textContent=history.length+' game'+(history.length>1?'s':'')+' played · '+'best '+best+' pts';
+  list.innerHTML=history.slice(0,10).map(h=>{
+    const d=new Date(h.t);
+    const when=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?'pm':'am');
+    const isBest=(h.score)===best;
+    return '<div class="hrow'+(isBest?' best':'')+'"><span class="hs">'+(h.score+' pts')+'</span><span class="hm">'+h.rating+(h.detail?'<br>'+h.detail:'')+'</span><span class="hd">'+when+(isBest?'<br>🏆 best':'')+'</span></div>';
+  }).join('');
+}
+
+const GAME_MS=60000;
+const ELEMENTS=[
+ ['H','Hydrogen'],['He','Helium'],['Li','Lithium'],['Be','Beryllium'],['B','Boron'],
+ ['C','Carbon'],['N','Nitrogen'],['O','Oxygen'],['F','Fluorine'],['Ne','Neon'],
+ ['Na','Sodium'],['Mg','Magnesium'],['Al','Aluminum'],['Si','Silicon'],['P','Phosphorus'],
+ ['S','Sulfur'],['Cl','Chlorine'],['K','Potassium'],['Ca','Calcium'],['Fe','Iron'],
+ ['Cu','Copper'],['Zn','Zinc'],['Ag','Silver'],['Sn','Tin'],['I','Iodine'],
+ ['Au','Gold'],['Hg','Mercury'],['Pb','Lead'],['U','Uranium'],['Ti','Titanium'],
+ ['Cr','Chromium'],['Mn','Manganese'],['Ni','Nickel'],['Co','Cobalt'],['Br','Bromine'],
+ ['Ba','Barium'],['Pt','Platinum'],['W','Tungsten'],['Xe','Xenon'],['Ra','Radium']
+];
+let G=null;
+function hud(){
+  document.getElementById('hudScore').textContent=G?G.score:0;
+  document.getElementById('hudStreak').textContent=G?G.streak:0;
+  document.getElementById('hudBest').textContent=history.length?Math.max.apply(null,history.map(h=>h.score)):'–';
+}
+function rating(score){
+  if(score>=520)return '⚗️ MAD SCIENTIST — periodic table tattooed on brain';
+  if(score>=400)return '🔥 ELITE — chemistry class paid off';
+  if(score>=300)return '🎯 SHARP — above average';
+  if(score>=200)return '👍 HUMAN — remembered the big ones';
+  return '🧪 LAB HAZARD — Fe got you, huh';
+}
+function nextQ(){
+  const idx=Math.floor(Math.random()*ELEMENTS.length);
+  G.el=ELEMENTS[idx];
+  const choices=new Set([G.el[1]]);
+  while(choices.size<4)choices.add(ELEMENTS[Math.floor(Math.random()*ELEMENTS.length)][1]);
+  G.choices=[...choices];
+  for(let i=G.choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=G.choices[i];G.choices[i]=G.choices[j];G.choices[j]=t;}
+  document.getElementById('big').textContent=G.el[0];
+  document.getElementById('stageHint').textContent='which element is this?';
+  document.getElementById('choices').innerHTML=G.choices.map(c=>'<button data-choice="'+c+'">'+c+'</button>').join('');
+}
+function startGame(){
+  G={score:0,streak:0,bestStreak:0,correct:0,wrong:0,phase:'play',endsAt:Date.now()+GAME_MS,el:null,choices:[]};
+  document.getElementById('start').style.display='none';
+  nextQ();hud();
+  setMsg('⚗️ Name that element!');
+  clearInterval(G.tick);
+  G.tick=setInterval(()=>{
+    if(!G||G.phase!=='play')return;
+    const left=Math.max(0,G.endsAt-Date.now());
+    document.getElementById('hudTime').textContent=Math.ceil(left/1000);
+    document.getElementById('prog').style.width=(left/GAME_MS*100)+'%';
+    if(left<=0)endGame();
+  },100);
+}
+function answer(name){
+  if(!G||G.phase!=='play')return null;
+  const ok=name===G.el[1];
+  if(ok){
+    G.correct++;G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);
+    G.score+=10+Math.min(10,G.streak);
+  }else{
+    G.wrong++;G.streak=0;G.score=Math.max(0,G.score-5);
+    setMsg('❌ '+G.el[0]+' is '+G.el[1]+'.');
+  }
+  hud();nextQ();
+  return ok;
+}
+function endGame(){
+  if(!G||G.phase==='done')return;
+  G.phase='done';clearInterval(G.tick);
+  document.getElementById('hudTime').textContent='0';
+  document.getElementById('prog').style.width='0%';
+  const total=G.correct+G.wrong,acc=total?Math.round(G.correct/total*100):0;
+  const r=rating(G.score);
+  history.unshift({t:Date.now(),score:G.score,rating:r,detail:G.correct+' correct · '+acc+'% accuracy'});
+  history=history.slice(0,50);saveHistory();renderHistory();hud();
+  document.getElementById('big').textContent='DONE';
+  setMsg(r+'<small>'+G.score+' pts · '+G.correct+' correct · '+acc+'% accuracy</small>');
+  const b=document.getElementById('start');b.textContent='↻ PLAY AGAIN';b.style.display='block';
+}
+document.getElementById('choices').addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('[data-choice]'):null;
+  if(b)answer(b.getAttribute('data-choice'));
+});
+document.getElementById('start').addEventListener('click',startGame);
+hud();renderHistory();
+window.__element={startGame:startGame,answer:answer,endGame:endGame,state:()=>G,history:()=>history,rating:rating,ELEMENTS:ELEMENTS};
+
+</script>
+</body>
+</html>

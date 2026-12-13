@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Higher or Lower</title>
+<meta name="description" content="Which is bigger? Real numbers, streaks, 3 lives.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1a1d24;color:#f2f4f8;touch-action:manipulation}
+  .wrap{width:min(560px,100%);margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  h1{font-size:26px;margin:2px 0;text-align:center}
+  .sub{text-align:center;color:#9aa3b2;font-size:13px;margin-bottom:10px}
+  .hud{display:flex;gap:6px;margin-bottom:10px}
+  .hud div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:12px;text-align:center;padding:6px 2px;font-size:12px;color:#9aa3b2}
+  .hud b{display:block;font-size:18px;color:#fff}
+  #stage{background:#232833;border:2px solid #343c4d;border-radius:18px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
+  #big{font-size:48px;font-weight:900;line-height:1.15;word-break:break-word}
+  #stageHint{color:#9aa3b2;font-size:13px;margin-top:8px}
+  .bar{height:10px;background:#232833;border-radius:6px;overflow:hidden;margin:10px 0 2px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff5a4a,#ffd23f,#3ddc84);width:100%}
+  #btns{display:flex;gap:8px;margin-top:10px}
+  #btns button{flex:1;border:0;border-radius:14px;padding:18px 8px;font-size:17px;font-weight:900;letter-spacing:1px;cursor:pointer}
+  .btnA{background:#2b5ea8;color:#dbeaff}.btnB{background:#a8841c;color:#fff3c4}
+  #msg{min-height:50px;text-align:center;font-size:17px;font-weight:700;margin:12px 4px 4px;line-height:1.35}
+  #msg small{display:block;font-size:13px;color:#9aa3b2;font-weight:500;margin-top:3px}
+  #start{width:100%;background:linear-gradient(180deg,#ffd23f,#f5a623);color:#231a00;border:0;border-radius:16px;padding:17px;font-size:20px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #9a6508}
+  #history{margin-top:16px;background:#232833;border:1px solid #343c4d;border-radius:16px;padding:12px 14px}
+  #history h2{font-size:15px;margin:0 0 4px;letter-spacing:1px}
+  #histSummary{color:#9aa3b2;font-size:12.5px;margin-bottom:8px}
+  .hrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-size:13.5px}
+  .hrow:nth-child(odd){background:#1d222d}
+  .hrow .hs{font-weight:900;font-size:16px;min-width:72px}
+  .hrow .hm{color:#9aa3b2;flex:1}
+  .hrow .hd{color:#6b7385;font-size:11.5px;text-align:right}
+  .hrow.best{outline:2px solid #ffd23f}
+  footer{color:#6b7385;font-size:11.5px;text-align:center;margin-top:12px}
+  footer a{color:#8fc2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📈 HIGHER OR LOWER</h1>
+  <div class="sub">Which one is bigger? Real numbers revealed after every call. 3 lives.</div>
+  <div class="hud">
+    <div>STREAK<b id="hudStreak">0</b></div>
+    <div>SCORE<b id="hudScore">0</b></div>
+    <div>LIVES<b id="hudLives">❤️❤️❤️</b></div>
+    <div>BEST<b id="hudBest">–</b></div>
+  </div>
+  <div id="stage"><div id="big" style="font-size:30px">READY?</div><div id="stageHint">populations, heights, speeds, sizes…</div></div>
+  <div id="btns">
+    <button class="btnA" id="btnA">A</button>
+    <button class="btnB" id="btnB">B</button>
+  </div>
+  <div id="msg">Texas vs Canada — who has more people?<small>Streaks pay bonus points.</small></div>
+  <button id="start">▶ START</button>
+  <div id="history"><h2>📜 PREVIOUS SCORES</h2><div id="histSummary">No games yet — your runs will show up here.</div><div id="histList"></div></div>
+  <footer><a href="../index.html">← all games</a></footer>
+</div>
+<script>
+'use strict';
+
+let history=[];
+try{history=JSON.parse(localStorage.getItem('higher-lower-history-v1')||'[]');if(!Array.isArray(history))history=[];}catch(e){history=[];}
+function saveHistory(){try{localStorage.setItem('higher-lower-history-v1',JSON.stringify(history.slice(0,50)));}catch(e){}}
+function setMsg(h){document.getElementById('msg').innerHTML=h;}
+function renderHistory(){
+  const list=document.getElementById('histList'),sum=document.getElementById('histSummary');
+  if(!history.length){sum.textContent='No games yet — your runs will show up here.';list.innerHTML='';return;}
+  const best=Math.max.apply(null,history.map(h=>h.score));
+  sum.textContent=history.length+' game'+(history.length>1?'s':'')+' played · '+'best '+best+' pts';
+  list.innerHTML=history.slice(0,10).map(h=>{
+    const d=new Date(h.t);
+    const when=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?'pm':'am');
+    const isBest=(h.score)===best;
+    return '<div class="hrow'+(isBest?' best':'')+'"><span class="hs">'+(h.score+' pts')+'</span><span class="hm">'+h.rating+(h.detail?'<br>'+h.detail:'')+'</span><span class="hd">'+when+(isBest?'<br>🏆 best':'')+'</span></div>';
+  }).join('');
+}
+
+const DATA=[
+ ['Who has more people?','Texas',30,'Canada',40,'million people'],
+ ['Which is taller?','Eiffel Tower',330,'Statue of Liberty',93,'meters'],
+ ['Who has more people?','California',39,'Canada',40,'million people'],
+ ['Which is heavier?','Blue whale',150,'School bus',12,'tons'],
+ ['Which is faster?','Cheetah',100,'Racehorse',70,'km/h top speed'],
+ ['Which is longer?','Nile River',6650,'Amazon River',6400,'km'],
+ ['Who has more people?','India',1430,'China',1410,'million people'],
+ ['Which is taller?','Mount Everest',8849,'K2',8611,'meters'],
+ ['Which is bigger?','Russia',17.1,'Canada',10.0,'million km²'],
+ ['Which is faster?','Peregrine falcon dive',390,'F1 car',350,'km/h'],
+ ['Who has more people?','New York City',8.3,'Los Angeles',3.9,'million people'],
+ ['Which is heavier?','African elephant',6,'Hippo',1.5,'tons'],
+ ['Which is longer?','Great Wall of China',21196,'US-Mexico border',3145,'km'],
+ ['Which is hotter?','Surface of the Sun',5500,'Earth core',6000,'°C'],
+ ['Who has more people?','Brazil',216,'Pakistan',240,'million people'],
+ ['Which is taller?','Burj Khalifa',828,'Empire State Building',443,'meters'],
+ ['Which is faster?','Sound in air',1235,'Passenger jet',900,'km/h'],
+ ['Which is bigger?','Pacific Ocean',165,'Atlantic Ocean',106,'million km²'],
+ ['Who has more people?','Japan',124,'Mexico',129,'million people'],
+ ['Which is heavier?','Giraffe',1.2,'Horse',0.5,'tons'],
+ ['Which is longer?','Mississippi River',3730,'Yangtze River',6300,'km'],
+ ['Which is colder?','Antarctica record low',-89,'Siberia record low',-68,'°C (lower wins)'],
+ ['Who has more people?','Bakersfield',0.40,'Fresno',0.55,'million people'],
+ ['Which is taller?','Golden Gate Bridge towers',227,'Washington Monument',169,'meters'],
+ ['Which is faster?','Usain Bolt top speed',44,'Greyhound',72,'km/h'],
+ ['Which is bigger?','Sahara Desert',9.2,'Australia',7.7,'million km²'],
+ ['Who has more people?','United Kingdom',68,'France',68.4,'million people'],
+ ['Which is heavier?','Polar bear',0.7,'Grizzly bear',0.4,'tons'],
+ ['Which is longer?','Trans-Siberian Railway',9289,'Route 66',3940,'km'],
+ ['Which is hotter?','Lightning bolt',30000,'Surface of the Sun',5500,'°C'],
+ ['Who has more people?','Nigeria',224,'Bangladesh',173,'million people'],
+ ['Which is taller?','CN Tower',553,'Tokyo Skytree',634,'meters'],
+ ['Which is faster?','Mako shark',74,'Dolphin',60,'km/h'],
+ ['Which is bigger?','Alaska',1.72,'Texas',0.70,'million km²'],
+ ['Who has more people?','Egypt',112,'Germany',84,'million people'],
+ ['Which is heavier?','Blue whale tongue',2.7,'African elephant',6,'tons'],
+ ['Which is longer?','English Channel Tunnel',50,'Gotthard Tunnel',57,'km'],
+ ['Who has more people?','Philippines',117,'Vietnam',99,'million people'],
+ ['Which is taller?','Big Ben tower',96,'Leaning Tower of Pisa',57,'meters'],
+ ['Which is faster?','Housefly',8,'Honeybee',24,'km/h']
+];
+let G=null;
+function hud(){
+  document.getElementById('hudStreak').textContent=G?G.streak:0;
+  document.getElementById('hudScore').textContent=G?G.score:0;
+  document.getElementById('hudLives').textContent=G?'❤️'.repeat(G.lives)+'🖤'.repeat(3-G.lives):'❤️❤️❤️';
+  document.getElementById('hudBest').textContent=history.length?Math.max.apply(null,history.map(h=>h.score)):'–';
+}
+function rating(score){
+  if(score>=520)return '🌍 WORLD BRAIN — encyclopedia energy';
+  if(score>=380)return '🔥 ELITE — you know stuff';
+  if(score>=260)return '🎯 SHARP — above average';
+  if(score>=150)return '👍 HUMAN — decent instincts';
+  return '🤔 VIBES ONLY — the numbers surprised you';
+}
+function nextQ(){
+  let idx;
+  do{idx=Math.floor(Math.random()*DATA.length);}while(G.used.has(idx)&&G.used.size<DATA.length);
+  G.used.add(idx);
+  const d=DATA[idx];
+  const flip=Math.random()<0.5;
+  G.q=d[0];G.a=flip?{name:d[3],val:d[4]}:{name:d[1],val:d[2]};
+  G.b=flip?{name:d[1],val:d[2]}:{name:d[3],val:d[4]};
+  G.unit=d[5];G.lowerWins=G.unit.includes('lower wins');
+  document.getElementById('big').textContent=G.q;
+  document.getElementById('stageHint').textContent='tap the bigger one';
+  document.getElementById('btnA').textContent=G.a.name;
+  document.getElementById('btnB').textContent=G.b.name;
+}
+function startGame(){
+  G={score:0,streak:0,bestStreak:0,correct:0,lives:3,phase:'play',used:new Set()};
+  document.getElementById('start').style.display='none';
+  nextQ();hud();
+  setMsg('📈 Which is bigger?');
+}
+function answer(pickA){
+  if(!G||G.phase!=='play')return null;
+  const aWins=G.lowerWins?G.a.val<G.b.val:G.a.val>G.b.val;
+  const ok=pickA===aWins;
+  const reveal=G.a.name+': '+G.a.val+' vs '+G.b.name+': '+G.b.val+' '+G.unit;
+  if(ok){
+    G.correct++;G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);
+    G.score+=20+Math.min(30,G.streak*3);
+    setMsg('✅ Right! '+reveal);
+  }else{
+    G.lives--;G.streak=0;
+    setMsg('❌ Nope. '+reveal+'<small>'+G.lives+' '+(G.lives>1?'lives':'life')+' left.</small>');
+    if(G.lives<=0){hud();return endGame(),false;}
+  }
+  hud();G.phase='between';
+  setTimeout(()=>{if(G&&G.phase==='between'){G.phase='play';nextQ();}},1700);
+  return ok;
+}
+function endGame(){
+  G.phase='done';
+  const r=rating(G.score);
+  history.unshift({t:Date.now(),score:G.score,rating:r,detail:G.correct+' right · best streak '+G.bestStreak});
+  history=history.slice(0,50);saveHistory();renderHistory();hud();
+  document.getElementById('big').textContent='DONE';
+  setMsg(r+'<small>'+G.score+' pts · '+G.correct+' right · best streak '+G.bestStreak+'</small>');
+  const b=document.getElementById('start');b.textContent='↻ PLAY AGAIN';b.style.display='block';
+}
+document.getElementById('btnA').addEventListener('click',()=>answer(true));
+document.getElementById('btnB').addEventListener('click',()=>answer(false));
+document.getElementById('start').addEventListener('click',startGame);
+hud();renderHistory();
+window.__higher={startGame:startGame,answer:answer,state:()=>G,history:()=>history,rating:rating,DATA:DATA};
+
+</script>
+</body>
+</html>
