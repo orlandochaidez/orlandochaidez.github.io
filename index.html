@@ -57,6 +57,18 @@
   }
   .badge.sm{font-size:11px;letter-spacing:1px;padding:5px 10px}
 
+
+  /* ---------- games / stuff layout (2026-12-12) ---------- */
+  .tabs{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 6px}
+  .tabs .tab{font-size:26px;font-weight:800;color:#111;background:none;border:none;cursor:pointer;padding:6px 2px;font-family:inherit}
+  .tabs .tab.off{color:#9ca3af;font-size:20px}
+  .pager{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .pager::-webkit-scrollbar{display:none}
+  .page{flex:0 0 100%;scroll-snap-align:start;min-width:0}
+  .cat{position:sticky;top:0;z-index:5;font-size:19px;font-weight:800;letter-spacing:.4px;
+       padding:10px 4px 8px;background:linear-gradient(#fff 78%,rgba(255,255,255,0))}
+  .fade-bottom{position:fixed;left:0;right:0;bottom:0;height:110px;pointer-events:none;z-index:6;
+       background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.92));backdrop-filter:blur(2px)}
 </style>
 </head>
 <body>
@@ -68,30 +80,67 @@
     </svg>
   </div>
   <div class="tagline handtag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="46 65 653 136"><path d="M587,108c-1,0 -3,1 -3,2c0,1 2,3 2,5c0,2 0,4 0,7c0,3 -1,6 -3,10c-2,4 -8,11 -11,13c-3,2 -3,1 -5,0c-2,-1 -4,-2 -5,-4c-2,-2 -4,-6 -4,-10c0,-4 1,-11 1,-14c0,-3 -1,-2 -2,-2c-1,0 -2,0 -3,2c-1,2 -1,8 -1,11c0,4 0,7 2,10c2,3 5,8 7,10c2,2 2,2 4,2c2,0 4,2 7,0c3,-2 9,-7 12,-12c3,-5 5,-14 6,-18c1,-4 0,-6 -1,-8c-1,-2 -2,-4 -3,-4zM213,103c0,1 3,2 3,4c0,2 1,5 -1,10c-2,5 -8,14 -10,19c-2,4 0,7 0,8c0,1 1,0 2,0c1,0 1,1 3,-3c2,-4 6,-17 9,-22c2,-5 4,-5 6,-6c2,-1 2,-2 4,-2c2,0 5,0 7,0c2,0 2,1 3,3c0,2 0,6 0,8c0,2 -2,4 -3,5c0,1 -1,2 0,3c1,1 3,3 5,1c2,-2 4,-10 7,-14c3,-4 6,-6 9,-8c3,-2 5,-2 7,-2c2,0 3,2 4,4c1,2 1,5 0,9c-1,4 -3,13 -4,17c-1,4 -1,7 0,9c1,2 2,4 4,4c2,0 4,0 5,-1c1,0 2,-1 1,-2c-1,-1 -4,0 -5,-2c-1,-2 0,-9 1,-13c1,-4 2,-6 3,-10c0,-4 1,-10 0,-13c-1,-3 -2,-4 -4,-5c-2,-1 -6,-2 -9,-1c-3,1 -7,4 -9,5c-2,2 -3,3 -4,4c-1,1 -1,1 -3,0c-2,-1 -4,-6 -8,-6c-4,0 -12,4 -15,3c-3,-1 -3,-7 -4,-8c-1,-1 -4,1 -4,2zM311,99c-2,-1 -3,-2 -6,0c-3,2 -8,6 -11,10c-3,4 -4,10 -6,13c-2,3 -4,2 -4,3c0,1 2,2 2,4c0,2 0,5 0,7c0,2 1,4 3,6c2,2 6,5 9,6c4,1 9,0 12,0c3,0 4,-1 6,-2c2,-1 4,-3 6,-5c2,-2 4,-7 5,-9c1,-2 0,-4 0,-5c0,-1 -1,-2 -2,0c-1,2 -4,8 -5,10c-2,2 -2,3 -4,4c-2,1 -4,3 -7,3c-3,0 -8,0 -10,-1c-2,0 -3,-1 -4,-2c-1,-1 -4,-4 -4,-6c0,-2 -2,-4 1,-6c2,-2 10,-4 14,-7c4,-2 6,-6 7,-8c2,-2 2,-2 2,-4c0,-2 1,-4 0,-6c-1,-2 -2,-4 -4,-5zM309,104c1,0 2,2 2,4c0,2 -2,5 -4,7c-2,2 -5,5 -7,6c-2,1 -5,2 -6,2c-1,0 -2,-1 -1,-3c1,-2 4,-8 6,-10c2,-2 3,-4 5,-5c2,-1 4,-2 5,-1zM414,97c-1,1 -2,5 -2,8c0,3 1,8 0,10c-1,2 -1,2 -4,3c-3,0 -12,-1 -14,0c-2,1 -4,3 -1,4c2,1 13,0 16,0c3,0 2,-2 2,2c0,4 0,19 0,24c0,5 0,4 1,6c0,2 1,3 2,4c1,1 2,2 3,2c1,0 1,-2 1,-3c0,-1 -2,2 -2,-4c0,-6 0,-25 0,-30c0,-5 0,-2 3,-2c3,0 14,1 17,0c3,-1 4,-3 1,-4c-3,-1 -16,3 -19,0c-3,-3 1,-15 0,-18c-1,-3 -3,-3 -4,-2zM499,99c-2,-1 -4,-2 -7,-3c-3,0 -8,0 -11,0c-3,0 -5,2 -6,3c-1,1 -2,2 -2,4c0,2 -1,4 0,7c1,3 3,6 5,9c2,3 6,6 8,9c2,2 3,4 2,6c-1,2 -5,7 -8,9c-3,2 -7,4 -10,4c-3,0 -7,-1 -8,-2c-1,-1 -1,-2 0,-4c1,-2 5,-6 5,-7c0,-1 -4,0 -6,2c-2,2 -5,5 -5,7c0,2 2,5 3,6c1,1 1,2 4,2c3,0 9,0 13,-1c4,-1 6,-3 9,-5c3,-2 6,-4 7,-7c1,-2 2,-5 1,-8c-1,-3 -4,-6 -6,-9c-2,-3 -6,-5 -7,-7c-2,-2 -2,-2 -2,-4c0,-2 0,-4 0,-6c0,-2 1,-2 3,-3c2,-1 7,-1 9,-1c2,0 4,1 5,2c1,1 1,3 2,4c1,1 2,0 3,0c1,0 2,-2 2,-3c0,-1 -1,-3 -3,-4zM186,95c0,-1 -1,-1 -2,0c-1,1 -3,6 -5,7c-2,1 -3,-2 -5,-2c-2,0 -3,-2 -6,0c-3,2 -8,6 -11,9c-3,3 -4,7 -6,11c-2,4 -3,9 -4,13c-1,4 0,8 0,10c0,2 2,3 3,4c1,1 4,1 5,1c2,0 2,0 4,-2c2,-2 6,-6 9,-10c2,-4 4,-10 6,-12c2,-2 3,-6 4,-2c1,4 3,20 4,25c1,5 3,4 4,5c1,1 3,1 4,1c1,0 4,-1 3,-2c0,-1 -4,-1 -6,-4c-2,-3 -2,-7 -3,-13c0,-6 0,-17 0,-22c0,-5 3,-7 3,-10c0,-3 0,-6 -1,-7zM174,105c1,1 3,2 2,6c-1,4 -6,14 -9,19c-3,5 -8,10 -10,12c-2,2 -3,2 -4,0c-1,-2 -1,-6 -1,-9c0,-3 1,-5 2,-8c1,-3 4,-9 6,-12c2,-3 6,-7 8,-8c2,-1 5,-1 6,0zM141,97c-5,-2 -16,-3 -23,-2c-6,1 -12,4 -16,6c-4,2 -8,6 -10,9c-2,3 -4,5 -5,8c-1,3 -2,6 -3,9c0,3 0,8 0,11c0,3 1,3 2,5c1,2 4,5 6,6c2,1 3,2 5,2c2,0 4,1 7,0c3,-1 8,-3 11,-5c3,-2 4,-3 7,-6c3,-3 7,-11 9,-13c2,-2 2,-1 3,1c1,2 1,5 1,10c0,5 -1,12 -3,19c-2,6 -7,15 -11,20c-4,5 -9,8 -13,10c-4,2 -4,2 -9,3c-5,0 -14,1 -19,0c-5,-1 -7,-2 -10,-4c-3,-2 -6,-4 -8,-7c-2,-3 -5,-9 -6,-12c-1,-3 -1,-2 0,-4c1,-2 4,-4 4,-5c0,-1 -1,-2 -2,-1c-1,0 -4,2 -5,4c-1,2 -2,3 -1,6c0,3 2,7 4,10c2,3 5,7 8,10c3,3 6,5 11,6c5,1 15,2 20,2c5,0 6,-1 9,-2c3,-1 7,-3 10,-5c3,-2 7,-5 10,-8c3,-3 5,-5 7,-10c2,-5 6,-10 7,-18c1,-8 1,-20 1,-28c0,-8 -2,-16 -2,-19c0,-3 2,-1 3,-1c1,0 2,1 2,2c0,1 -1,3 0,4c1,1 3,1 4,0c1,-1 1,-4 0,-6c-1,-2 0,-6 -5,-7zM129,100c2,1 2,1 2,4c0,3 1,8 0,12c-1,4 -3,9 -5,12c-2,3 -2,4 -5,7c-3,3 -9,8 -12,10c-3,2 -5,2 -7,2c-2,0 -5,0 -7,-2c-2,-2 -6,-6 -7,-9c-1,-3 0,-5 0,-7c0,-2 1,-4 2,-7c1,-3 2,-6 6,-10c4,-4 11,-9 15,-11c4,-2 5,-2 8,-2c3,0 8,0 10,1zM361,95c-2,-1 -8,-2 -11,-1c-3,0 -6,3 -8,4c-2,1 -2,2 -3,4c0,2 -3,2 0,7c3,5 15,16 18,21c3,5 1,8 1,10c0,2 0,2 -2,4c-2,2 -7,8 -10,10c-3,2 -8,3 -10,4c-2,1 -2,1 -4,0c-2,-1 -4,-2 -5,-4c0,-2 2,-7 2,-8c0,-1 -1,-1 -2,0c-1,1 -3,3 -4,5c-1,2 -1,4 0,6c1,2 4,4 6,5c2,1 4,2 7,1c3,-1 8,-2 12,-5c4,-2 8,-7 11,-10c2,-3 4,-4 4,-7c0,-3 2,-6 -1,-12c-3,-6 -15,-18 -18,-22c-3,-4 0,-4 1,-5c1,-1 3,-2 5,-3c2,0 6,0 8,0c2,0 2,1 2,2c0,1 -1,4 -1,5c0,1 2,1 3,0c1,-1 2,-4 3,-5c0,-1 1,-2 0,-3c-1,-1 -2,-2 -4,-3zM682,74c-2,-1 -5,-4 -8,-3c-3,0 -7,3 -10,6c-3,3 -5,6 -7,12c-2,6 -4,20 -6,25c-2,4 -1,2 -7,2c-6,0 -24,1 -29,-1c-5,-2 0,-7 1,-11c1,-4 2,-9 4,-13c2,-4 3,-7 5,-9c2,-2 3,-4 5,-5c2,-1 3,-1 5,0c2,1 4,4 5,7c0,3 -2,11 -2,13c0,2 2,0 3,-1c1,-1 3,-3 3,-6c0,-3 0,-8 -1,-11c-1,-3 -3,-5 -5,-6c-2,-1 -5,-2 -7,-2c-2,0 -2,0 -3,1c-2,1 -4,2 -6,6c-2,4 -7,14 -9,20c-2,6 0,14 -3,18c-3,4 -12,2 -14,3c-2,1 -1,2 1,3c2,1 10,-4 12,1c2,5 1,25 2,31c1,6 3,5 4,6c1,1 3,0 3,-1c0,-1 -2,-4 -3,-6c-1,-2 -1,-2 -1,-7c0,-5 0,-18 0,-22c0,-4 -4,-2 2,-2c6,0 27,-5 33,-1c6,4 2,20 3,25c1,5 1,3 2,4c1,1 3,3 4,3c1,0 2,0 2,-1c0,0 0,-1 0,-2c0,-1 -2,-1 -3,-3c-1,-2 -2,-4 -2,-8c0,-4 0,-13 0,-16c0,-3 -1,-2 3,-3c4,-1 13,-1 19,-1c6,0 14,2 16,2c2,0 1,-2 -1,-3c-2,-1 -6,-2 -12,-3c-6,-1 -19,0 -23,-1c-4,-2 -1,-4 0,-8c1,-4 4,-12 5,-16c2,-4 2,-5 4,-7c2,-2 4,-5 6,-6c2,-1 4,-1 6,0c2,1 3,2 4,4c1,2 2,4 3,7c0,3 0,10 0,12c0,2 1,1 2,0c1,-1 2,-4 2,-6c0,-2 0,-4 0,-7c0,-2 -2,-6 -3,-8c-1,-2 -2,-4 -4,-5zM535,71c-1,0 -2,0 -3,1c-1,1 -2,1 -3,5c-1,4 -4,12 -5,19c-1,6 -2,16 -3,20c-1,4 -1,2 -4,3c-3,1 -13,2 -16,3c-3,1 -2,1 -2,2c0,1 -2,3 1,3c3,0 13,-4 16,-4c3,0 4,-1 4,2c0,3 -1,14 -1,18c0,4 1,6 2,8c1,2 3,4 4,4c1,0 3,-1 4,-2c1,-1 0,-2 0,-2c0,0 -1,1 -2,0c-1,-1 -3,0 -3,-5c0,-5 0,-19 1,-23c1,-4 2,-2 4,-3c2,-1 2,-1 5,-1c3,0 12,0 14,0c2,0 0,-2 -1,-3c-1,-1 -3,-2 -6,-2c-3,0 -8,2 -10,2c-2,0 -5,4 -5,-1c0,-4 3,-19 5,-26c2,-7 5,-11 6,-14c1,-3 -1,-4 -2,-4z" fill="#141414" fill-rule="evenodd"/></svg></div></header>
-
-  <!-- GROCERY PRICE WATCH -->
-  <a class="card" href="https://orlandochaidez.com/grocery-price-watch/">
+  <nav class="tabs">
+    <button class="tab" id="tab-games" type="button">Games</button>
+    <button class="tab off" id="tab-stuff" type="button">Stuff &#8594;</button>
+  </nav>
+  <div class="pager" id="pager">
+    <section class="page" id="page-games">
+      <div class="cat">Brain Games</div>
+<a class="card" href="/arcade/more-dots/">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-gpw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#029adb"/><stop offset="1" stop-color="#0172a2"/></linearGradient></defs>
-      <rect width="400" height="160" fill="url(#g-gpw)"/>
-      <circle cx="302" cy="50" r="11" fill="#22c55e"/>
-      <circle cx="332" cy="46" r="10" fill="#f59e0b"/>
-      <path d="M252 44 L272 44 L278 58" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <path d="M278 58 L366 58 L352 112 L290 112 Z" fill="#fff"/>
-      <line x1="306" y1="62" x2="302" y2="108" stroke="#0172a2" stroke-width="3" stroke-opacity=".45"/>
-      <line x1="336" y1="62" x2="340" y2="108" stroke="#0172a2" stroke-width="3" stroke-opacity=".45"/>
-      <text x="322" y="94" font-size="21" font-weight="900" text-anchor="middle" fill="#0172a2" font-family="Arial, sans-serif">$1.67</text>
-      <circle cx="302" cy="126" r="9" fill="#fff"/>
-      <circle cx="340" cy="126" r="9" fill="#fff"/>
+      <rect width="400" height="160" fill="#1a1d24"/>
+      <rect x="196" y="0" width="4" height="160" fill="#343c4d"/>
+      <g fill="#4da3ff">
+        <circle cx="52" cy="42" r="17"/><circle cx="104" cy="30" r="12"/><circle cx="150" cy="52" r="20"/>
+        <circle cx="70" cy="96" r="13"/><circle cx="128" cy="108" r="16"/><circle cx="168" cy="118" r="10"/>
+        <circle cx="40" cy="132" r="9"/><circle cx="96" cy="66" r="8"/>
+      </g>
+      <g fill="#ffd23f">
+        <circle cx="248" cy="40" r="14"/><circle cx="300" cy="28" r="19"/><circle cx="352" cy="48" r="12"/>
+        <circle cx="262" cy="96" r="18"/><circle cx="322" cy="104" r="11"/><circle cx="366" cy="116" r="15"/>
+        <circle cx="232" cy="130" r="9"/><circle cx="290" cy="66" r="8"/><circle cx="348" cy="84" r="7"/>
+      </g>
     </svg>
     <span class="badge">NEW</span>
-    <span class="txt"><span class="name">Grocery Price Watch</span><div class="sub">Every grocery price, every store. Cheapest first.</div></span>
+    <span class="txt"><span class="name">Dots</span><div class="sub">Blue or yellow — which has more? No counting.</div></span>
   </a>
-
-  <!-- SMALL CITIES -->
-
-  <!-- PONG -->
-  <a class="card" href="/arcade/pong/index.html">
+<a class="card" href="/arcade/chimp-test/">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="400" height="160" fill="#1a1d24"/>
+      <g font-family="system-ui,sans-serif" font-weight="900" font-size="30" text-anchor="middle">
+        <rect x="52" y="26" width="56" height="56" rx="12" fill="#2b5ea8"/><text x="80" y="65" fill="#fff">1</text>
+        <rect x="172" y="16" width="56" height="56" rx="12" fill="#3a4256"/>
+        <rect x="292" y="34" width="56" height="56" rx="12" fill="#3a4256"/>
+        <rect x="112" y="96" width="56" height="56" rx="12" fill="#3a4256"/>
+        <rect x="238" y="92" width="56" height="56" rx="12" fill="#3a4256"/>
+      </g>
+      <text x="356" y="140" font-size="34">🐵</text>
+    </svg>
+    <span class="badge">NEW</span>
+    <span class="txt"><span class="name">Chimp Test</span><div class="sub">Memorize the numbers. The chimp is better than you.</div></span>
+  </a>
+<a class="card" href="/arcade/reaction-time/">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="200" height="160" fill="#b03a2e"/>
+      <rect x="200" width="200" height="160" fill="#27ae60"/>
+      <text x="100" y="92" font-size="44" text-anchor="middle">✋</text>
+      <text x="300" y="92" font-size="44" text-anchor="middle">⚡</text>
+    </svg>
+    <span class="badge">NEW</span>
+    <span class="txt"><span class="name">Reaction Time</span><div class="sub">Wait for green. Tap fast. Beat 250ms.</div></span>
+  </a>
+<a class="card" href="/arcade/stroop/">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="400" height="160" fill="#232833"/>
+      <text x="200" y="78" font-family="system-ui,sans-serif" font-weight="900" font-size="52" letter-spacing="3" text-anchor="middle" fill="#4da3ff">RED</text>
+      <text x="200" y="122" font-family="system-ui,sans-serif" font-weight="900" font-size="30" letter-spacing="3" text-anchor="middle" fill="#ffd23f">BLUE?</text>
+    </svg>
+    <span class="badge">NEW</span>
+    <span class="txt"><span class="name">Stroop Test</span><div class="sub">Tap the ink color, not the word. 30 seconds.</div></span>
+  </a>
+      <div class="cat">Classics</div>
+<a class="card" href="/arcade/pong/index.html">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs><linearGradient id="g-pong" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#111827"/><stop offset="1" stop-color="#1f2937"/></linearGradient></defs>
       <rect width="400" height="160" fill="url(#g-pong)"/>
@@ -102,9 +151,109 @@
     </svg>
     <span class="txt"><span class="name">Pong</span><div class="sub">The classic. First to 7 wins.</div></span>
   </a>
-
-  <!-- ROYALE CASINO -->
-  <a class="card" href="/arcade/casino/index.html">
+<a class="card" href="/arcade/snake/index.html">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-snake" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15803d"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-snake)"/>
+      <g fill="#dcfce7">
+        <rect x="238" y="98" width="26" height="26" rx="8"/><rect x="266" y="98" width="26" height="26" rx="8"/>
+        <rect x="294" y="98" width="26" height="26" rx="8"/><rect x="294" y="70" width="26" height="26" rx="8"/>
+        <rect x="294" y="42" width="26" height="26" rx="8"/><rect x="322" y="42" width="26" height="26" rx="8"/>
+      </g>
+      <circle cx="335" cy="55" r="4" fill="#14532d"/>
+      <circle cx="86" cy="52" r="11" fill="#ef4444"/><path d="M86 41 q4 -10 12 -11" stroke="#14532d" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </svg>
+    <span class="txt"><span class="name">Snake</span><div class="sub">Eat, grow, don't bite yourself.</div></span>
+  </a>
+<a class="card" href="/arcade/brick-breaker/index.html">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-brick" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ea580c"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-brick)"/>
+      <g rx="4">
+        <rect x="216" y="20" width="52" height="18" rx="4" fill="#fff" fill-opacity=".9"/><rect x="274" y="20" width="52" height="18" rx="4" fill="#7c2d12" fill-opacity=".45"/><rect x="332" y="20" width="52" height="18" rx="4" fill="#fff" fill-opacity=".9"/>
+        <rect x="216" y="44" width="52" height="18" rx="4" fill="#7c2d12" fill-opacity=".45"/><rect x="274" y="44" width="52" height="18" rx="4" fill="#fff" fill-opacity=".9"/><rect x="332" y="44" width="52" height="18" rx="4" fill="#7c2d12" fill-opacity=".45"/>
+      </g>
+      <rect x="286" y="128" width="86" height="12" rx="6" fill="#fff"/>
+      <circle cx="316" cy="102" r="9" fill="#fff"/>
+    </svg>
+    <span class="txt"><span class="name">Brick Breaker</span><div class="sub">Smash every last brick.</div></span>
+  </a>
+<a class="card" href="/arcade/billiards/index.html">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-pool" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12324a"/><stop offset="1" stop-color="#0d1d2b"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-pool)"/>
+      <ellipse cx="306" cy="84" rx="94" ry="54" fill="#177a72"/>
+      <ellipse cx="306" cy="84" rx="94" ry="54" fill="none" stroke="#6e3f22" stroke-width="7"/>
+      <circle cx="222" cy="48" r="8" fill="#0a141d"/><circle cx="306" cy="34" r="8" fill="#0a141d"/><circle cx="390" cy="48" r="8" fill="#0a141d"/>
+      <circle cx="222" cy="120" r="8" fill="#0a141d"/><circle cx="306" cy="134" r="8" fill="#0a141d"/><circle cx="390" cy="120" r="8" fill="#0a141d"/>
+      <circle cx="262" cy="98" r="13" fill="#f4c21b"/><circle cx="262" cy="98" r="6" fill="#f6f1e4"/>
+      <circle cx="292" cy="66" r="13" fill="#2563eb"/><circle cx="292" cy="66" r="6" fill="#f6f1e4"/>
+      <circle cx="338" cy="88" r="24" fill="#141414"/>
+      <circle cx="338" cy="88" r="11.5" fill="#f6f1e4"/>
+      <text x="338" y="93.5" font-size="13" font-weight="900" text-anchor="middle" fill="#111" font-family="Arial, sans-serif">8</text>
+      <circle cx="238" cy="66" r="10" fill="#f6f1e4"/>
+      <line x1="196" y1="30" x2="232" y2="61" stroke="#d9a066" stroke-width="6" stroke-linecap="round"/>
+      <line x1="196" y1="30" x2="214" y2="46" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+    <span class="txt"><span class="name">Rack &amp; Roll</span><div class="sub">8-ball pool. Rack 'em and run the table.</div></span>
+  </a>
+<a class="card" href="/arcade/mini-golf/index.html">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-golf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-golf)"/>
+      <ellipse cx="316" cy="86" rx="88" ry="52" fill="#4ade80"/>
+      <ellipse cx="316" cy="86" rx="88" ry="52" fill="none" stroke="#bbf7d0" stroke-width="3" stroke-opacity=".55"/>
+      <ellipse cx="240" cy="28" rx="34" ry="12" fill="#fde68a" opacity=".92"/>
+      <circle cx="330" cy="82" r="10" fill="#14532d"/>
+      <line x1="330" y1="82" x2="330" y2="30" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>
+      <path d="M330 30 L368 41 L330 52 Z" fill="#ef4444"/>
+      <path d="M250 112 Q286 94 316 86" stroke="#fff" stroke-width="3.5" stroke-dasharray="1 10" stroke-linecap="round" fill="none" opacity=".9"/>
+      <circle cx="240" cy="116" r="9" fill="#fff"/>
+    </svg>
+    <span class="txt"><span class="name">Pocket Putt</span><div class="sub">Mini golf. Pull back, aim, sink it.</div></span>
+  </a>
+<a class="card" href="/arcade/flip-cup/index.html">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="g-flip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2418"/><stop offset="1" stop-color="#7a3b1c"/></linearGradient>
+        <linearGradient id="g-flip-cup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c1118"/><stop offset=".45" stop-color="#ef3a41"/><stop offset=".6" stop-color="#ff6a70"/><stop offset="1" stop-color="#9c1118"/></linearGradient>
+        <linearGradient id="g-flip-bot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a5fb0"/><stop offset=".5" stop-color="#7cc4ff"/><stop offset="1" stop-color="#1a5fb0"/></linearGradient>
+      </defs>
+      <rect width="400" height="160" fill="url(#g-flip)"/>
+      <rect x="290" y="128" width="120" height="40" fill="#c48a52"/>
+      <rect x="290" y="128" width="120" height="3" fill="#f2c592"/>
+      <path d="M282 72 q30 -36 62 4" fill="none" stroke="#ffcf5a" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round"/>
+      <g transform="translate(268 100) rotate(-28)">
+        <path d="M-17 -26h34l-6 52h-22z" fill="url(#g-flip-cup)"/>
+        <rect x="-19" y="-30" width="38" height="8" rx="4" fill="#f7f3ee"/>
+      </g>
+      <g transform="translate(352 104) rotate(180)">
+        <path d="M-15 -23h30l-5 46h-20z" fill="url(#g-flip-cup)"/>
+        <rect x="-17" y="-27" width="34" height="7" rx="3.5" fill="#f7f3ee"/>
+      </g>
+    </svg>
+    <span class="badge">MOBILE ONLY</span>
+    <span class="txt"><span class="name">Flip Cup</span><div class="sub">Slap your phone. Flip the cup.</div></span>
+  </a>
+<a class="card boop" href="/arcade/boop-it/index.html">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-boop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3550"/><stop offset="1" stop-color="#17141f"/></linearGradient>
+      <radialGradient id="g-boopbtn" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#ffb59d"/><stop offset=".45" stop-color="#ff6a3d"/><stop offset="1" stop-color="#c22408"/></radialGradient>
+      <radialGradient id="g-boopknob" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#fff6bf"/><stop offset=".55" stop-color="#ffd21f"/><stop offset="1" stop-color="#d98e00"/></radialGradient></defs>
+      <rect width="400" height="160" fill="url(#g-boop)"/>
+      <g>
+        <rect x="118" y="26" width="164" height="122" rx="46" fill="#2c2440" stroke="#574a7a" stroke-width="3"/>
+        <circle cx="200" cy="30" r="21" fill="url(#g-boopknob)" stroke="#a86e00" stroke-width="3"/>
+        <circle cx="200" cy="88" r="31" fill="url(#g-boopbtn)" stroke="#7e1304" stroke-width="4"/>
+        <rect x="133" y="66" width="13" height="34" rx="6.5" fill="#8fe33a" stroke="#3f8a08" stroke-width="2.5"/>
+        <rect x="188" y="126" width="24" height="18" rx="9" fill="#17a8cf" stroke="#084c66" stroke-width="2.5"/>
+        <circle cx="146" cy="126" r="3.4" fill="#0d0b14"/><circle cx="162" cy="126" r="3.4" fill="#0d0b14"/><circle cx="238" cy="126" r="3.4" fill="#0d0b14"/><circle cx="254" cy="126" r="3.4" fill="#0d0b14"/>
+        <circle cx="146" cy="44" r="3.4" fill="#0d0b14"/><circle cx="254" cy="44" r="3.4" fill="#0d0b14"/>
+      </g>
+    </svg>
+    <span class="txt"><span class="name">Boop It!</span><div class="sub">Boop it. Twist it. Pull it. Don't think, react.</div></span>
+  </a>
+<a class="card" href="/arcade/casino/index.html">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
         <linearGradient id="g-casino" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f212e"/><stop offset="1" stop-color="#0c3b22"/></linearGradient>
@@ -121,9 +270,7 @@
     <span class="badge">NEW</span>
     <span class="txt"><span class="name">Royale Casino</span><div class="sub">Roulette and slots in one lobby. Play credits only.</div></span>
   </a>
-
-  <!-- ZOMBIE TYCOON -->
-  <a class="card" href="/zombie-tycoon/">
+<a class="card" href="/zombie-tycoon/">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
         <linearGradient id="g-zombie" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1f16"/><stop offset="1" stop-color="#1d3a24"/></linearGradient>
@@ -156,10 +303,7 @@
     <span class="badge">NEW</span>
     <span class="txt"><span class="name">Zombie Tycoon</span><div class="sub">Stack kills, not money. Spend the pile on powerups.</div></span>
   </a>
-
-
-  <!-- BRANDINO QUEST -->
-  <a class="card" href="/arcade/brandino-quest/">
+<a class="card" href="/arcade/brandino-quest/">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect width="400" height="160" fill="#000000"/>
       <rect x="10" y="10" width="380" height="140" fill="none" stroke="#00aaaa" stroke-width="3"/>
@@ -188,9 +332,7 @@
     <span class="badge">NEW</span>
     <span class="txt"><span class="name">Brandino Quest</span><div class="sub">Type anything. Wizards, a dragon, Mom's grocery list.</div></span>
   </a>
-
-  <!-- BRAND THEFT AUTO -->
-  <a class="card" href="/arcade/brand-theft-auto/">
+<a class="card" href="/arcade/brand-theft-auto/">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
         <linearGradient id="g-bta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1055"/><stop offset=".62" stop-color="#7597de"/><stop offset="1" stop-color="#ff9a5a"/></linearGradient>
@@ -220,9 +362,7 @@
     </svg>
     <span class="txt"><span class="name">Brand Theft Auto</span><div class="sub">Brandino's Youngstown life sim. Work, chill, stay outta trouble.</div></span>
   </a>
-
-  <!-- FREEZE FRAME -->
-  <a class="card" href="/arcade/freeze-frame/index.html">
+<a class="card" href="/arcade/freeze-frame/index.html">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs><linearGradient id="g-freeze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d7fd0"/><stop offset="1" stop-color="#bfe0f7"/></linearGradient></defs>
       <rect width="400" height="160" fill="url(#g-freeze)"/>
@@ -239,8 +379,7 @@
     <span class="badge">NEW</span>
     <span class="txt"><span class="name">Freeze Frame</span><div class="sub">Tap to freeze it when it fits the red line. Perfect or bust.</div></span>
   </a>
-  <!-- FREEZE FRAME 3D -->
-  <a class="card" href="/arcade/freeze-frame-3d/">
+<a class="card" href="/arcade/freeze-frame-3d/">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
         <linearGradient id="g-ff3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b9be0"/><stop offset="1" stop-color="#f3d9b1"/></linearGradient>
@@ -266,8 +405,7 @@
     <span class="badge">NEW</span>
     <span class="txt"><span class="name">Freeze Frame 3D</span><div class="sub">The classic, now in 3D. Freeze it in the red outline.</div></span>
   </a>
-  <!-- FREEZE FRAME ROADBLOCK -->
-  <a class="card" href="/arcade/freeze-frame-preview/">
+<a class="card" href="/arcade/freeze-frame-preview/">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs><linearGradient id="g-ffrb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8fd8"/><stop offset="1" stop-color="#e9d3ae"/></linearGradient></defs>
       <rect width="400" height="160" fill="url(#g-ffrb)"/>
@@ -287,205 +425,7 @@
     <span class="badge">NEW</span>
     <span class="txt"><span class="name">Freeze Frame: Roadblock</span><div class="sub">Draw a barrier. Stop the flying car. Real 3D crash physics.</div></span>
   </a>
-  <!-- SNAKE -->
-  <a class="card" href="/arcade/snake/index.html">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-snake" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15803d"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs>
-      <rect width="400" height="160" fill="url(#g-snake)"/>
-      <g fill="#dcfce7">
-        <rect x="238" y="98" width="26" height="26" rx="8"/><rect x="266" y="98" width="26" height="26" rx="8"/>
-        <rect x="294" y="98" width="26" height="26" rx="8"/><rect x="294" y="70" width="26" height="26" rx="8"/>
-        <rect x="294" y="42" width="26" height="26" rx="8"/><rect x="322" y="42" width="26" height="26" rx="8"/>
-      </g>
-      <circle cx="335" cy="55" r="4" fill="#14532d"/>
-      <circle cx="86" cy="52" r="11" fill="#ef4444"/><path d="M86 41 q4 -10 12 -11" stroke="#14532d" stroke-width="4" fill="none" stroke-linecap="round"/>
-    </svg>
-    <span class="txt"><span class="name">Snake</span><div class="sub">Eat, grow, don't bite yourself.</div></span>
-  </a>
-
-<!-- POCKET PUTT -->
-  <a class="card" href="/arcade/mini-golf/index.html">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-golf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs>
-      <rect width="400" height="160" fill="url(#g-golf)"/>
-      <ellipse cx="316" cy="86" rx="88" ry="52" fill="#4ade80"/>
-      <ellipse cx="316" cy="86" rx="88" ry="52" fill="none" stroke="#bbf7d0" stroke-width="3" stroke-opacity=".55"/>
-      <ellipse cx="240" cy="28" rx="34" ry="12" fill="#fde68a" opacity=".92"/>
-      <circle cx="330" cy="82" r="10" fill="#14532d"/>
-      <line x1="330" y1="82" x2="330" y2="30" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>
-      <path d="M330 30 L368 41 L330 52 Z" fill="#ef4444"/>
-      <path d="M250 112 Q286 94 316 86" stroke="#fff" stroke-width="3.5" stroke-dasharray="1 10" stroke-linecap="round" fill="none" opacity=".9"/>
-      <circle cx="240" cy="116" r="9" fill="#fff"/>
-    </svg>
-    <span class="txt"><span class="name">Pocket Putt</span><div class="sub">Mini golf. Pull back, aim, sink it.</div></span>
-  </a>
-
-<a class="card dark" href="/arcade/tilt/index.html">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Tilt marble maze artwork"><rect width="400" height="160" fill="#efede7"/><rect x="70" y="18" width="260" height="124" rx="16" fill="#f7f5f0" stroke="#d8d5cc" stroke-width="2"/><rect x="92" y="40" width="120" height="14" rx="7" fill="#2c2c34"/><rect x="188" y="76" width="120" height="14" rx="7" fill="#2c2c34"/><rect x="92" y="106" width="90" height="14" rx="7" fill="#2c2c34"/><circle cx="282" cy="47" r="13" fill="#101013"/><circle cx="282" cy="47" r="18" fill="none" stroke="#0aa06e" stroke-width="4"/><circle cx="120" cy="122" r="12" fill="#0a0a0c"/><defs><radialGradient id="tmBall" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#ffffff"/><stop offset="0.4" stop-color="#c3cedb"/><stop offset="0.8" stop-color="#5f7185"/><stop offset="1" stop-color="#1c242e"/></radialGradient></defs><circle cx="160" cy="66" r="14" fill="url(#tmBall)"/><circle cx="155" cy="61" r="4" fill="#ffffff" opacity="0.9"/></svg>
-    <span class="badge">MOBILE ONLY</span>
-    <span class="txt"><span class="name">TILT.</span><div class="sub">Balance the marble. Find the hole. Phone only — tilt to play.</div></span>
-  </a>
-
-  <!-- BRICK BREAKER -->
-  <a class="card" href="/arcade/brick-breaker/index.html">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-brick" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ea580c"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>
-      <rect width="400" height="160" fill="url(#g-brick)"/>
-      <g rx="4">
-        <rect x="216" y="20" width="52" height="18" rx="4" fill="#fff" fill-opacity=".9"/><rect x="274" y="20" width="52" height="18" rx="4" fill="#7c2d12" fill-opacity=".45"/><rect x="332" y="20" width="52" height="18" rx="4" fill="#fff" fill-opacity=".9"/>
-        <rect x="216" y="44" width="52" height="18" rx="4" fill="#7c2d12" fill-opacity=".45"/><rect x="274" y="44" width="52" height="18" rx="4" fill="#fff" fill-opacity=".9"/><rect x="332" y="44" width="52" height="18" rx="4" fill="#7c2d12" fill-opacity=".45"/>
-      </g>
-      <rect x="286" y="128" width="86" height="12" rx="6" fill="#fff"/>
-      <circle cx="316" cy="102" r="9" fill="#fff"/>
-    </svg>
-    <span class="txt"><span class="name">Brick Breaker</span><div class="sub">Smash every last brick.</div></span>
-  </a>
-
-  <!-- LEMONADE STAND -->
-  <a class="card dark" href="/arcade/lemonade-stand/index.html">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-lem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs>
-      <rect width="400" height="160" fill="url(#g-lem)"/>
-      <g>
-        <path d="M312 44 L356 44 L349 128 L319 128 Z" fill="#fff" fill-opacity=".85"/>
-        <path d="M315 62 L353 62 L349 128 L319 128 Z" fill="#facc15"/>
-        <line x1="338" y1="18" x2="330" y2="66" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>
-        <circle cx="306" cy="52" r="15" fill="#fef08a" stroke="#eab308" stroke-width="4"/>
-        <circle cx="368" cy="118" r="12" fill="#fef08a" stroke="#eab308" stroke-width="4"/>
-      </g>
-    </svg>
-    <span class="txt"><span class="name">Lemonade Enterprise</span><div class="sub">The stand grew up. Run the empire.</div></span>
-  </a>
-
-<!-- BOOP IT -->
-  <a class="card boop" href="/arcade/boop-it/index.html">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-boop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3550"/><stop offset="1" stop-color="#17141f"/></linearGradient>
-      <radialGradient id="g-boopbtn" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#ffb59d"/><stop offset=".45" stop-color="#ff6a3d"/><stop offset="1" stop-color="#c22408"/></radialGradient>
-      <radialGradient id="g-boopknob" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#fff6bf"/><stop offset=".55" stop-color="#ffd21f"/><stop offset="1" stop-color="#d98e00"/></radialGradient></defs>
-      <rect width="400" height="160" fill="url(#g-boop)"/>
-      <g>
-        <rect x="118" y="26" width="164" height="122" rx="46" fill="#2c2440" stroke="#574a7a" stroke-width="3"/>
-        <circle cx="200" cy="30" r="21" fill="url(#g-boopknob)" stroke="#a86e00" stroke-width="3"/>
-        <circle cx="200" cy="88" r="31" fill="url(#g-boopbtn)" stroke="#7e1304" stroke-width="4"/>
-        <rect x="133" y="66" width="13" height="34" rx="6.5" fill="#8fe33a" stroke="#3f8a08" stroke-width="2.5"/>
-        <rect x="188" y="126" width="24" height="18" rx="9" fill="#17a8cf" stroke="#084c66" stroke-width="2.5"/>
-        <circle cx="146" cy="126" r="3.4" fill="#0d0b14"/><circle cx="162" cy="126" r="3.4" fill="#0d0b14"/><circle cx="238" cy="126" r="3.4" fill="#0d0b14"/><circle cx="254" cy="126" r="3.4" fill="#0d0b14"/>
-        <circle cx="146" cy="44" r="3.4" fill="#0d0b14"/><circle cx="254" cy="44" r="3.4" fill="#0d0b14"/>
-      </g>
-    </svg>
-    <span class="txt"><span class="name">Boop It!</span><div class="sub">Boop it. Twist it. Pull it. Don't think, react.</div></span>
-  </a>
-
-<!-- RACK & ROLL -->
-  <a class="card" href="/arcade/billiards/index.html">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-pool" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12324a"/><stop offset="1" stop-color="#0d1d2b"/></linearGradient></defs>
-      <rect width="400" height="160" fill="url(#g-pool)"/>
-      <ellipse cx="306" cy="84" rx="94" ry="54" fill="#177a72"/>
-      <ellipse cx="306" cy="84" rx="94" ry="54" fill="none" stroke="#6e3f22" stroke-width="7"/>
-      <circle cx="222" cy="48" r="8" fill="#0a141d"/><circle cx="306" cy="34" r="8" fill="#0a141d"/><circle cx="390" cy="48" r="8" fill="#0a141d"/>
-      <circle cx="222" cy="120" r="8" fill="#0a141d"/><circle cx="306" cy="134" r="8" fill="#0a141d"/><circle cx="390" cy="120" r="8" fill="#0a141d"/>
-      <circle cx="262" cy="98" r="13" fill="#f4c21b"/><circle cx="262" cy="98" r="6" fill="#f6f1e4"/>
-      <circle cx="292" cy="66" r="13" fill="#2563eb"/><circle cx="292" cy="66" r="6" fill="#f6f1e4"/>
-      <circle cx="338" cy="88" r="24" fill="#141414"/>
-      <circle cx="338" cy="88" r="11.5" fill="#f6f1e4"/>
-      <text x="338" y="93.5" font-size="13" font-weight="900" text-anchor="middle" fill="#111" font-family="Arial, sans-serif">8</text>
-      <circle cx="238" cy="66" r="10" fill="#f6f1e4"/>
-      <line x1="196" y1="30" x2="232" y2="61" stroke="#d9a066" stroke-width="6" stroke-linecap="round"/>
-      <line x1="196" y1="30" x2="214" y2="46" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/>
-    </svg>
-    <span class="txt"><span class="name">Rack &amp; Roll</span><div class="sub">8-ball pool. Rack 'em and run the table.</div></span>
-  </a>
-
-<!-- FLIP CUP -->
-  <a class="card" href="/arcade/flip-cup/index.html">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="g-flip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2418"/><stop offset="1" stop-color="#7a3b1c"/></linearGradient>
-        <linearGradient id="g-flip-cup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c1118"/><stop offset=".45" stop-color="#ef3a41"/><stop offset=".6" stop-color="#ff6a70"/><stop offset="1" stop-color="#9c1118"/></linearGradient>
-        <linearGradient id="g-flip-bot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a5fb0"/><stop offset=".5" stop-color="#7cc4ff"/><stop offset="1" stop-color="#1a5fb0"/></linearGradient>
-      </defs>
-      <rect width="400" height="160" fill="url(#g-flip)"/>
-      <rect x="290" y="128" width="120" height="40" fill="#c48a52"/>
-      <rect x="290" y="128" width="120" height="3" fill="#f2c592"/>
-      <path d="M282 72 q30 -36 62 4" fill="none" stroke="#ffcf5a" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round"/>
-      <g transform="translate(268 100) rotate(-28)">
-        <path d="M-17 -26h34l-6 52h-22z" fill="url(#g-flip-cup)"/>
-        <rect x="-19" y="-30" width="38" height="8" rx="4" fill="#f7f3ee"/>
-      </g>
-      <g transform="translate(352 104) rotate(180)">
-        <path d="M-15 -23h30l-5 46h-20z" fill="url(#g-flip-cup)"/>
-        <rect x="-17" y="-27" width="34" height="7" rx="3.5" fill="#f7f3ee"/>
-      </g>
-    </svg>
-    <span class="badge">MOBILE ONLY</span>
-    <span class="txt"><span class="name">Flip Cup</span><div class="sub">Slap your phone. Flip the cup.</div></span>
-  </a>
-
-
-  <!-- DOTS -->
-  <a class="card" href="/arcade/more-dots/">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="400" height="160" fill="#1a1d24"/>
-      <rect x="196" y="0" width="4" height="160" fill="#343c4d"/>
-      <g fill="#4da3ff">
-        <circle cx="52" cy="42" r="17"/><circle cx="104" cy="30" r="12"/><circle cx="150" cy="52" r="20"/>
-        <circle cx="70" cy="96" r="13"/><circle cx="128" cy="108" r="16"/><circle cx="168" cy="118" r="10"/>
-        <circle cx="40" cy="132" r="9"/><circle cx="96" cy="66" r="8"/>
-      </g>
-      <g fill="#ffd23f">
-        <circle cx="248" cy="40" r="14"/><circle cx="300" cy="28" r="19"/><circle cx="352" cy="48" r="12"/>
-        <circle cx="262" cy="96" r="18"/><circle cx="322" cy="104" r="11"/><circle cx="366" cy="116" r="15"/>
-        <circle cx="232" cy="130" r="9"/><circle cx="290" cy="66" r="8"/><circle cx="348" cy="84" r="7"/>
-      </g>
-    </svg>
-    <span class="badge">NEW</span>
-    <span class="txt"><span class="name">Dots</span><div class="sub">Blue or yellow — which has more? No counting.</div></span>
-  </a>
-
-  <!-- CHIMP TEST -->
-  <a class="card" href="/arcade/chimp-test/">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="400" height="160" fill="#1a1d24"/>
-      <g font-family="system-ui,sans-serif" font-weight="900" font-size="30" text-anchor="middle">
-        <rect x="52" y="26" width="56" height="56" rx="12" fill="#2b5ea8"/><text x="80" y="65" fill="#fff">1</text>
-        <rect x="172" y="16" width="56" height="56" rx="12" fill="#3a4256"/>
-        <rect x="292" y="34" width="56" height="56" rx="12" fill="#3a4256"/>
-        <rect x="112" y="96" width="56" height="56" rx="12" fill="#3a4256"/>
-        <rect x="238" y="92" width="56" height="56" rx="12" fill="#3a4256"/>
-      </g>
-      <text x="356" y="140" font-size="34">🐵</text>
-    </svg>
-    <span class="badge">NEW</span>
-    <span class="txt"><span class="name">Chimp Test</span><div class="sub">Memorize the numbers. The chimp is better than you.</div></span>
-  </a>
-
-  <!-- REACTION TIME -->
-  <a class="card" href="/arcade/reaction-time/">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="200" height="160" fill="#b03a2e"/>
-      <rect x="200" width="200" height="160" fill="#27ae60"/>
-      <text x="100" y="92" font-size="44" text-anchor="middle">✋</text>
-      <text x="300" y="92" font-size="44" text-anchor="middle">⚡</text>
-    </svg>
-    <span class="badge">NEW</span>
-    <span class="txt"><span class="name">Reaction Time</span><div class="sub">Wait for green. Tap fast. Beat 250ms.</div></span>
-  </a>
-
-  <!-- STROOP -->
-  <a class="card" href="/arcade/stroop/">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="400" height="160" fill="#232833"/>
-      <text x="200" y="78" font-family="system-ui,sans-serif" font-weight="900" font-size="52" letter-spacing="3" text-anchor="middle" fill="#4da3ff">RED</text>
-      <text x="200" y="122" font-family="system-ui,sans-serif" font-weight="900" font-size="30" letter-spacing="3" text-anchor="middle" fill="#ffd23f">BLUE?</text>
-    </svg>
-    <span class="badge">NEW</span>
-    <span class="txt"><span class="name">Stroop Test</span><div class="sub">Tap the ink color, not the word. 30 seconds.</div></span>
-  </a>
-
-  <!-- FRACTALS -->
-  <a class="card" href="/arcade/fractal-maker/index.html">
+<a class="card" href="/arcade/fractal-maker/index.html">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs><linearGradient id="g-frac" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#312e81"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
       <rect width="400" height="160" fill="url(#g-frac)"/>
@@ -499,109 +439,28 @@
     </svg>
     <span class="txt"><span class="name">Fractals</span><div class="sub">Make your own trippy math art.</div></span>
   </a>
-
-  <!-- FRED -->
-  <a class="card" href="https://orlandochaidez.com/fred/">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-fred" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#134e4a"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs>
-      <rect width="400" height="160" fill="url(#g-fred)"/>
-      <g stroke="#5eead4" stroke-opacity=".3" stroke-width="2"><line x1="0" y1="46" x2="400" y2="46"/><line x1="0" y1="86" x2="400" y2="86"/><line x1="0" y1="126" x2="400" y2="126"/></g>
-      <polyline points="196,124 246,104 282,112 318,72 352,80 382,34" fill="none" stroke="#5eead4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="382" cy="34" r="7" fill="#5eead4"/>
-    </svg>
-    <span class="txt"><span class="name">FRED</span><div class="sub">Live economic data dashboard.</div></span>
+<a class="card dark" href="/arcade/tilt/index.html">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Tilt marble maze artwork"><rect width="400" height="160" fill="#efede7"/><rect x="70" y="18" width="260" height="124" rx="16" fill="#f7f5f0" stroke="#d8d5cc" stroke-width="2"/><rect x="92" y="40" width="120" height="14" rx="7" fill="#2c2c34"/><rect x="188" y="76" width="120" height="14" rx="7" fill="#2c2c34"/><rect x="92" y="106" width="90" height="14" rx="7" fill="#2c2c34"/><circle cx="282" cy="47" r="13" fill="#101013"/><circle cx="282" cy="47" r="18" fill="none" stroke="#0aa06e" stroke-width="4"/><circle cx="120" cy="122" r="12" fill="#0a0a0c"/><defs><radialGradient id="tmBall" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#ffffff"/><stop offset="0.4" stop-color="#c3cedb"/><stop offset="0.8" stop-color="#5f7185"/><stop offset="1" stop-color="#1c242e"/></radialGradient></defs><circle cx="160" cy="66" r="14" fill="url(#tmBall)"/><circle cx="155" cy="61" r="4" fill="#ffffff" opacity="0.9"/></svg>
+    <span class="badge">MOBILE ONLY</span>
+    <span class="txt"><span class="name">TILT.</span><div class="sub">Balance the marble. Find the hole. Phone only — tilt to play.</div></span>
   </a>
-
-  <!-- MUSCLE ANATOMY 3D -->
-  <a class="card" href="https://orlandochaidez.com/muscle-anatomy-3d/">
+<a class="card dark" href="/arcade/lemonade-stand/index.html">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-mus" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7f1d1d"/><stop offset="1" stop-color="#b91c1c"/></linearGradient></defs>
-      <rect width="400" height="160" fill="url(#g-mus)"/>
-      <g transform="translate(228,-16) scale(0.98)">
-        <circle cx="100" cy="24" r="12" fill="#d43a2f"/>
-        <path d="M88 38 L62 50 L52 102 L50 114 L58 116 L68 106 L74 76 L78 120 L76 152 L74 188 L86 188 L90 142 L100 134 L110 142 L114 188 L126 188 L124 152 L122 120 L126 76 L132 106 L142 116 L150 114 L148 102 L138 50 L112 38 Q100 44 88 38 Z" fill="#d43a2f"/>
-        <g stroke="#7f1d1d" stroke-width="2.4" fill="none" stroke-linecap="round">
-          <path d="M80 62 Q90 56 98 62"/><path d="M102 62 Q110 56 120 62"/>
-          <path d="M84 84 L116 84"/><path d="M86 98 L114 98"/><path d="M88 112 L112 112"/>
-          <path d="M100 66 L100 116"/>
-          <path d="M82 140 L88 168"/><path d="M118 140 L112 168"/>
-          <path d="M62 60 L56 92"/><path d="M138 60 L144 92"/>
-        </g>
-        <g stroke="#f0766a" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8">
-          <path d="M80 58 Q90 52 98 58"/><path d="M102 58 Q110 52 120 58"/>
-        </g>
+      <defs><linearGradient id="g-lem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-lem)"/>
+      <g>
+        <path d="M312 44 L356 44 L349 128 L319 128 Z" fill="#fff" fill-opacity=".85"/>
+        <path d="M315 62 L353 62 L349 128 L319 128 Z" fill="#facc15"/>
+        <line x1="338" y1="18" x2="330" y2="66" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="306" cy="52" r="15" fill="#fef08a" stroke="#eab308" stroke-width="4"/>
+        <circle cx="368" cy="118" r="12" fill="#fef08a" stroke="#eab308" stroke-width="4"/>
       </g>
     </svg>
-    <span class="badge">3D</span>
-    <span class="txt"><span class="name">Muscle Anatomy 3D</span><div class="sub">Spin the body, tap a muscle, get the moves.</div></span>
+    <span class="txt"><span class="name">Lemonade Enterprise</span><div class="sub">The stand grew up. Run the empire.</div></span>
   </a>
-
-  <!-- COSMOS -->
-  <a class="card" href="https://orlandochaidez.com/ar-sky/">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-cos" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1026"/><stop offset="1" stop-color="#312e81"/></linearGradient></defs>
-      <rect width="400" height="160" fill="url(#g-cos)"/>
-      <g fill="#fff"><circle cx="238" cy="30" r="2.4"/><circle cx="288" cy="58" r="1.8"/><circle cx="352" cy="22" r="2.2"/><circle cx="376" cy="96" r="1.7"/><circle cx="222" cy="120" r="1.6"/><circle cx="306" cy="132" r="2"/></g>
-      <circle cx="316" cy="76" r="27" fill="#818cf8"/>
-      <ellipse cx="316" cy="76" rx="52" ry="14" fill="none" stroke="#c7d2fe" stroke-width="5" transform="rotate(-14 316 76)"/>
-      <path d="M96 30 l2.6 6.4 6.4 2.6 -6.4 2.6 -2.6 6.4 -2.6 -6.4 -6.4 -2.6 6.4 -2.6 Z" fill="#fde68a"/>
-    </svg>
-    <span class="badge sm">MOBILE ONLY</span>
-    <span class="txt"><span class="name">Cosmos</span><div class="sub">Point your phone at the sky.</div></span>
-  </a>
-
-
-  <!-- WHAT TO EAT? -->
-  <a class="card" href="https://orlandochaidez.com/grubroulette/">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-grub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#be123c"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>
-      <rect width="400" height="160" fill="url(#g-grub)"/>
-      <g transform="rotate(-10 300 62)">
-        <rect x="262" y="24" width="76" height="76" rx="14" fill="#fff"/>
-        <g fill="#be123c"><circle cx="284" cy="46" r="8"/><circle cx="316" cy="46" r="8"/><circle cx="300" cy="62" r="8"/><circle cx="284" cy="78" r="8"/><circle cx="316" cy="78" r="8"/></g>
-      </g>
-      <g transform="rotate(12 348 116)">
-        <rect x="316" y="84" width="64" height="64" rx="12" fill="#fff" fill-opacity=".92"/>
-        <g fill="#be123c"><circle cx="348" cy="116" r="8"/></g>
-      </g>
-    </svg>
-    <span class="txt"><span class="name">What To Eat?</span><div class="sub">Can't pick dinner? Let it decide.</div></span>
-  </a>
-
-  <!-- FAST FOOD DEALS -->
-  <a class="card" href="https://orlandochaidez.com/fast-food-deals/">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-ffdeals" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4002b"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient></defs>
-      <rect width="400" height="160" fill="url(#g-ffdeals)"/>
-      <g transform="rotate(-12 308 80)">
-        <rect x="252" y="34" width="112" height="92" rx="16" fill="#ffc72c"/>
-        <circle cx="276" cy="58" r="9" fill="#e4002b"/>
-        <text x="312" y="104" font-size="62" font-weight="900" text-anchor="middle" fill="#7f1d1d">%</text>
-      </g>
-      <g fill="#fff" opacity=".85"><circle cx="222" cy="38" r="4"/><circle cx="238" cy="122" r="5"/><circle cx="374" cy="28" r="4"/></g>
-    </svg>
-    <span class="badge">DAILY</span>
-    <span class="txt"><span class="name">Fast Food Deals</span><div class="sub">Today's verified deals, checked every morning.</div></span>
-  </a>
-
-<!-- WHAT TO DO? -->
-  <a class="card" href="https://orlandochaidez.com/what-do/">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-whatdo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
-      <rect width="400" height="160" fill="url(#g-whatdo)"/>
-      <circle cx="252" cy="128" r="5" fill="#fff" fill-opacity=".55"/>
-      <circle cx="352" cy="34" r="4" fill="#fff" fill-opacity=".55"/>
-      <circle cx="368" cy="126" r="6" fill="#fff" fill-opacity=".4"/>
-      <g transform="rotate(-8 304 74)">
-        <path d="M304 16c-25 0-42 17-42 38 0 27 42 56 42 56s42-29 42-56c0-21-17-38-42-38z" fill="#fff"/>
-        <text x="304" y="74" font-size="40" font-weight="800" text-anchor="middle" fill="#6d28d9">?</text>
-      </g>
-    </svg>
-    <span class="txt"><span class="name">What To Do?</span><div class="sub">What's there to do around here?</div></span>
-  </a>
-
-  <!-- THE HOLY SHELF -->
-  <a class="card" href="https://orlandochaidez.com/holy-shelf/">
+    </section>
+    <section class="page" id="page-stuff">
+<a class="card" href="https://orlandochaidez.com/holy-shelf/">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs><linearGradient id="g-holyshelf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14100b"/><stop offset="1" stop-color="#2a2013"/></linearGradient></defs>
       <rect width="400" height="160" fill="url(#g-holyshelf)"/>
@@ -622,81 +481,24 @@
     <span class="badge">NEW</span>
     <span class="txt"><span class="name">The Holy Shelf</span><div class="sub">Every tradition. Full texts, many versions, free.</div></span>
   </a>
-
-  <!-- MADE WITH MUSE -->
-  <a class="card dark" href="https://muse.ai/join">
+<a class="card" href="https://orlandochaidez.com/grocery-price-watch/">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-muse" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf2dd"/><stop offset="1" stop-color="#f0dcb2"/></linearGradient><linearGradient id="musefade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf2dd" stop-opacity="0"/><stop offset="1" stop-color="#fbf2dd" stop-opacity=".96"/></linearGradient><clipPath id="museclip"><circle cx="322" cy="64" r="40"/></clipPath></defs>
-      <rect width="400" height="160" fill="url(#g-muse)"/>
-      <path d="M238 30 l2.8 6.9 6.9 2.8 -6.9 2.8 -2.8 6.9 -2.8 -6.9 -6.9 -2.8 6.9 -2.8 Z" fill="#d97706" opacity=".55"/>
-      <rect x="0" y="80" width="400" height="80" fill="url(#musefade)"/>
-      <image href="data:image/webp;base64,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" x="282" y="24" width="80" height="80" clip-path="url(#museclip)" preserveAspectRatio="xMidYMid slice"/>
-      <circle cx="322" cy="64" r="40" fill="none" stroke="#d97706" stroke-width="3"/>
+      <defs><linearGradient id="g-gpw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#029adb"/><stop offset="1" stop-color="#0172a2"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-gpw)"/>
+      <circle cx="302" cy="50" r="11" fill="#22c55e"/>
+      <circle cx="332" cy="46" r="10" fill="#f59e0b"/>
+      <path d="M252 44 L272 44 L278 58" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M278 58 L366 58 L352 112 L290 112 Z" fill="#fff"/>
+      <line x1="306" y1="62" x2="302" y2="108" stroke="#0172a2" stroke-width="3" stroke-opacity=".45"/>
+      <line x1="336" y1="62" x2="340" y2="108" stroke="#0172a2" stroke-width="3" stroke-opacity=".45"/>
+      <text x="322" y="94" font-size="21" font-weight="900" text-anchor="middle" fill="#0172a2" font-family="Arial, sans-serif">$1.67</text>
+      <circle cx="302" cy="126" r="9" fill="#fff"/>
+      <circle cx="340" cy="126" r="9" fill="#fff"/>
     </svg>
-    <span class="badge" style="right:auto;left:14px;color:#92400e;border:2px solid #d97706">CODE: DG937D</span>
-    <span class="txt" style="text-shadow:0 1px 3px rgba(251,242,221,.95),0 0 10px rgba(251,242,221,.9)"><span class="name">Made with Muse</span><div class="sub">This whole site was built with Muse — <span style="font-weight:800;background:#ffffff;border:1.5px solid #d97706;border-radius:999px;padding:0 7px;text-shadow:none;white-space:nowrap">free tier</span>. Get the app with my code DG937D and we both get 1 billion tokens.</div></span>
+    <span class="badge">NEW</span>
+    <span class="txt"><span class="name">Grocery Price Watch</span><div class="sub">Every grocery price, every store. Cheapest first.</div></span>
   </a>
-
-  <!-- MISSIONS -->
-  <a class="card" href="/missions/">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-mis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26262b"/><stop offset="1" stop-color="#131316"/></linearGradient></defs>
-      <rect width="400" height="160" fill="url(#g-mis)"/>
-      <g>
-        <rect x="22" y="26" width="196" height="34" rx="8" fill="#1d1d20" stroke="#333338"/>
-        <rect x="34" y="36" width="14" height="14" rx="3.5" fill="#8ee06a"/>
-        <path d="M37.2 43 l3 3.4 4.8-5.6" stroke="#131316" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect x="56" y="40" width="104" height="7" rx="3.5" fill="#5b5b61"/>
-        <rect x="22" y="70" width="196" height="34" rx="8" fill="#1d1d20" stroke="#333338"/>
-        <rect x="34" y="80" width="14" height="14" rx="3.5" fill="none" stroke="#ff9d00" stroke-width="2.4"/>
-        <rect x="56" y="84" width="128" height="7" rx="3.5" fill="#8a8a8f"/>
-        <rect x="22" y="114" width="196" height="34" rx="8" fill="#1d1d20" stroke="#333338"/>
-        <rect x="34" y="124" width="14" height="14" rx="3.5" fill="none" stroke="#ff9d00" stroke-width="2.4"/>
-        <rect x="56" y="128" width="84" height="7" rx="3.5" fill="#8a8a8f"/>
-      </g>
-      <g transform="translate(268,14) scale(.82)"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ff9d00"/></g><g transform="translate(294,14) scale(.82)"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ff9d00"/></g><g transform="translate(320,14) scale(.82)"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ff9d00"/></g><g transform="translate(346,14) scale(.82)"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#4a4a4f"/></g><g transform="translate(372,14) scale(.82)"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#4a4a4f"/></g>
-      <text x="276" y="118" font-size="30" font-style="italic" font-weight="bold" fill="#ff9d00" stroke="#000" stroke-width=".8" transform="rotate(-3 276 118)">MISSIONS</text>
-      <text x="277" y="140" font-size="12.5" fill="#8ee06a" letter-spacing="2.5">RESPECT +</text>
-    </svg>
-    <span class="txt"><span class="name">Missions</span><div class="sub">The San Andreas-style board. To-dos &amp; ideas.</div></span>
-  </a>
-  <!-- PITCH IN -->
-  <a class="card" href="/pitch-in/">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-pitchin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c523e"/><stop offset="1" stop-color="#16281e"/></linearGradient></defs>
-      <rect width="400" height="160" fill="url(#g-pitchin)"/>
-      <circle cx="322" cy="58" r="46" fill="#ddefab"/>
-      <path d="M322 12 a46 46 0 0 1 0 92 z" fill="#a8c86a"/>
-      <circle cx="322" cy="58" r="46" fill="none" stroke="#faf9f5" stroke-width="3"/>
-      <line x1="322" y1="12" x2="322" y2="104" stroke="#233e31" stroke-width="3" stroke-dasharray="5 5"/>
-      <circle cx="272" cy="118" r="13" fill="#f4c5a8"/><text x="272" y="124" text-anchor="middle" font-size="15" font-weight="900" fill="#7a3b1e">$</text>
-      <circle cx="368" cy="122" r="10" fill="#f4c5a8"/><text x="368" y="127" text-anchor="middle" font-size="12" font-weight="900" fill="#7a3b1e">$</text>
-      <text x="24" y="52" font-family="Georgia,serif" font-size="40" font-weight="bold" font-style="italic" fill="#ddefab">Pitch In.</text>
-      <text x="26" y="76" font-size="12" letter-spacing="2.5" fill="#cbdbe6">SPLIT IT FAIR</text>
-    </svg>
-    <span class="txt"><span class="name">Pitch In</span><div class="sub">Try splitting meals and bulk buys in Bakersfield.</div></span>
-  </a>
-  <!-- BEAT LAB -->
-  <a class="card" href="/beat-maker/">
-    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="g-beat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d9d4"/><stop offset="1" stop-color="#a9a9a3"/></linearGradient></defs>
-      <rect width="400" height="160" fill="url(#g-beat)"/>
-      <rect x="24" y="18" width="150" height="46" rx="6" fill="#8fb4dc" stroke="#2a2b30" stroke-width="5"/>
-      <text x="36" y="40" font-family="monospace" font-size="15" font-weight="bold" fill="#0d2440">BOOM BAP '93</text>
-      <text x="36" y="57" font-family="monospace" font-size="11" font-weight="bold" fill="#0d2440">BPM 92 &#183; SWING 55%</text>
-      <g>
-        <rect x="24" y="80" width="32" height="32" rx="6" fill="#333338"/><rect x="64" y="80" width="32" height="32" rx="6" fill="#333338"/><rect x="104" y="80" width="32" height="32" rx="6" fill="#f26722"/><rect x="144" y="80" width="32" height="32" rx="6" fill="#333338"/>
-        <rect x="24" y="120" width="32" height="32" rx="6" fill="#333338"/><rect x="64" y="120" width="32" height="32" rx="6" fill="#333338"/><rect x="104" y="120" width="32" height="32" rx="6" fill="#333338"/><rect x="144" y="120" width="32" height="32" rx="6" fill="#4b4b52"/>
-      </g>
-      <circle cx="238" cy="112" r="34" fill="#26262b"/><circle cx="238" cy="112" r="25" fill="#3d3d45"/><circle cx="238" cy="112" r="5" fill="#8a8a8f"/>
-      <text x="286" y="96" font-size="31" font-weight="900" fill="#22242a">BEAT <tspan fill="#b03024">LAB</tspan></text>
-      <text x="287" y="120" font-size="12" fill="#55554f" letter-spacing="2.5">16 PADS &#183; 4 KITS</text>
-      <text x="287" y="140" font-size="12" fill="#55554f" letter-spacing="2.5">MAKE A LOOP</text>
-    </svg>
-    <span class="txt"><span class="name">Beat Lab</span><div class="sub">The MPC beat machine. Pads, kits &amp; loops.</div></span>
-  </a>
-
-  <a class="card" href="/small-cities/">
+<a class="card" href="/small-cities/">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs><linearGradient id="g-spv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ec850"/><stop offset="1" stop-color="#3d8b37"/></linearGradient></defs>
       <rect width="400" height="160" fill="url(#g-spv)"/>
@@ -722,7 +524,161 @@
     <span class="badge">NEW</span>
     <span class="txt"><span class="name">Small Cities</span><div class="sub">God&rsquo;s-eye maps &mdash; Porterville, Youngstown, Bakersfield.</div></span>
   </a>
-  <a class="card" href="/activity-tracker/">
+<a class="card" href="https://orlandochaidez.com/muscle-anatomy-3d/">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-mus" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7f1d1d"/><stop offset="1" stop-color="#b91c1c"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-mus)"/>
+      <g transform="translate(228,-16) scale(0.98)">
+        <circle cx="100" cy="24" r="12" fill="#d43a2f"/>
+        <path d="M88 38 L62 50 L52 102 L50 114 L58 116 L68 106 L74 76 L78 120 L76 152 L74 188 L86 188 L90 142 L100 134 L110 142 L114 188 L126 188 L124 152 L122 120 L126 76 L132 106 L142 116 L150 114 L148 102 L138 50 L112 38 Q100 44 88 38 Z" fill="#d43a2f"/>
+        <g stroke="#7f1d1d" stroke-width="2.4" fill="none" stroke-linecap="round">
+          <path d="M80 62 Q90 56 98 62"/><path d="M102 62 Q110 56 120 62"/>
+          <path d="M84 84 L116 84"/><path d="M86 98 L114 98"/><path d="M88 112 L112 112"/>
+          <path d="M100 66 L100 116"/>
+          <path d="M82 140 L88 168"/><path d="M118 140 L112 168"/>
+          <path d="M62 60 L56 92"/><path d="M138 60 L144 92"/>
+        </g>
+        <g stroke="#f0766a" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8">
+          <path d="M80 58 Q90 52 98 58"/><path d="M102 58 Q110 52 120 58"/>
+        </g>
+      </g>
+    </svg>
+    <span class="badge">3D</span>
+    <span class="txt"><span class="name">Muscle Anatomy 3D</span><div class="sub">Spin the body, tap a muscle, get the moves.</div></span>
+  </a>
+<a class="card" href="https://orlandochaidez.com/grubroulette/">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-grub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#be123c"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-grub)"/>
+      <g transform="rotate(-10 300 62)">
+        <rect x="262" y="24" width="76" height="76" rx="14" fill="#fff"/>
+        <g fill="#be123c"><circle cx="284" cy="46" r="8"/><circle cx="316" cy="46" r="8"/><circle cx="300" cy="62" r="8"/><circle cx="284" cy="78" r="8"/><circle cx="316" cy="78" r="8"/></g>
+      </g>
+      <g transform="rotate(12 348 116)">
+        <rect x="316" y="84" width="64" height="64" rx="12" fill="#fff" fill-opacity=".92"/>
+        <g fill="#be123c"><circle cx="348" cy="116" r="8"/></g>
+      </g>
+    </svg>
+    <span class="txt"><span class="name">What To Eat?</span><div class="sub">Can't pick dinner? Let it decide.</div></span>
+  </a>
+<a class="card" href="https://orlandochaidez.com/what-do/">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-whatdo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-whatdo)"/>
+      <circle cx="252" cy="128" r="5" fill="#fff" fill-opacity=".55"/>
+      <circle cx="352" cy="34" r="4" fill="#fff" fill-opacity=".55"/>
+      <circle cx="368" cy="126" r="6" fill="#fff" fill-opacity=".4"/>
+      <g transform="rotate(-8 304 74)">
+        <path d="M304 16c-25 0-42 17-42 38 0 27 42 56 42 56s42-29 42-56c0-21-17-38-42-38z" fill="#fff"/>
+        <text x="304" y="74" font-size="40" font-weight="800" text-anchor="middle" fill="#6d28d9">?</text>
+      </g>
+    </svg>
+    <span class="txt"><span class="name">What To Do?</span><div class="sub">What's there to do around here?</div></span>
+  </a>
+<a class="card" href="https://orlandochaidez.com/fast-food-deals/">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-ffdeals" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4002b"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-ffdeals)"/>
+      <g transform="rotate(-12 308 80)">
+        <rect x="252" y="34" width="112" height="92" rx="16" fill="#ffc72c"/>
+        <circle cx="276" cy="58" r="9" fill="#e4002b"/>
+        <text x="312" y="104" font-size="62" font-weight="900" text-anchor="middle" fill="#7f1d1d">%</text>
+      </g>
+      <g fill="#fff" opacity=".85"><circle cx="222" cy="38" r="4"/><circle cx="238" cy="122" r="5"/><circle cx="374" cy="28" r="4"/></g>
+    </svg>
+    <span class="badge">DAILY</span>
+    <span class="txt"><span class="name">Fast Food Deals</span><div class="sub">Today's verified deals, checked every morning.</div></span>
+  </a>
+<a class="card" href="https://orlandochaidez.com/fred/">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-fred" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#134e4a"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-fred)"/>
+      <g stroke="#5eead4" stroke-opacity=".3" stroke-width="2"><line x1="0" y1="46" x2="400" y2="46"/><line x1="0" y1="86" x2="400" y2="86"/><line x1="0" y1="126" x2="400" y2="126"/></g>
+      <polyline points="196,124 246,104 282,112 318,72 352,80 382,34" fill="none" stroke="#5eead4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="382" cy="34" r="7" fill="#5eead4"/>
+    </svg>
+    <span class="txt"><span class="name">FRED</span><div class="sub">Live economic data dashboard.</div></span>
+  </a>
+<a class="card" href="https://orlandochaidez.com/ar-sky/">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-cos" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1026"/><stop offset="1" stop-color="#312e81"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-cos)"/>
+      <g fill="#fff"><circle cx="238" cy="30" r="2.4"/><circle cx="288" cy="58" r="1.8"/><circle cx="352" cy="22" r="2.2"/><circle cx="376" cy="96" r="1.7"/><circle cx="222" cy="120" r="1.6"/><circle cx="306" cy="132" r="2"/></g>
+      <circle cx="316" cy="76" r="27" fill="#818cf8"/>
+      <ellipse cx="316" cy="76" rx="52" ry="14" fill="none" stroke="#c7d2fe" stroke-width="5" transform="rotate(-14 316 76)"/>
+      <path d="M96 30 l2.6 6.4 6.4 2.6 -6.4 2.6 -2.6 6.4 -2.6 -6.4 -6.4 -2.6 6.4 -2.6 Z" fill="#fde68a"/>
+    </svg>
+    <span class="badge sm">MOBILE ONLY</span>
+    <span class="txt"><span class="name">Cosmos</span><div class="sub">Point your phone at the sky.</div></span>
+  </a>
+<a class="card dark" href="https://muse.ai/join">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-muse" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf2dd"/><stop offset="1" stop-color="#f0dcb2"/></linearGradient><linearGradient id="musefade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf2dd" stop-opacity="0"/><stop offset="1" stop-color="#fbf2dd" stop-opacity=".96"/></linearGradient><clipPath id="museclip"><circle cx="322" cy="64" r="40"/></clipPath></defs>
+      <rect width="400" height="160" fill="url(#g-muse)"/>
+      <path d="M238 30 l2.8 6.9 6.9 2.8 -6.9 2.8 -2.8 6.9 -2.8 -6.9 -6.9 -2.8 6.9 -2.8 Z" fill="#d97706" opacity=".55"/>
+      <rect x="0" y="80" width="400" height="80" fill="url(#musefade)"/>
+      <image href="data:image/webp;base64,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" x="282" y="24" width="80" height="80" clip-path="url(#museclip)" preserveAspectRatio="xMidYMid slice"/>
+      <circle cx="322" cy="64" r="40" fill="none" stroke="#d97706" stroke-width="3"/>
+    </svg>
+    <span class="badge" style="right:auto;left:14px;color:#92400e;border:2px solid #d97706">CODE: DG937D</span>
+    <span class="txt" style="text-shadow:0 1px 3px rgba(251,242,221,.95),0 0 10px rgba(251,242,221,.9)"><span class="name">Made with Muse</span><div class="sub">This whole site was built with Muse — <span style="font-weight:800;background:#ffffff;border:1.5px solid #d97706;border-radius:999px;padding:0 7px;text-shadow:none;white-space:nowrap">free tier</span>. Get the app with my code DG937D and we both get 1 billion tokens.</div></span>
+  </a>
+<a class="card" href="/missions/">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-mis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26262b"/><stop offset="1" stop-color="#131316"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-mis)"/>
+      <g>
+        <rect x="22" y="26" width="196" height="34" rx="8" fill="#1d1d20" stroke="#333338"/>
+        <rect x="34" y="36" width="14" height="14" rx="3.5" fill="#8ee06a"/>
+        <path d="M37.2 43 l3 3.4 4.8-5.6" stroke="#131316" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="56" y="40" width="104" height="7" rx="3.5" fill="#5b5b61"/>
+        <rect x="22" y="70" width="196" height="34" rx="8" fill="#1d1d20" stroke="#333338"/>
+        <rect x="34" y="80" width="14" height="14" rx="3.5" fill="none" stroke="#ff9d00" stroke-width="2.4"/>
+        <rect x="56" y="84" width="128" height="7" rx="3.5" fill="#8a8a8f"/>
+        <rect x="22" y="114" width="196" height="34" rx="8" fill="#1d1d20" stroke="#333338"/>
+        <rect x="34" y="124" width="14" height="14" rx="3.5" fill="none" stroke="#ff9d00" stroke-width="2.4"/>
+        <rect x="56" y="128" width="84" height="7" rx="3.5" fill="#8a8a8f"/>
+      </g>
+      <g transform="translate(268,14) scale(.82)"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ff9d00"/></g><g transform="translate(294,14) scale(.82)"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ff9d00"/></g><g transform="translate(320,14) scale(.82)"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ff9d00"/></g><g transform="translate(346,14) scale(.82)"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#4a4a4f"/></g><g transform="translate(372,14) scale(.82)"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#4a4a4f"/></g>
+      <text x="276" y="118" font-size="30" font-style="italic" font-weight="bold" fill="#ff9d00" stroke="#000" stroke-width=".8" transform="rotate(-3 276 118)">MISSIONS</text>
+      <text x="277" y="140" font-size="12.5" fill="#8ee06a" letter-spacing="2.5">RESPECT +</text>
+    </svg>
+    <span class="txt"><span class="name">Missions</span><div class="sub">The San Andreas-style board. To-dos &amp; ideas.</div></span>
+  </a>
+<a class="card" href="/pitch-in/">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-pitchin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c523e"/><stop offset="1" stop-color="#16281e"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-pitchin)"/>
+      <circle cx="322" cy="58" r="46" fill="#ddefab"/>
+      <path d="M322 12 a46 46 0 0 1 0 92 z" fill="#a8c86a"/>
+      <circle cx="322" cy="58" r="46" fill="none" stroke="#faf9f5" stroke-width="3"/>
+      <line x1="322" y1="12" x2="322" y2="104" stroke="#233e31" stroke-width="3" stroke-dasharray="5 5"/>
+      <circle cx="272" cy="118" r="13" fill="#f4c5a8"/><text x="272" y="124" text-anchor="middle" font-size="15" font-weight="900" fill="#7a3b1e">$</text>
+      <circle cx="368" cy="122" r="10" fill="#f4c5a8"/><text x="368" y="127" text-anchor="middle" font-size="12" font-weight="900" fill="#7a3b1e">$</text>
+      <text x="24" y="52" font-family="Georgia,serif" font-size="40" font-weight="bold" font-style="italic" fill="#ddefab">Pitch In.</text>
+      <text x="26" y="76" font-size="12" letter-spacing="2.5" fill="#cbdbe6">SPLIT IT FAIR</text>
+    </svg>
+    <span class="txt"><span class="name">Pitch In</span><div class="sub">Try splitting meals and bulk buys in Bakersfield.</div></span>
+  </a>
+<a class="card" href="/beat-maker/">
+    <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="g-beat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d9d4"/><stop offset="1" stop-color="#a9a9a3"/></linearGradient></defs>
+      <rect width="400" height="160" fill="url(#g-beat)"/>
+      <rect x="24" y="18" width="150" height="46" rx="6" fill="#8fb4dc" stroke="#2a2b30" stroke-width="5"/>
+      <text x="36" y="40" font-family="monospace" font-size="15" font-weight="bold" fill="#0d2440">BOOM BAP '93</text>
+      <text x="36" y="57" font-family="monospace" font-size="11" font-weight="bold" fill="#0d2440">BPM 92 &#183; SWING 55%</text>
+      <g>
+        <rect x="24" y="80" width="32" height="32" rx="6" fill="#333338"/><rect x="64" y="80" width="32" height="32" rx="6" fill="#333338"/><rect x="104" y="80" width="32" height="32" rx="6" fill="#f26722"/><rect x="144" y="80" width="32" height="32" rx="6" fill="#333338"/>
+        <rect x="24" y="120" width="32" height="32" rx="6" fill="#333338"/><rect x="64" y="120" width="32" height="32" rx="6" fill="#333338"/><rect x="104" y="120" width="32" height="32" rx="6" fill="#333338"/><rect x="144" y="120" width="32" height="32" rx="6" fill="#4b4b52"/>
+      </g>
+      <circle cx="238" cy="112" r="34" fill="#26262b"/><circle cx="238" cy="112" r="25" fill="#3d3d45"/><circle cx="238" cy="112" r="5" fill="#8a8a8f"/>
+      <text x="286" y="96" font-size="31" font-weight="900" fill="#22242a">BEAT <tspan fill="#b03024">LAB</tspan></text>
+      <text x="287" y="120" font-size="12" fill="#55554f" letter-spacing="2.5">16 PADS &#183; 4 KITS</text>
+      <text x="287" y="140" font-size="12" fill="#55554f" letter-spacing="2.5">MAKE A LOOP</text>
+    </svg>
+    <span class="txt"><span class="name">Beat Lab</span><div class="sub">The MPC beat machine. Pads, kits &amp; loops.</div></span>
+  </a>
+<a class="card" href="/activity-tracker/">
     <svg class="art" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs><linearGradient id="g-activity" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1115"/><stop offset="1" stop-color="#171a21"/></linearGradient></defs>
       <rect width="400" height="160" fill="url(#g-activity)"/>
@@ -735,9 +691,23 @@
     <span class="badge">NEW</span>
     <span class="txt"><span class="name">Activity Tracker</span><div class="sub">Time what you&rsquo;re doing. Saved on your device.</div></span>
   </a>
-
-
-
+    </section>
+  </div>
+  <div class="fade-bottom"></div>
 </div>
+<script>
+  const pager = document.getElementById("pager");
+  const tabG = document.getElementById("tab-games"), tabS = document.getElementById("tab-stuff");
+  function go(i){ pager.scrollTo({left: i * pager.clientWidth, behavior: "smooth"}); }
+  tabG.addEventListener("click", () => go(0));
+  tabS.addEventListener("click", () => go(1));
+  pager.addEventListener("scroll", () => {
+    const onStuff = pager.scrollLeft > pager.clientWidth / 2;
+    tabG.classList.toggle("off", onStuff);
+    tabG.textContent = onStuff ? "\u2190 Games" : "Games";
+    tabS.classList.toggle("off", !onStuff);
+    tabS.textContent = onStuff ? "Stuff" : "Stuff \u2192";
+  }, {passive: true});
+</script>
 </body>
 </html>
