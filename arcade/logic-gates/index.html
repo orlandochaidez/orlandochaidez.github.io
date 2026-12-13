@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Logic Gates — Light The Bulb</title>
+<meta name="description" content="Flip the switches, run them through AND OR NOT XOR gates, light the bulb.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1a1d24;color:#f2f4f8;touch-action:manipulation}
+  .wrap{width:min(560px,100%);margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  h1{font-size:26px;margin:2px 0;text-align:center}
+  .sub{text-align:center;color:#9aa3b2;font-size:13px;margin-bottom:10px}
+  .hud{display:flex;gap:6px;margin-bottom:10px}
+  .hud div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:12px;text-align:center;padding:6px 2px;font-size:12px;color:#9aa3b2}
+  .hud b{display:block;font-size:18px;color:#fff}
+  #stage{background:#232833;border:2px solid #343c4d;border-radius:18px;padding:18px 14px;text-align:center}
+  #circuit{font-family:ui-monospace,Menlo,monospace;font-size:17px;font-weight:700;line-height:2;word-break:break-word}
+  .gate{background:#2b5ea8;color:#dbeaff;border-radius:8px;padding:2px 9px}
+  .val{border-radius:8px;padding:2px 9px;background:#2b303c;color:#9aa3b2}
+  .val.on{background:#1d3a28;color:#3ddc84}
+  #bulb{font-size:64px;line-height:1.15;filter:grayscale(1) brightness(.55)}
+  #bulb.lit{filter:none;text-shadow:0 0 34px #ffd23f}
+  #switches{display:flex;gap:8px;margin-top:12px}
+  .switch{flex:1;background:#2b303c;color:#9aa3b2;border:2px solid #343c4d;border-radius:14px;padding:16px 4px;font-size:15px;font-weight:800;cursor:pointer}
+  .switch b{display:block;font-size:28px;color:#fff}
+  .switch.on{background:#1d3a28;border-color:#3ddc84;color:#3ddc84}
+  #msg{min-height:50px;text-align:center;font-size:17px;font-weight:700;margin:12px 4px 4px;line-height:1.35}
+  #msg small{display:block;font-size:13px;color:#9aa3b2;font-weight:500;margin-top:3px}
+  #start{width:100%;background:linear-gradient(180deg,#ffd23f,#f5a623);color:#231a00;border:0;border-radius:16px;padding:17px;font-size:20px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #9a6508}
+  #history{margin-top:16px;background:#232833;border:1px solid #343c4d;border-radius:16px;padding:12px 14px}
+  #history h2{font-size:15px;margin:0 0 4px;letter-spacing:1px}
+  #histSummary{color:#9aa3b2;font-size:12.5px;margin-bottom:8px}
+  .hrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-size:13.5px}
+  .hrow:nth-child(odd){background:#1d222d}
+  .hrow .hs{font-weight:900;font-size:16px;min-width:72px}
+  .hrow .hm{color:#9aa3b2;flex:1}
+  .hrow .hd{color:#6b7385;font-size:11.5px;text-align:right}
+  .hrow.best{outline:2px solid #ffd23f}
+  footer{color:#6b7385;font-size:11.5px;text-align:center;margin-top:12px}
+  footer a{color:#8fc2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔌 LOGIC GATES</h1>
+  <div class="sub">Flip switches so the circuit output is <b>1</b> and the bulb lights. 10 puzzles. Fewer flips = more points.</div>
+  <div class="hud">
+    <div>PUZZLE<b id="hudRound">–/10</b></div>
+    <div>SCORE<b id="hudScore">0</b></div>
+    <div>FLIPS<b id="hudFlips">0</b></div>
+    <div>BEST<b id="hudBest">–</b></div>
+  </div>
+  <div id="stage">
+    <div id="bulb">💡</div>
+    <div id="circuit">READY?</div>
+  </div>
+  <div id="switches"></div>
+  <div id="msg">AND needs both. OR needs either. NOT flips. XOR needs exactly one.<small>This is how every computer thinks.</small></div>
+  <button id="start">▶ START</button>
+  <div id="history"><h2>📜 PREVIOUS SCORES</h2><div id="histSummary">No games yet — your runs will show up here.</div><div id="histList"></div></div>
+  <footer><a href="../index.html">← all games</a> · <a href="../binary-bits/">Binary Bits</a></footer>
+</div>
+<script>
+'use strict';
+const ROUNDS=10;
+// expression trees: ['AND',a,b] ['NOT',a] leaf 'A'|'B'|'C'
+const PUZZLES=[
+ ['AND','A','B'],
+ ['OR','A','B'],
+ ['NOT','A'],
+ ['XOR','A','B'],
+ ['AND',['NOT','A'],'B'],
+ ['OR',['AND','A','B'],'C'],
+ ['AND',['OR','A','B'],['NOT','C']],
+ ['XOR',['AND','A','B'],'C'],
+ ['NOT',['OR','A','B']],
+ ['AND',['XOR','A','B'],['NOT','C']],
+ ['OR',['AND',['NOT','A'],'B'],['AND','A','C']],
+ ['XOR',['OR','A','C'],['AND','B','C']]
+];
+let G=null,history=[];
+try{history=JSON.parse(localStorage.getItem('logic-gates-history-v1')||'[]');if(!Array.isArray(history))history=[];}catch(e){history=[];}
+function saveHistory(){try{localStorage.setItem('logic-gates-history-v1',JSON.stringify(history.slice(0,50)));}catch(e){}}
+function setMsg(h){document.getElementById('msg').innerHTML=h;}
+function inputsOf(expr,set){
+  set=set||new Set();
+  if(typeof expr==='string')set.add(expr);
+  else expr.slice(1).forEach(e=>inputsOf(e,set));
+  return set;
+}
+function evalExpr(expr,vals){
+  if(typeof expr==='string')return vals[expr]?1:0;
+  const op=expr[0];
+  if(op==='NOT')return evalExpr(expr[1],vals)?0:1;
+  const a=evalExpr(expr[1],vals),b=evalExpr(expr[2],vals);
+  if(op==='AND')return a&&b?1:0;
+  if(op==='OR')return a||b?1:0;
+  if(op==='XOR')return a!==b?1:0;
+  return 0;
+}
+function renderExpr(expr,vals){
+  if(typeof expr==='string')return '<span class="val'+(vals[expr]?' on':'')+'">'+expr+'='+(vals[expr]?1:0)+'</span>';
+  if(expr[0]==='NOT')return '<span class="gate">NOT</span> ('+renderExpr(expr[1],vals)+')';
+  return '('+renderExpr(expr[1],vals)+' <span class="gate">'+expr[0]+'</span> '+renderExpr(expr[2],vals)+')';
+}
+function hud(){
+  document.getElementById('hudRound').textContent=(G?Math.min(G.round,ROUNDS):0)+'/'+ROUNDS;
+  document.getElementById('hudScore').textContent=G?G.score:0;
+  document.getElementById('hudFlips').textContent=G?G.flips:0;
+  document.getElementById('hudBest').textContent=history.length?Math.max.apply(null,history.map(h=>h.score)):'–';
+}
+function renderHistory(){
+  const list=document.getElementById('histList'),sum=document.getElementById('histSummary');
+  if(!history.length){sum.textContent='No games yet — your runs will show up here.';list.innerHTML='';return;}
+  const best=Math.max.apply(null,history.map(h=>h.score));
+  sum.textContent=history.length+' game'+(history.length>1?'s':'')+' played · best '+best+' pts';
+  list.innerHTML=history.slice(0,10).map(h=>{
+    const d=new Date(h.t);
+    const when=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?'pm':'am');
+    return '<div class="hrow'+(h.score===best?' best':'')+'"><span class="hs">'+h.score+' pts</span><span class="hm">'+h.rating+'<br>'+h.detail+'</span><span class="hd">'+when+(h.score===best?'<br>🏆 best':'')+'</span></div>';
+  }).join('');
+}
+function rating(score){
+  if(score>=880)return '🔌 CIRCUIT WIZARD — CPU brain';
+  if(score>=740)return '🔥 ELITE — engineer grade';
+  if(score>=600)return '🎯 SHARP — above average';
+  if(score>=450)return '👍 HUMAN — bulb eventually lit';
+  return '🕯️ CANDLELIGHT — gates win this round';
+}
+function render(){
+  const out=evalExpr(G.expr,G.vals);
+  document.getElementById('circuit').innerHTML=renderExpr(G.expr,G.vals)+' → <span class="val'+(out?' on':'')+'">'+out+'</span>';
+  document.getElementById('bulb').className=out?'lit':'';
+  document.getElementById('switches').innerHTML=G.inputs.map(k=>
+    '<button class="switch'+(G.vals[k]?' on':'')+'" data-switch="'+k+'"><b>'+(G.vals[k]?1:0)+'</b>switch '+k+'</button>').join('');
+  hud();
+}
+function nextPuzzle(){
+  if(G.round>ROUNDS)return endGame();
+  // shuffle order each game, difficulty roughly rising by picking from pool slices
+  const pool=PUZZLES.slice(Math.min(PUZZLES.length-4,G.round-1),Math.min(PUZZLES.length,G.round+3));
+  let expr;
+  do{expr=pool[Math.floor(Math.random()*pool.length)];}while(G.used.has(JSON.stringify(expr))&&G.used.size<PUZZLES.length);
+  G.used.add(JSON.stringify(expr));
+  G.expr=expr;
+  G.inputs=[...inputsOf(expr)].sort();
+  G.vals={};G.flips=0;G.phase='play';
+  // start unsolved
+  do{G.inputs.forEach(k=>G.vals[k]=Math.random()<0.5);}while(evalExpr(expr,G.vals)===1);
+  render();
+}
+function startGame(){
+  G={round:1,score:0,flips:0,totalFlips:0,phase:'play',used:new Set(),expr:null,inputs:[],vals:{}};
+  document.getElementById('start').style.display='none';
+  nextPuzzle();
+  setMsg('🔌 Light the bulb. Fewest flips wins.');
+}
+function flip(k){
+  if(!G||G.phase!=='play')return null;
+  G.vals[k]=!G.vals[k];G.flips++;G.totalFlips++;
+  render();
+  if(evalExpr(G.expr,G.vals)===1){
+    const pts=Math.max(30,100-(G.flips-1)*15);
+    G.score+=pts;
+    setMsg('💡 LIT! +'+pts+' pts in '+G.flips+' flip'+(G.flips>1?'s':'')+'.');
+    G.round++;hud();
+    if(G.round>ROUNDS)return endGame(),pts;
+    G.phase='between';
+    setTimeout(()=>{if(G&&G.phase==='between')nextPuzzle();},1400);
+    return pts;
+  }
+  return 0;
+}
+function endGame(){
+  G.phase='done';
+  const r=rating(G.score);
+  history.unshift({t:Date.now(),score:G.score,rating:r,detail:G.totalFlips+' total flips'});
+  history=history.slice(0,50);saveHistory();renderHistory();hud();
+  setMsg(r+'<small>'+G.score+' / 1000 pts · '+G.totalFlips+' total flips</small>');
+  const b=document.getElementById('start');b.textContent='↻ PLAY AGAIN';b.style.display='block';
+}
+document.getElementById('switches').addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('[data-switch]'):null;
+  if(b)flip(b.getAttribute('data-switch'));
+});
+document.getElementById('start').addEventListener('click',startGame);
+hud();renderHistory();
+window.__gates={startGame:startGame,flip:flip,state:()=>G,history:()=>history,rating:rating,evalExpr:evalExpr,PUZZLES:PUZZLES};
+</script>
+</body>
+</html>
