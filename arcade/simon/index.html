@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Simon — Sequence Memory</title>
+<meta name="description" content="Watch the pads flash and sing, repeat the sequence back. One longer every round.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1a1d24;color:#f2f4f8;touch-action:manipulation}
+  .wrap{width:min(520px,100%);margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  h1{font-size:26px;margin:2px 0;text-align:center}
+  .sub{text-align:center;color:#9aa3b2;font-size:13px;margin-bottom:10px}
+  .hud{display:flex;gap:6px;margin-bottom:10px}
+  .hud div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:12px;text-align:center;padding:6px 2px;font-size:12px;color:#9aa3b2}
+  .hud b{display:block;font-size:18px;color:#fff}
+  #pads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pad{aspect-ratio:1;border:0;cursor:pointer;opacity:.45;transition:opacity .12s,transform .12s}
+  .pad.on{opacity:1;transform:scale(.97)}
+  #pad0{background:#27ae60;border-radius:100% 16px 16px 16px}
+  #pad1{background:#c0392b;border-radius:16px 100% 16px 16px}
+  #pad2{background:#d4a017;border-radius:16px 16px 16px 100%}
+  #pad3{background:#2b5ea8;border-radius:16px 16px 100% 16px}
+  #msg{min-height:50px;text-align:center;font-size:17px;font-weight:700;margin:12px 4px 4px;line-height:1.35}
+  #msg small{display:block;font-size:13px;color:#9aa3b2;font-weight:500;margin-top:3px}
+  #start{width:100%;background:linear-gradient(180deg,#ffd23f,#f5a623);color:#231a00;border:0;border-radius:16px;padding:17px;font-size:20px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #9a6508}
+  #history{margin-top:16px;background:#232833;border:1px solid #343c4d;border-radius:16px;padding:12px 14px}
+  #history h2{font-size:15px;margin:0 0 4px;letter-spacing:1px}
+  #histSummary{color:#9aa3b2;font-size:12.5px;margin-bottom:8px}
+  .hrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-size:13.5px}
+  .hrow:nth-child(odd){background:#1d222d}
+  .hrow .hs{font-weight:900;font-size:16px;min-width:70px}
+  .hrow .hm{color:#9aa3b2;flex:1}
+  .hrow .hd{color:#6b7385;font-size:11.5px;text-align:right}
+  .hrow.best{outline:2px solid #ffd23f}
+  footer{color:#6b7385;font-size:11.5px;text-align:center;margin-top:12px}
+  footer a{color:#8fc2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔴 SIMON</h1>
+  <div class="sub">Watch and listen. Repeat the sequence. One longer every round, faster as you climb.</div>
+  <div class="hud">
+    <div>ROUND<b id="hudRound">–</b></div>
+    <div>SEQUENCE<b id="hudSeq">–</b></div>
+    <div>BEST<b id="hudBest">–</b></div>
+  </div>
+  <div id="pads">
+    <button class="pad" id="pad0" data-pad="0" aria-label="green"></button>
+    <button class="pad" id="pad1" data-pad="1" aria-label="red"></button>
+    <button class="pad" id="pad2" data-pad="2" aria-label="yellow"></button>
+    <button class="pad" id="pad3" data-pad="3" aria-label="blue"></button>
+  </div>
+  <div id="msg">The 1978 classic. One wrong pad ends it.<small>Sound on for the full effect 🔊</small></div>
+  <button id="start">▶ START</button>
+  <div id="history"><h2>📜 PREVIOUS SCORES</h2><div id="histSummary">No games yet — your runs will show up here.</div><div id="histList"></div></div>
+  <footer><a href="../index.html">← all games</a> · <a href="../memory-match/">Memory Match</a></footer>
+</div>
+<script>
+'use strict';
+const NOTES=[329.63,261.63,392.00,440.00]; // E4 C4 G4 A4-ish classic tones
+let G=null,history=[],audioCtx=null;
+try{history=JSON.parse(localStorage.getItem('simon-history-v1')||'[]');if(!Array.isArray(history))history=[];}catch(e){history=[];}
+function saveHistory(){try{localStorage.setItem('simon-history-v1',JSON.stringify(history.slice(0,50)));}catch(e){}}
+function setMsg(h){document.getElementById('msg').innerHTML=h;}
+function hud(){
+  document.getElementById('hudRound').textContent=G?G.seq.length:'–';
+  document.getElementById('hudSeq').textContent=G?G.seq.length+' pads':'–';
+  document.getElementById('hudBest').textContent=history.length?Math.max.apply(null,history.map(h=>h.rounds))+' rounds':'–';
+}
+function renderHistory(){
+  const list=document.getElementById('histList'),sum=document.getElementById('histSummary');
+  if(!history.length){sum.textContent='No games yet — your runs will show up here.';list.innerHTML='';return;}
+  const best=Math.max.apply(null,history.map(h=>h.rounds));
+  sum.textContent=history.length+' game'+(history.length>1?'s':'')+' played · best '+best+' rounds';
+  list.innerHTML=history.slice(0,10).map(h=>{
+    const d=new Date(h.t);
+    const when=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?'pm':'am');
+    return '<div class="hrow'+(h.rounds===best?' best':'')+'"><span class="hs">'+h.rounds+' rounds</span><span class="hm">'+h.rating+'</span><span class="hd">'+when+(h.rounds===best?'<br>🏆 best':'')+'</span></div>';
+  }).join('');
+}
+function rating(rounds){
+  if(rounds>=20)return '🏆 SIMON MASTER — 1978 champion';
+  if(rounds>=15)return '🔥 ELITE — serious sequence brain';
+  if(rounds>=11)return '🎯 SHARP — above average';
+  if(rounds>=8)return '👍 HUMAN — solid run';
+  if(rounds>=5)return '🤔 FUZZY — sequence slipping';
+  return '🐠 GOLDFISH — Simon says: try again';
+}
+function tone(pad,ms){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type='sine';o.frequency.value=NOTES[pad];
+    g.gain.setValueAtTime(0.18,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+ms/1000);
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start();o.stop(audioCtx.currentTime+ms/1000);
+  }catch(e){}
+}
+function flash(pad,ms){
+  const el=document.getElementById('pad'+pad);
+  el.classList.add('on');tone(pad,ms);
+  setTimeout(()=>el.classList.remove('on'),ms);
+}
+function playSequence(){
+  G.phase='showing';G.step=0;
+  const speed=Math.max(240,560-G.seq.length*22);
+  setMsg('👀 Watch… round '+G.seq.length);
+  G.seq.forEach((pad,i)=>{
+    setTimeout(()=>flash(pad,speed*0.75),600+i*speed);
+  });
+  setTimeout(()=>{
+    if(!G||G.phase!=='showing')return;
+    G.phase='input';
+    setMsg('🎹 Your turn — '+G.seq.length+' pads');
+  },600+G.seq.length*speed+150);
+}
+function startGame(){
+  G={seq:[Math.floor(Math.random()*4)],step:0,phase:'showing',best:0};
+  document.getElementById('start').style.display='none';
+  hud();playSequence();
+}
+function tap(pad){
+  if(!G||G.phase!=='input')return null;
+  flash(pad,220);
+  if(pad===G.seq[G.step]){
+    G.step++;
+    if(G.step>=G.seq.length){
+      G.best=G.seq.length;
+      G.seq.push(Math.floor(Math.random()*4));
+      G.phase='between';hud();
+      setMsg('✅ Round clear! One more…');
+      setTimeout(()=>{if(G&&G.phase==='between')playSequence();},900);
+      return 'clear';
+    }
+    return 'good';
+  }
+  return endGame(),false;
+}
+function endGame(){
+  G.phase='done';
+  const rounds=Math.max(G.best,0);
+  const r=rating(rounds);
+  history.unshift({t:Date.now(),rounds:rounds,rating:r});
+  history=history.slice(0,50);saveHistory();renderHistory();hud();
+  setMsg('💀 Wrong pad — Simon wins.<small>You cleared <b>'+rounds+' round'+(rounds===1?'':'s')+'</b> — '+r+'</small>');
+  const b=document.getElementById('start');b.textContent='↻ PLAY AGAIN';b.style.display='block';
+}
+document.getElementById('pads').addEventListener('pointerdown',e=>{
+  const b=e.target.closest?e.target.closest('[data-pad]'):null;
+  if(b)tap(+b.getAttribute('data-pad'));
+});
+document.getElementById('start').addEventListener('click',startGame);
+hud();renderHistory();
+window.__simon={startGame:startGame,tap:tap,state:()=>G,history:()=>history,rating:rating};
+</script>
+</body>
+</html>

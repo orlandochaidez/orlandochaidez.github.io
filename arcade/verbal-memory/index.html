@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Verbal Memory</title>
+<meta name="description" content="Words appear one at a time. Seen it before, or is it new? 3 lives.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1a1d24;color:#f2f4f8;touch-action:manipulation}
+  .wrap{width:min(560px,100%);margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  h1{font-size:26px;margin:2px 0;text-align:center}
+  .sub{text-align:center;color:#9aa3b2;font-size:13px;margin-bottom:10px}
+  .hud{display:flex;gap:6px;margin-bottom:10px}
+  .hud div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:12px;text-align:center;padding:6px 2px;font-size:12px;color:#9aa3b2}
+  .hud b{display:block;font-size:18px;color:#fff}
+  #stage{background:#232833;border:2px solid #343c4d;border-radius:18px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
+  #word{font-size:44px;font-weight:900;letter-spacing:1px;word-break:break-word}
+  #stageHint{color:#9aa3b2;font-size:13px;margin-top:8px}
+  #btns{display:flex;gap:8px;margin-top:10px}
+  #btns button{flex:1;border:0;border-radius:14px;padding:18px;font-size:18px;font-weight:900;letter-spacing:1px;cursor:pointer}
+  #btnSeen{background:#2b5ea8;color:#dbeaff}
+  #btnNew{background:#a8841c;color:#fff3c4}
+  #msg{min-height:50px;text-align:center;font-size:17px;font-weight:700;margin:12px 4px 4px;line-height:1.35}
+  #msg small{display:block;font-size:13px;color:#9aa3b2;font-weight:500;margin-top:3px}
+  #start{width:100%;background:linear-gradient(180deg,#ffd23f,#f5a623);color:#231a00;border:0;border-radius:16px;padding:17px;font-size:20px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #9a6508}
+  #history{margin-top:16px;background:#232833;border:1px solid #343c4d;border-radius:16px;padding:12px 14px}
+  #history h2{font-size:15px;margin:0 0 4px;letter-spacing:1px}
+  #histSummary{color:#9aa3b2;font-size:12.5px;margin-bottom:8px}
+  .hrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-size:13.5px}
+  .hrow:nth-child(odd){background:#1d222d}
+  .hrow .hs{font-weight:900;font-size:16px;min-width:66px}
+  .hrow .hm{color:#9aa3b2;flex:1}
+  .hrow .hd{color:#6b7385;font-size:11.5px;text-align:right}
+  .hrow.best{outline:2px solid #ffd23f}
+  footer{color:#6b7385;font-size:11.5px;text-align:center;margin-top:12px}
+  footer a{color:#8fc2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📖 VERBAL MEMORY</h1>
+  <div class="sub">Words appear one at a time. Have you SEEN it this game, or is it NEW?</div>
+  <div class="hud">
+    <div>SCORE<b id="hudScore">0</b></div>
+    <div>LIVES<b id="hudLives">❤️❤️❤️</b></div>
+    <div>BEST<b id="hudBest">–</b></div>
+  </div>
+  <div id="stage"><div id="word">READY?</div><div id="stageHint">first word is always new</div></div>
+  <div id="btns">
+    <button id="btnSeen">👀 SEEN</button>
+    <button id="btnNew">✨ NEW</button>
+  </div>
+  <div id="msg">Sounds easy. Gets evil fast.<small>3 lives. Score is how many you call right.</small></div>
+  <button id="start">▶ START</button>
+  <div id="history"><h2>📜 PREVIOUS SCORES</h2><div id="histSummary">No games yet — your runs will show up here.</div><div id="histList"></div></div>
+  <footer><a href="../index.html">← all games</a> · <a href="../memory-match/">Memory Match</a></footer>
+</div>
+<script>
+'use strict';
+const WORDS=('apple river mountain guitar purple window thunder bicycle coffee dragon silver meadow rocket blanket puzzle harbor velvet cactus mirror lantern whisper tornado marble feather jungle orbit candle pirate saddle breeze canyon dolphin ember falcon glacier hammer ivory jacket kettle lemon magnet nectar ocean pencil quilt rabbit sunset temple umbrella valley walnut yellow zephyr anchor beacon cobalt desert echo forest garnet helmet island jasper koala lagoon meteor nutmeg opal pepper quartz raven solar tulip urban vapor willow xenon yon zinnia atlas birch comet dagger elm fjord grove heron indigo juniper krill linden mosaic nimble onyx prairie quiver rowan sierra tundra ursa violet wren yarrow zinc amber basil cedar delta ember2 flint geyser hazel iris jade kelp lotus maple nutmeg2 olive poppy quince reed sage thistle umber vetch wheat yucca zeal almond breeze2 clover dune elder fern garnet2 heather inlay jewel kiwi laurel myrrh nutmeg3 ochre pearl quartz2 rowan2 sorrel tansy ursula vervain wisteria xylem yew zedoary acorn bramble cypress dahlia elderberry fig grapevine holly ivy2 jasmine kudzu lavender magnolia narcissus oleander pansy queen rosemary sunflower tuberose vanilla wallflower xeranthemum yarrow2 zinnia2').split(' ').map(w=>w.replace(/[0-9]+$/,''));
+let G=null,history=[];
+try{history=JSON.parse(localStorage.getItem('verbal-memory-history-v1')||'[]');if(!Array.isArray(history))history=[];}catch(e){history=[];}
+function saveHistory(){try{localStorage.setItem('verbal-memory-history-v1',JSON.stringify(history.slice(0,50)));}catch(e){}}
+function setMsg(h){document.getElementById('msg').innerHTML=h;}
+function hud(){
+  document.getElementById('hudScore').textContent=G?G.score:0;
+  document.getElementById('hudLives').textContent=G?'❤️'.repeat(G.lives)+'🖤'.repeat(3-G.lives):'❤️❤️❤️';
+  document.getElementById('hudBest').textContent=history.length?Math.max.apply(null,history.map(h=>h.score)):'–';
+}
+function renderHistory(){
+  const list=document.getElementById('histList'),sum=document.getElementById('histSummary');
+  if(!history.length){sum.textContent='No games yet — your runs will show up here.';list.innerHTML='';return;}
+  const best=Math.max.apply(null,history.map(h=>h.score));
+  sum.textContent=history.length+' game'+(history.length>1?'s':'')+' played · best '+best;
+  list.innerHTML=history.slice(0,10).map(h=>{
+    const d=new Date(h.t);
+    const when=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?'pm':'am');
+    return '<div class="hrow'+(h.score===best?' best':'')+'"><span class="hs">'+h.score+' pts</span><span class="hm">'+h.rating+'</span><span class="hd">'+when+(h.score===best?'<br>🏆 best':'')+'</span></div>';
+  }).join('');
+}
+function rating(score){
+  if(score>=80)return '🧠 WALKING DICTIONARY — freak memory';
+  if(score>=55)return '🔥 ELITE — words fear you';
+  if(score>=38)return '🎯 SHARP — above average';
+  if(score>=24)return '👍 HUMAN — solid';
+  if(score>=14)return '🤔 FUZZY — words blurring together';
+  return '🐠 GOLDFISH — wait, seen that one?';
+}
+function nextWord(){
+  let word;
+  const seenList=[...G.seen];
+  if(seenList.length>2&&Math.random()<0.45){
+    word=seenList[Math.floor(Math.random()*seenList.length)];
+  }else{
+    do{word=WORDS[Math.floor(Math.random()*WORDS.length)];}while(G.seen.has(word));
+  }
+  G.word=word;G.isSeen=G.seen.has(word);
+  document.getElementById('word').textContent=word;
+  document.getElementById('stageHint').textContent='seen it, or new?';
+}
+function startGame(){
+  G={score:0,lives:3,seen:new Set(),word:'',isSeen:false,phase:'play'};
+  document.getElementById('start').style.display='none';
+  hud();nextWord();
+  setMsg('📖 First one is always new…');
+}
+function answer(saidSeen){
+  if(!G||G.phase!=='play')return null;
+  const ok=saidSeen===G.isSeen;
+  if(ok){
+    G.score++;
+    setMsg('✅ Right! Score '+G.score);
+  }else{
+    G.lives--;
+    setMsg('❌ Wrong — "'+G.word+'" was '+(G.isSeen?'SEEN before':'brand NEW')+'.<small>'+G.lives+' '+(G.lives>1?'lives':'life')+' left.</small>');
+    if(G.lives<=0){G.seen.add(G.word);hud();return endGame(),false;}
+  }
+  G.seen.add(G.word);
+  hud();nextWord();
+  return ok;
+}
+function endGame(){
+  G.phase='done';
+  const r=rating(G.score);
+  history.unshift({t:Date.now(),score:G.score,rating:r});
+  history=history.slice(0,50);saveHistory();renderHistory();hud();
+  document.getElementById('stageHint').textContent='game over';
+  setMsg('💀 Out of lives.<small>Score <b>'+G.score+'</b> — '+r+'</small>');
+  const b=document.getElementById('start');b.textContent='↻ PLAY AGAIN';b.style.display='block';
+}
+document.getElementById('btnSeen').addEventListener('click',()=>answer(true));
+document.getElementById('btnNew').addEventListener('click',()=>answer(false));
+document.getElementById('start').addEventListener('click',startGame);
+hud();renderHistory();
+window.__verbal={startGame:startGame,answer:answer,state:()=>G,history:()=>history,rating:rating,WORDS:WORDS};
+</script>
+</body>
+</html>

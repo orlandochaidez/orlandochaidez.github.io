@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Tile Memory</title>
+<meta name="description" content="Tiles light up. Tap the pattern back from memory. Grid grows every level.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1a1d24;color:#f2f4f8;touch-action:manipulation}
+  .wrap{width:min(520px,100%);margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  h1{font-size:26px;margin:2px 0;text-align:center}
+  .sub{text-align:center;color:#9aa3b2;font-size:13px;margin-bottom:10px}
+  .hud{display:flex;gap:6px;margin-bottom:10px}
+  .hud div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:12px;text-align:center;padding:6px 2px;font-size:12px;color:#9aa3b2}
+  .hud b{display:block;font-size:18px;color:#fff}
+  #grid{display:grid;gap:8px}
+  .tile{aspect-ratio:1;border-radius:12px;background:#232833;border:2px solid #2c3342;cursor:pointer;padding:0;transition:background .15s}
+  .tile.lit{background:#4da3ff;border-color:#8fc2ff}
+  .tile.good{background:#1d3a28;border-color:#3ddc84}
+  .tile.bad{background:#4a2320;border-color:#ff5a4a}
+  #msg{min-height:50px;text-align:center;font-size:17px;font-weight:700;margin:12px 4px 4px;line-height:1.35}
+  #msg small{display:block;font-size:13px;color:#9aa3b2;font-weight:500;margin-top:3px}
+  #start{width:100%;background:linear-gradient(180deg,#ffd23f,#f5a623);color:#231a00;border:0;border-radius:16px;padding:17px;font-size:20px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #9a6508}
+  #history{margin-top:16px;background:#232833;border:1px solid #343c4d;border-radius:16px;padding:12px 14px}
+  #history h2{font-size:15px;margin:0 0 4px;letter-spacing:1px}
+  #histSummary{color:#9aa3b2;font-size:12.5px;margin-bottom:8px}
+  .hrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-size:13.5px}
+  .hrow:nth-child(odd){background:#1d222d}
+  .hrow .hs{font-weight:900;font-size:16px;min-width:70px}
+  .hrow .hm{color:#9aa3b2;flex:1}
+  .hrow .hd{color:#6b7385;font-size:11.5px;text-align:right}
+  .hrow.best{outline:2px solid #ffd23f}
+  footer{color:#6b7385;font-size:11.5px;text-align:center;margin-top:12px}
+  footer a{color:#8fc2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧩 TILE MEMORY</h1>
+  <div class="sub">Tiles light up, then hide. Tap the pattern back. Grid grows as you climb.</div>
+  <div class="hud">
+    <div>LEVEL<b id="hudLevel">–</b></div>
+    <div>TILES<b id="hudTiles">–</b></div>
+    <div>LIVES<b id="hudLives">❤️❤️❤️</b></div>
+    <div>BEST<b id="hudBest">–</b></div>
+  </div>
+  <div id="grid"></div>
+  <div id="msg">Level 1: 3 tiles on a 3×3 grid.<small>3 lives. A miss replays the pattern.</small></div>
+  <button id="start">▶ START</button>
+  <div id="history"><h2>📜 PREVIOUS SCORES</h2><div id="histSummary">No games yet — your runs will show up here.</div><div id="histList"></div></div>
+  <footer><a href="../index.html">← all games</a> · <a href="../memory-match/">Memory Match</a></footer>
+</div>
+<script>
+'use strict';
+let G=null,history=[];
+try{history=JSON.parse(localStorage.getItem('tile-memory-history-v1')||'[]');if(!Array.isArray(history))history=[];}catch(e){history=[];}
+function saveHistory(){try{localStorage.setItem('tile-memory-history-v1',JSON.stringify(history.slice(0,50)));}catch(e){}}
+function setMsg(h){document.getElementById('msg').innerHTML=h;}
+function gridSize(level){return level<=3?3:level<=7?4:level<=12?5:6;}
+function patternSize(level){return 2+level;}
+function hud(){
+  document.getElementById('hudLevel').textContent=G?G.level:'–';
+  document.getElementById('hudTiles').textContent=G?patternSize(G.level):'–';
+  document.getElementById('hudLives').textContent=G?'❤️'.repeat(G.lives)+'🖤'.repeat(3-G.lives):'❤️❤️❤️';
+  document.getElementById('hudBest').textContent=history.length?'Lv '+Math.max.apply(null,history.map(h=>h.level)):'–';
+}
+function renderHistory(){
+  const list=document.getElementById('histList'),sum=document.getElementById('histSummary');
+  if(!history.length){sum.textContent='No games yet — your runs will show up here.';list.innerHTML='';return;}
+  const best=Math.max.apply(null,history.map(h=>h.level));
+  sum.textContent=history.length+' game'+(history.length>1?'s':'')+' played · best level '+best;
+  list.innerHTML=history.slice(0,10).map(h=>{
+    const d=new Date(h.t);
+    const when=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?'pm':'am');
+    return '<div class="hrow'+(h.level===best?' best':'')+'"><span class="hs">Level '+h.level+'</span><span class="hm">'+h.rating+'</span><span class="hd">'+when+(h.level===best?'<br>🏆 best':'')+'</span></div>';
+  }).join('');
+}
+function rating(level){
+  if(level>=13)return '🧠 GRID WIZARD — photographic';
+  if(level>=10)return '🔥 ELITE — serious spatial memory';
+  if(level>=8)return '🎯 SHARP — above average';
+  if(level>=6)return '👍 HUMAN — solid';
+  if(level>=4)return '🤔 FUZZY — tiles slipping away';
+  return '🐠 GOLDFISH — the grid wins';
+}
+function render(lit,good,bad){
+  const size=gridSize(G?G.level:1);
+  const grid=document.getElementById('grid');
+  grid.style.gridTemplateColumns='repeat('+size+',1fr)';
+  let html='';
+  for(let i=0;i<size*size;i++){
+    let cls='tile';
+    if(lit&&lit.includes(i))cls+=' lit';
+    if(good&&good.includes(i))cls+=' good';
+    if(bad===i)cls+=' bad';
+    html+='<button class="'+cls+'" data-i="'+i+'"></button>';
+  }
+  grid.innerHTML=html;
+}
+function newLevel(){
+  const size=gridSize(G.level),count=patternSize(G.level);
+  const spots=new Set();
+  while(spots.size<count)spots.add(Math.floor(Math.random()*size*size));
+  G.pattern=[...spots];G.found=[];G.phase='showing';
+  render(G.pattern);hud();
+  setMsg('👀 Memorize the '+count+' tiles…');
+  setTimeout(()=>{
+    if(!G||G.phase!=='showing')return;
+    G.phase='input';render();
+    setMsg('🧩 Tap them back! ('+count+' tiles)');
+  },1400+count*150);
+}
+function startGame(){
+  G={level:1,lives:3,best:0,pattern:[],found:[],phase:'showing'};
+  document.getElementById('start').style.display='none';
+  newLevel();
+}
+function tap(i){
+  if(!G||G.phase!=='input')return null;
+  if(G.found.includes(i))return null;
+  if(G.pattern.includes(i)){
+    G.found.push(i);render(null,G.found);
+    if(G.found.length>=G.pattern.length){
+      G.best=G.level;G.level++;G.phase='between';hud();
+      setMsg('✅ Level clear! Level '+G.level+' — '+patternSize(G.level)+' tiles…');
+      setTimeout(()=>{if(G&&G.phase==='between')newLevel();},900);
+      return 'clear';
+    }
+    return 'good';
+  }
+  G.lives--;hud();
+  render(G.pattern,G.found,i);
+  if(G.lives<=0)return endGame(),false;
+  setMsg('❌ Not that one. '+G.lives+' '+(G.lives>1?'lives':'life')+' left.<small>That was the pattern — same level again…</small>');
+  G.phase='between';
+  setTimeout(()=>{if(G&&G.phase==='between')newLevel();},1700);
+  return false;
+}
+function endGame(){
+  G.phase='done';
+  const level=Math.max(G.best,1);
+  const r=rating(level);
+  history.unshift({t:Date.now(),level:level,rating:r});
+  history=history.slice(0,50);saveHistory();renderHistory();hud();
+  setMsg('💀 Out of lives.<small>You cleared <b>level '+level+'</b> — '+r+'</small>');
+  const b=document.getElementById('start');b.textContent='↻ PLAY AGAIN';b.style.display='block';
+}
+document.getElementById('grid').addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('[data-i]'):null;
+  if(b)tap(+b.getAttribute('data-i'));
+});
+document.getElementById('start').addEventListener('click',startGame);
+G={level:1,lives:3,best:0,pattern:[],found:[],phase:'idle'};render();G=null;
+hud();renderHistory();
+window.__tiles={startGame:startGame,tap:tap,state:()=>G,history:()=>history,rating:rating,gridSize:gridSize,patternSize:patternSize};
+</script>
+</body>
+</html>
