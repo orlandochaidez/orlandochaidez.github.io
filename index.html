@@ -64,7 +64,7 @@
   .tabs .tab.off{color:#9ca3af;font-size:20px}
   .pager{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .pager::-webkit-scrollbar{display:none}
-  .page{flex:0 0 100%;scroll-snap-align:start;min-width:0}
+  .page{flex:0 0 100%;scroll-snap-align:start;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:30px}
   .cat{position:sticky;top:0;z-index:5;font-size:19px;font-weight:800;letter-spacing:.4px;
        padding:10px 4px 8px;background:linear-gradient(#fff 78%,rgba(255,255,255,0))}
   .fade-bottom{position:fixed;left:0;right:0;bottom:0;height:110px;pointer-events:none;z-index:6;
@@ -697,6 +697,8 @@
 </div>
 <script>
   const pager = document.getElementById("pager");
+  function fitPager(){ pager.style.height = Math.max(320, window.innerHeight - pager.getBoundingClientRect().top) + "px"; }
+  fitPager(); window.addEventListener("resize", fitPager);
   const tabG = document.getElementById("tab-games"), tabS = document.getElementById("tab-stuff");
   function go(i){ pager.scrollTo({left: i * pager.clientWidth, behavior: "smooth"}); }
   tabG.addEventListener("click", () => go(0));
