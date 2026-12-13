@@ -657,13 +657,7 @@
   };
   var cards = null;
   try { cards = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){ cards = null; }
-  if (!Array.isArray(cards)) {
-    cards = [{
-      id:"seed-epicurus", type:"quote", pinned:true, done:false, created:Date.now(), img:"",
-      text:"“Death is nothing to us — when we exist, death is not; when death exists, we do not.” — Epicurus. Don't fear it. Just build."
-    }];
-    save();
-  }
+  if (!Array.isArray(cards)) cards = [];
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(cards)); } catch(e){ alert("Storage full — delete an image card or two."); } }
   function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
   function dayLabel(ts){
