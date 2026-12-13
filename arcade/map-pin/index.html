@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Map Pin — Drop It On The City</title>
+<meta name="description" content="A city name pops up. Drop a pin on the blank US map. Scored by miles off.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1a1d24;color:#f2f4f8;touch-action:manipulation}
+  .wrap{width:min(640px,100%);margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  h1{font-size:26px;margin:2px 0;text-align:center}
+  .sub{text-align:center;color:#9aa3b2;font-size:13px;margin-bottom:10px}
+  .hud{display:flex;gap:6px;margin-bottom:10px}
+  .hud div{flex:1;background:#232833;border:1px solid #343c4d;border-radius:12px;text-align:center;padding:6px 2px;font-size:12px;color:#9aa3b2}
+  .hud b{display:block;font-size:18px;color:#fff}
+  #stage{background:#16202e;border:2px solid #343c4d;border-radius:18px;padding:8px}
+  #cv{width:100%;height:auto;display:block;cursor:crosshair;touch-action:manipulation}
+  #target{font-size:24px;font-weight:900;text-align:center;margin:10px 0 2px}
+  #msg{min-height:50px;text-align:center;font-size:17px;font-weight:700;margin:8px 4px 4px;line-height:1.35}
+  #msg small{display:block;font-size:13px;color:#9aa3b2;font-weight:500;margin-top:3px}
+  #start{width:100%;background:linear-gradient(180deg,#ffd23f,#f5a623);color:#231a00;border:0;border-radius:16px;padding:17px;font-size:20px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #9a6508}
+  #history{margin-top:16px;background:#232833;border:1px solid #343c4d;border-radius:16px;padding:12px 14px}
+  #history h2{font-size:15px;margin:0 0 4px;letter-spacing:1px}
+  #histSummary{color:#9aa3b2;font-size:12.5px;margin-bottom:8px}
+  .hrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-size:13.5px}
+  .hrow:nth-child(odd){background:#1d222d}
+  .hrow .hs{font-weight:900;font-size:16px;min-width:72px}
+  .hrow .hm{color:#9aa3b2;flex:1}
+  .hrow .hd{color:#6b7385;font-size:11.5px;text-align:right}
+  .hrow.best{outline:2px solid #ffd23f}
+  footer{color:#6b7385;font-size:11.5px;text-align:center;margin-top:12px}
+  footer a{color:#8fc2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📍 MAP PIN</h1>
+  <div class="sub">Drop a pin on the city. Blank map, no state lines, no mercy. 10 rounds.</div>
+  <div class="hud">
+    <div>ROUND<b id="hudRound">–/10</b></div>
+    <div>SCORE<b id="hudScore">0</b></div>
+    <div>AVG OFF<b id="hudAvg">–</b></div>
+    <div>BEST<b id="hudBest">–</b></div>
+  </div>
+  <div id="target">READY?</div>
+  <div id="stage"><canvas id="cv" width="900" height="540"></canvas></div>
+  <div id="msg">Tap the map where you think the city is.<small>Within 25 miles = 100 pts.</small></div>
+  <button id="start">▶ START</button>
+  <div id="history"><h2>📜 PREVIOUS SCORES</h2><div id="histSummary">No games yet — your runs will show up here.</div><div id="histList"></div></div>
+  <footer><a href="../index.html">← all games</a> · <a href="../higher-lower/">Higher or Lower</a></footer>
+</div>
+<script>
+'use strict';
+const ROUNDS=10;
+const CITIES=[
+ ['Bakersfield, CA',35.37,-119.02],['Los Angeles, CA',34.05,-118.24],['San Francisco, CA',37.77,-122.42],
+ ['San Diego, CA',32.72,-117.16],['Sacramento, CA',38.58,-121.49],['Fresno, CA',36.74,-119.79],
+ ['Las Vegas, NV',36.17,-115.14],['Phoenix, AZ',33.45,-112.07],['Tucson, AZ',32.22,-110.97],
+ ['Salt Lake City, UT',40.76,-111.89],['Denver, CO',39.74,-104.99],['Albuquerque, NM',35.08,-106.65],
+ ['El Paso, TX',31.76,-106.49],['Dallas, TX',32.78,-96.80],['Houston, TX',29.76,-95.37],
+ ['Austin, TX',30.27,-97.74],['San Antonio, TX',29.42,-98.49],['Oklahoma City, OK',35.47,-97.52],
+ ['Kansas City, MO',39.10,-94.58],['St. Louis, MO',38.63,-90.20],['Chicago, IL',41.88,-87.63],
+ ['Minneapolis, MN',44.98,-93.27],['Milwaukee, WI',43.04,-87.91],['Detroit, MI',42.33,-83.05],
+ ['Cleveland, OH',41.50,-81.69],['Columbus, OH',39.96,-82.99],['Youngstown, OH',41.10,-80.65],
+ ['Pittsburgh, PA',40.44,-79.99],['Philadelphia, PA',39.95,-75.17],['New York, NY',40.71,-74.01],
+ ['Boston, MA',42.36,-71.06],['Washington, DC',38.91,-77.04],['Richmond, VA',37.54,-77.44],
+ ['Charlotte, NC',35.23,-80.84],['Atlanta, GA',33.75,-84.39],['Jacksonville, FL',30.33,-81.66],
+ ['Orlando, FL',28.54,-81.38],['Miami, FL',25.76,-80.19],['Tampa, FL',27.95,-82.46],
+ ['New Orleans, LA',29.95,-90.07],['Memphis, TN',35.15,-90.05],['Nashville, TN',36.16,-86.78],
+ ['Louisville, KY',38.25,-85.76],['Indianapolis, IN',39.77,-86.16],['Des Moines, IA',41.59,-93.62],
+ ['Omaha, NE',41.26,-95.93],['Wichita, KS',37.69,-97.34],['Little Rock, AR',34.75,-92.29],
+ ['Boise, ID',43.62,-116.21],['Portland, OR',45.52,-122.68],['Seattle, WA',47.61,-122.33],
+ ['Spokane, WA',47.66,-117.43],['Billings, MT',45.78,-108.50],['Fargo, ND',46.88,-96.79],
+ ['Sioux Falls, SD',43.55,-96.73],['Reno, NV',39.53,-119.81],['Tulsa, OK',36.15,-95.99],
+ ['Birmingham, AL',33.52,-86.80],['Charleston, SC',32.78,-79.93],['Buffalo, NY',42.89,-78.88]
+];
+// rough continental US outline as [lon,lat] pairs
+const OUTLINE=[[-124.2,48.4],[-117,49],[-104,49],[-97.2,49],[-95.2,49.3],[-92,48.6],[-89,47.9],[-84.8,46.6],[-84,45.8],[-82.4,43],[-79.8,42.3],[-79,43.3],[-76.2,43.7],[-74,45],[-71.5,45],[-68.8,47.1],[-67.1,45.2],[-68.8,44.3],[-70.2,43.6],[-70.8,41.7],[-71.9,41.1],[-73.9,40.6],[-74,39.4],[-75.5,38.4],[-75.9,37.2],[-75.7,35.2],[-76.6,34.6],[-78.5,33.9],[-80.8,32.2],[-81.4,30.4],[-81,27.5],[-80.1,25.9],[-81.1,25.4],[-81.8,26.2],[-82.7,28],[-84,30],[-85.4,29.7],[-87.4,30.4],[-89,30.2],[-89.6,29.2],[-91.5,29.5],[-93.8,29.7],[-96.5,28.4],[-97.2,26],[-99.1,26.4],[-100.9,28.2],[-102.9,29.3],[-104.8,29.3],[-106.4,31.8],[-108.2,31.8],[-111,31.3],[-114.8,32.6],[-117.1,32.5],[-118.4,33.7],[-120.6,34.6],[-122,37],[-123.8,39.7],[-124.2,42],[-124,46.3]];
+let G=null,history=[];
+try{history=JSON.parse(localStorage.getItem('map-pin-history-v1')||'[]');if(!Array.isArray(history))history=[];}catch(e){history=[];}
+function saveHistory(){try{localStorage.setItem('map-pin-history-v1',JSON.stringify(history.slice(0,50)));}catch(e){}}
+function setMsg(h){document.getElementById('msg').innerHTML=h;}
+function proj(lon,lat){
+  const cv=document.getElementById('cv');
+  return[(lon+126)/60*cv.width,(51-lat)/27.5*cv.height];
+}
+function unproj(x,y){
+  const cv=document.getElementById('cv');
+  return[x/cv.width*60-126,51-y/cv.height*27.5];
+}
+function hud(){
+  document.getElementById('hudRound').textContent=(G?Math.min(G.round,ROUNDS):0)+'/'+ROUNDS;
+  document.getElementById('hudScore').textContent=G?G.score:0;
+  document.getElementById('hudAvg').textContent=G&&G.miles.length?Math.round(G.miles.reduce((a,b)=>a+b,0)/G.miles.length)+' mi':'–';
+  document.getElementById('hudBest').textContent=history.length?Math.max.apply(null,history.map(h=>h.score)):'–';
+}
+function renderHistory(){
+  const list=document.getElementById('histList'),sum=document.getElementById('histSummary');
+  if(!history.length){sum.textContent='No games yet — your runs will show up here.';list.innerHTML='';return;}
+  const best=Math.max.apply(null,history.map(h=>h.score));
+  sum.textContent=history.length+' game'+(history.length>1?'s':'')+' played · best '+best+' pts';
+  list.innerHTML=history.slice(0,10).map(h=>{
+    const d=new Date(h.t);
+    const when=(d.getMonth()+1)+'/'+d.getDate()+' '+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?'pm':'am');
+    return '<div class="hrow'+(h.score===best?' best':'')+'"><span class="hs">'+h.score+' pts</span><span class="hm">'+h.rating+'<br>avg '+h.avgMiles+' mi off</span><span class="hd">'+when+(h.score===best?'<br>🏆 best':'')+'</span></div>';
+  }).join('');
+}
+function rating(score){
+  if(score>=780)return '🗺️ HUMAN GPS — trucker brain';
+  if(score>=640)return '🔥 ELITE — road trip veteran';
+  if(score>=500)return '🎯 SHARP — above average';
+  if(score>=360)return '👍 HUMAN — roughly knows the map';
+  return '🧭 LOST — dropped a pin in the ocean, huh';
+}
+function draw(pin,truth){
+  const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.beginPath();
+  OUTLINE.forEach((p,i)=>{const xy=proj(p[0],p[1]);if(i===0)ctx.moveTo(xy[0],xy[1]);else ctx.lineTo(xy[0],xy[1]);});
+  ctx.closePath();
+  ctx.fillStyle='#2c4a35';ctx.fill();
+  ctx.strokeStyle='#8fd0a0';ctx.lineWidth=3;ctx.stroke();
+  if(pin&&truth){
+    ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.setLineDash([8,7]);
+    ctx.beginPath();ctx.moveTo(pin[0],pin[1]);ctx.lineTo(truth[0],truth[1]);ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  if(truth){
+    ctx.fillStyle='#3ddc84';
+    ctx.beginPath();ctx.arc(truth[0],truth[1],11,0,6.29);ctx.fill();
+    ctx.fillStyle='#10240f';ctx.font='900 15px system-ui';ctx.textAlign='center';
+    ctx.fillText('✓',truth[0],truth[1]+5);
+  }
+  if(pin){
+    ctx.font='34px system-ui';ctx.textAlign='center';
+    ctx.fillText('📍',pin[0],pin[1]+4);
+  }
+}
+function nextRound(){
+  if(G.round>ROUNDS)return endGame();
+  let idx;
+  do{idx=Math.floor(Math.random()*CITIES.length);}while(G.used.has(idx));
+  G.used.add(idx);
+  G.city=CITIES[idx];G.phase='play';
+  document.getElementById('target').textContent='📍 '+G.city[0];
+  draw(null,null);hud();
+}
+function startGame(){
+  G={round:1,score:0,miles:[],phase:'play',used:new Set(),city:null};
+  document.getElementById('start').style.display='none';
+  nextRound();
+  setMsg('📍 Tap where it is.');
+}
+function milesOff(lat1,lon1,lat2,lon2){
+  const dLat=(lat1-lat2)*69,dLon=(lon1-lon2)*53;
+  return Math.sqrt(dLat*dLat+dLon*dLon);
+}
+function dropPin(x,y){
+  if(!G||G.phase!=='play')return null;
+  const ll=unproj(x,y),lon=ll[0],lat=ll[1];
+  const miles=milesOff(lat,lon,G.city[1],G.city[2]);
+  const pts=miles<=25?100:Math.max(0,Math.round(100-Math.log10(miles/25+1)*85));
+  G.score+=pts;G.miles.push(Math.round(miles));
+  draw([x,y],proj(G.city[2],G.city[1]));hud();
+  setMsg((miles<=25?'🎯 DEAD ON!':miles<=100?'✅ Close!':miles<=300?'👍 Same neighborhood, kinda':'🙈 Way off')+
+    ' '+Math.round(miles)+' miles from '+G.city[0]+'. +'+pts+' pts');
+  G.round++;
+  if(G.round>ROUNDS)return endGame(),pts;
+  G.phase='between';
+  setTimeout(()=>{if(G&&G.phase==='between')nextRound();},2000);
+  return pts;
+}
+function endGame(){
+  G.phase='done';
+  const r=rating(G.score);
+  const avg=Math.round(G.miles.reduce((a,b)=>a+b,0)/ROUNDS);
+  history.unshift({t:Date.now(),score:G.score,rating:r,avgMiles:avg});
+  history=history.slice(0,50);saveHistory();renderHistory();hud();
+  document.getElementById('target').textContent='🏁 DONE';
+  setMsg(r+'<small>'+G.score+' / 1000 pts · average '+avg+' miles off</small>');
+  const b=document.getElementById('start');b.textContent='↻ PLAY AGAIN';b.style.display='block';
+}
+document.getElementById('cv').addEventListener('pointerdown',e=>{
+  const cv=document.getElementById('cv'),r=cv.getBoundingClientRect();
+  dropPin((e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height);
+});
+document.getElementById('start').addEventListener('click',startGame);
+draw(null,null);hud();renderHistory();
+window.__mappin={startGame:startGame,dropPin:dropPin,state:()=>G,history:()=>history,rating:rating,CITIES:CITIES,proj:proj,milesOff:milesOff};
+</script>
+</body>
+</html>
