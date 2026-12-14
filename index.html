@@ -30,17 +30,27 @@
   /* ---------- cards ---------- */
   .card{
     position:relative;display:block;
-    border-radius:18px;overflow:hidden;
+    border-radius:28px;overflow:hidden;
     margin:0 0 14px;
     min-height:132px;
     text-decoration:none;
-    box-shadow:0 2px 10px rgba(0,0,0,.10);
-    transition:transform .12s ease, box-shadow .12s ease;
+    box-shadow:0 8px 32px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.25),inset 1px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(255,255,255,.35);
+    border:1px solid rgba(255,255,255,.45);
+    transition:transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease;
     -webkit-tap-highlight-color:transparent;
   }
-  .card:hover,.card:focus{transform:scale(1.015);box-shadow:0 6px 22px rgba(0,0,0,.18);outline:none}
+  .card::after{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(135deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,.10) 38%,rgba(255,255,255,0) 55%,rgba(255,255,255,.14) 100%);
+  }
+  .card:hover,.card:focus{transform:scale(1.02);box-shadow:0 14px 44px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(255,255,255,.3);outline:none}
+  .card:active{transform:scale(.985)}
   .card svg.art{position:absolute;inset:0;width:100%;height:100%}
-  .card .txt{position:absolute;left:18px;bottom:14px;right:18px;color:#fff;z-index:2}
+  .card .txt{position:absolute;left:14px;bottom:12px;right:14px;color:#fff;z-index:2;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+    border-radius:20px;padding:10px 14px;
+    backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 18px rgba(0,0,0,.12)}
   .card .name{
     font-size:clamp(22px,5.6vw,30px);font-weight:800;letter-spacing:.2px;
     text-shadow:0 2px 10px rgba(0,0,0,.35);
@@ -52,8 +62,10 @@
   .card.boop .name,.card.boop .sub{text-shadow:0 2px 10px rgba(0,0,0,.5)}
   .badge{
     position:absolute;top:12px;right:14px;z-index:2;
-    background:#fff;color:#b91c1c;font-weight:900;font-size:15px;
-    border-radius:999px;padding:4px 11px;box-shadow:0 2px 8px rgba(0,0,0,.25);
+    background:rgba(255,255,255,.55);color:#b91c1c;font-weight:900;font-size:15px;
+    border:1px solid rgba(255,255,255,.6);
+    backdrop-filter:blur(10px) saturate(1.5);-webkit-backdrop-filter:blur(10px) saturate(1.5);
+    border-radius:999px;padding:4px 11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 8px rgba(0,0,0,.18);
   }
   .badge.sm{font-size:11px;letter-spacing:1px;padding:5px 10px}
 
