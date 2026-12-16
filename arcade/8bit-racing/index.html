@@ -672,6 +672,9 @@ function showMenu(){
     }).join('')+
     '</div>'+
     '<button class="btn big" id="raceBtn">🏁 START RACE</button>'+
+    '<h2>🎵 SOUNDTRACK</h2><div class="row" style="flex-wrap:wrap;justify-content:center">'+
+    SONGS.map((s,i)=>'<button class="btn songBtn'+(i===(save.song||0)?' sel':'')+'" data-song="'+i+'">'+(i===(save.song||0)?'▶ ':'')+s.name+'</button>').join('')+
+    '</div>'+
     '<div class="row" style="margin-top:10px">'+
       '<button class="btn" id="musicBtn">🎼 MUSIC: '+(save.music?'ON':'OFF')+'</button>'+
       '<button class="btn" id="voiceBtn">📣 ANNOUNCER VOICE: '+(save.voice?'ON':'OFF')+'</button>'+
@@ -687,6 +690,7 @@ function showMenu(){
     if(save.upg[id]<5&&save.cash>=cost){save.cash-=cost;save.upg[id]++;persist();sfx('pickup');showMenu();}
   }));
   document.getElementById('raceBtn').addEventListener('click',()=>startRace(selectedTrack));
+  menu.querySelectorAll('.songBtn').forEach(b=>b.addEventListener('click',()=>{save.song=+b.getAttribute('data-song');persist();musicStep=0;stopMusic();if(save.music)startMusic();showMenu();announce('🎵 '+SONGS[save.song].name.toUpperCase());}));
   document.getElementById('musicBtn').addEventListener('click',()=>{
     save.music=!save.music;persist();
     if(save.music)startMusic();else stopMusic();
