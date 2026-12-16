@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Ringo — Orlando</title><style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#063b3f,#02181a);color:#fff;min-height:100vh;text-align:center;padding:12px 10px 28px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#063b3f,#02181a);color:#fff;min-height:100vh;text-align:center;padding:12px 10px 28px}
 a.back{color:#9be8dd;text-decoration:none;font-weight:700;font-size:14px}h1{margin:6px 0 0;font-size:40px;letter-spacing:4px;color:#ffd94d}.sub{color:#bfeee7;margin:2px 0 8px;font-size:13px}
 #hud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-weight:800}.pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 12px}
 #timerWrap{height:8px;background:rgba(255,255,255,.15);border-radius:99px;max-width:330px;margin:10px auto 2px;overflow:hidden}#timer{height:100%;background:#ffd94d;width:100%}
@@ -48,4 +48,5 @@ function buildKb(){const rows=['qwertyuiop','asdfghjkl','zxcvbnm'];$('kb').inner
 function newGame(){answer=WORDS[Math.floor(Math.random()*WORDS.length)];guesses=[];locked=[answer[0],null,null,null,null];current=answer[0];over=false;msg('');$('nextBtn').style.display='none';render();startTimer();}
 document.addEventListener('keydown',e=>{if(e.key==='Enter')press('ENTER');else if(e.key==='Backspace')press('DEL');else press(e.key.toLowerCase());});
 $('nextBtn').onclick=newGame;$('pauseBtn').onclick=()=>{if(over)return;paused=true;$('pauseOverlay').style.display='flex';};$('resumeBtn').onclick=()=>{paused=false;$('pauseOverlay').style.display='none';};buildKb();newCard();newGame();
+document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());
 </script></body></html>
