@@ -5,12 +5,12 @@ a.back{color:#9be8dd;text-decoration:none;font-weight:700;font-size:14px}h1{marg
 #timerWrap{height:8px;background:rgba(255,255,255,.15);border-radius:99px;max-width:330px;margin:10px auto 2px;overflow:hidden}#timer{height:100%;background:#ffd94d;width:100%}
 #board{display:grid;grid-template-rows:repeat(5,54px);gap:6px;justify-content:center;margin:10px auto}
 .row{display:grid;grid-template-columns:repeat(5,54px);gap:6px}.tile{width:54px;height:54px;border:2px solid #2b7a80;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:29px;font-weight:800;text-transform:uppercase;background:rgba(255,255,255,.05);position:relative}
-.tile.filled{border-color:#9be8dd}.tile.right{background:#0e9bb5;border-color:#0e9bb5}.tile.locked{background:#0e9bb5;border-color:#ffd94d;color:#fff}
+.tile.filled{border-color:#9be8dd}.tile.right{background:#2e9e4f;border-color:#2e9e4f}.tile.locked{background:#2e9e4f;border-color:#ffd94d;color:#fff}
 .tile.wrongplace{color:#ffd94d}.tile.wrongplace:after{content:"";position:absolute;inset:5px;border:3px solid #ffd94d;border-radius:50%}
 .tile.dead{opacity:.45}
 #msg{min-height:26px;font-weight:800;color:#ffd94d;font-size:17px}
 #kb{max-width:480px;margin:6px auto}.krow{display:flex;gap:5px;justify-content:center;margin:5px 0}
-.key{flex:1;max-width:44px;height:50px;border:0;border-radius:8px;background:#11545a;color:#fff;font-size:16px;font-weight:800;cursor:pointer}.key.wide{max-width:70px;font-size:13px}.key.right{background:#0e9bb5}.key.wrongplace{background:#8a6d1a}.key.dead{background:#12262a;color:#5b7a7e}
+.key{flex:1;max-width:44px;height:50px;border:0;border-radius:8px;background:#11545a;color:#fff;font-size:16px;font-weight:800;cursor:pointer}.key.wide{max-width:70px;font-size:13px}.key.right{background:#2e9e4f}.key.wrongplace{background:#8a6d1a}.key.dead{background:#12262a;color:#5b7a7e}
 #bingoWrap{margin:14px auto;max-width:300px}#bingo{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 .cell{aspect-ratio:1;border:2px solid #2b7a80;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;background:rgba(255,255,255,.05)}
 .cell.marked{background:#ffd94d;color:#063b3f;border-color:#ffd94d}.cell.free{background:#0e9bb5}
@@ -19,7 +19,7 @@ button.action{background:#ffd94d;color:#063b3f;border:0;border-radius:999px;padd
 @media(max-width:400px){.row{grid-template-columns:repeat(5,50px)}#board{grid-template-rows:repeat(5,50px)}.tile{width:50px;height:50px}}
 </style></head><body>
 <a class="back" href="../index.html">← all games</a>
-<h1>RINGO</h1><p class="sub">First letter's free. 5 guesses, 12 seconds each.<br>Blue = right spot (stays revealed) · gold circle = wrong spot</p>
+<h1>RINGO</h1><p class="sub">First letter's free. 5 guesses, 12 seconds each.<br>Green = right spot (stays revealed) · gold circle = wrong spot</p>
 <div id="hud"><span class="pill">⭐ <span id="points">0</span> pts</span><span class="pill">🎯 <span id="solved">0</span> words</span><span class="pill">🏆 <span id="bingos">0</span> Ringos</span></div>
 <div id="timerWrap"><div id="timer"></div></div>
 <div id="board"></div><div id="msg"></div><div id="kb"></div>
