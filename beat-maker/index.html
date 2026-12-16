@@ -121,13 +121,35 @@
   .pbtns { display:flex; gap:6px; flex-wrap:wrap; }
   .vbtn { background:#3d3d45; color:#e8e8ea; border:none; border-radius:6px; font-family:inherit; font-weight:800; font-size:11px; padding:6px 10px; cursor:pointer; letter-spacing:.06em; }
   .vbtn.on { background:#f26722; color:#fff; }
-  .piano { position:relative; display:flex; height:150px; border-radius:8px; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; }
-  .wkey { flex:1; background:linear-gradient(180deg,#ffffff,#e9e9ea); border-right:1px solid #b9b9bb; position:relative; cursor:pointer; }
+  .piano-scroll { overflow-x:auto; border-radius:8px; scroll-behavior:smooth; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
+  .piano { position:relative; display:flex; height:170px; width:max-content; min-width:100%; user-select:none; -webkit-user-select:none; }
+  .wkey { flex:none; width:56px; background:linear-gradient(180deg,#ffffff,#e9e9ea); border-right:1px solid #b9b9bb; position:relative; cursor:pointer; }
   .wkey:last-child { border-right:none; }
   .wkey span { position:absolute; bottom:6px; left:0; right:0; text-align:center; font-size:10px; font-weight:800; color:#7a7a80; pointer-events:none; }
   .wkey.on { background:linear-gradient(180deg,#ffd166,#f5a623); }
-  .bkey { position:absolute; top:0; width:6.4%; height:58%; background:linear-gradient(180deg,#3a3a3e,#111); border-radius:0 0 5px 5px; z-index:2; cursor:pointer; box-shadow:0 3px 4px rgba(0,0,0,.5); }
+  .bkey { position:absolute; top:0; width:34px; height:58%; background:linear-gradient(180deg,#3a3a3e,#111); border-radius:0 0 5px 5px; z-index:2; cursor:pointer; box-shadow:0 3px 4px rgba(0,0,0,.5); }
   .bkey.on { background:linear-gradient(180deg,#f26722,#c24a17); }
+  .wkey.target { background:linear-gradient(180deg,#ffe9a8,#ffc53d); box-shadow:inset 0 0 0 3px #f26722, 0 0 16px rgba(242,103,34,.85); z-index:1; animation:keyPulse .7s ease-in-out infinite alternate; }
+  .bkey.target { background:linear-gradient(180deg,#ffb03a,#f26722); box-shadow:0 0 16px rgba(242,103,34,.95); animation:keyPulse .7s ease-in-out infinite alternate; }
+  @keyframes keyPulse { from { filter:brightness(1); } to { filter:brightness(1.3); } }
+  .lesson-wrap { margin-top:14px; }
+  .song-list { display:flex; gap:8px; flex-wrap:wrap; padding:0 2px; }
+  .song-btn { background:#3d3d45; color:#e8e8ea; border:none; border-radius:9px; font-family:inherit; font-weight:800; font-size:13px; padding:10px 14px; cursor:pointer; letter-spacing:.04em; text-align:left; line-height:1.3; }
+  .song-btn small { display:block; font-size:10px; font-weight:700; color:#a9a9b3; letter-spacing:.1em; }
+  .song-btn.on { background:#f26722; color:#fff; }
+  .song-btn.on small { color:#ffe3d3; }
+  .lesson-panel { margin-top:10px; background:#232329; border-radius:10px; padding:12px; }
+  .lesson-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  #lessonTitle { color:#fff; font-size:15px; font-weight:900; letter-spacing:.04em; }
+  #lessonProg { color:#ffd94d; font-size:11px; font-weight:800; letter-spacing:.14em; }
+  .lesson-bar { height:7px; background:#3a3b41; border-radius:4px; margin:9px 0 11px; overflow:hidden; }
+  #lessonFill { height:100%; width:0; background:linear-gradient(90deg,#ffb03a,#f26722); border-radius:4px; transition:width .25s; }
+  .lesson-ctrls { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+  .lesson-ctrls .vbtn { font-size:12px; padding:9px 13px; border-radius:8px; }
+  .lesson-tempo { color:#c9c9d1; font-size:10.5px; font-weight:800; letter-spacing:.14em; display:flex; align-items:center; gap:7px; margin-left:auto; }
+  .lesson-tempo input[type=range] { width:110px; accent-color:#f26722; }
+  #lessonTempoVal { color:#ffd94d; min-width:36px; }
+  .lesson-msg { color:#a9a9b3; font-size:12.5px; font-weight:600; margin-top:10px; line-height:1.5; }
   .proll-wrap { overflow-x:auto; }
   .prow { display:flex; gap:3px; margin-bottom:3px; align-items:center; }
   .plab { width:34px; flex:none; color:#c9c9d1; font-size:10px; font-weight:800; text-align:right; padding-right:4px; }
@@ -229,7 +251,7 @@
 </div>
 
 <div class="piano-wrap">
-    <div class="piano-head"><span>PIANO / SYNTH KEYS — PLAY THE KEYS, ARM REC AND IT LOOPS WITH YOUR BEAT</span>
+    <div class="piano-head"><span>PIANO / SYNTH KEYS — SWIPE SIDEWAYS FOR MORE KEYS · ARM REC AND IT LOOPS WITH YOUR BEAT</span>
       <span class="pbtns">
         <button class="vbtn on" data-voice="grand">GRAND</button>
         <button class="vbtn" data-voice="rhodes">RHODES</button>
@@ -243,7 +265,23 @@
         <button class="vbtn" id="octDown">◀ OCT</button>
         <button class="vbtn" id="octUp">OCT ▶</button>
       </span></div>
-    <div id="piano" class="piano"></div>
+    <div class="piano-scroll" id="pianoScroll"><div id="piano" class="piano"></div></div>
+    <div class="lesson-wrap">
+      <div class="piano-head"><span>LEARN A SONG — PICK ONE, WATCH THE KEYS LIGHT UP, THEN PLAY IT YOURSELF</span></div>
+      <div class="song-list" id="songList"></div>
+      <div class="lesson-panel" id="lessonPanel" hidden>
+        <div class="lesson-top"><span id="lessonTitle"></span><span id="lessonProg"></span></div>
+        <div class="lesson-bar"><div id="lessonFill"></div></div>
+        <div class="lesson-ctrls">
+          <button class="vbtn" id="lessonWatch">▶ WATCH IT</button>
+          <button class="vbtn" id="lessonPlay">🎹 PLAY IT</button>
+          <button class="vbtn" id="lessonRestart">↺ RESTART</button>
+          <button class="vbtn on" id="lessonLoop">LOOP</button>
+          <label class="lesson-tempo">SPEED <input type="range" id="lessonTempo" min="40" max="120" value="75"> <span id="lessonTempoVal">75%</span></label>
+        </div>
+        <div class="lesson-msg" id="lessonMsg"></div>
+      </div>
+    </div>
     <div class="piano-head"><span>PIANO ROLL — NOTES YOU RECORDED (TAP A BLOCK TO DELETE IT)</span><button class="vbtn" id="clearPianoBtn">CLEAR PIANO NOTES</button></div>
     <div class="proll-wrap"><div id="proll"></div></div>
   </div>
@@ -252,7 +290,7 @@
   Build your own in the step sequencer, flip kits mid-loop (your pattern stays, the sounds change), and use <b>REC</b> to record pad playing into the loop.
   Keyboard works too: <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> top row of pads, <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd>,
   <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd>, <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd><kbd>V</kbd> bottom row. <kbd>Space</kbd> = play/stop. The <b>SAMPLES</b> bank holds real audio bites: pad 13 is the Strum, pad 14 is a guitar loop, pad 15 is the movie intro loop and pad 16 is the thots loop — tap a loop pad once to start it looping, tap again to stop it. Tap a loop pad while the beat is stopped and the tempo jumps to that loop’s own speed, so it plays just like the original — nudge the tempo slider after if you want it faster or slower. Want a pad in the sequencer? Hit <b>+ ADD ROW</b>, then tap any pad — it gets its own row (up to 8 extra). Your rows and patterns save on this device automatically. The <b>★ MY KIT</b> bank is yours to build: hit <b>ASSIGN PADS</b>, tap the pad you want to change, switch to any kit, and tap the sound you want on it — the Eagles loop next to Boom Bap drums, whatever you want. Your bank saves on this device too. The Hotel Loop is <b>BPM-locked</b> — it stretches to whatever tempo you set, and in the sequencer a step only ever <i>starts</i> it, never stops it. <b>TAP TEMPO</b>: tap the button in time with a beat in your head and the tempo follows.
-  The <b>HORNS</b> bank is all real recordings too: four trumpet notes, the flexatone wobble (yeah, the San Andreas sound), and two cuíca squeaks like the one in Soul Bossa Nova — same rules as the SAMPLES bank, they REC and loop like any pad. The keys section has new synth voices: <b>MELANCHOLY</b> for that Gorillaz lead sound, <b>DE MARCO</b> for warm Mac DeMarco keys, <b>JUNO 80S</b> and <b>DX KEYS</b> for 80s pads and electric piano. Real instrument sounds: trumpet + flexatone from the Versilian Studios public-domain orchestra library, cuíca by reinsamba (CC-BY).
+  The <b>HORNS</b> bank is all real recordings too: four trumpet notes, the flexatone wobble (yeah, the San Andreas sound), and two cuíca squeaks like the one in Soul Bossa Nova — same rules as the SAMPLES bank, they REC and loop like any pad. The keys section has new synth voices: <b>MELANCHOLY</b> for that Gorillaz lead sound, <b>DE MARCO</b> for warm Mac DeMarco keys, <b>JUNO 80S</b> and <b>DX KEYS</b> for 80s pads and electric piano. Real instrument sounds: trumpet + flexatone from the Versilian Studios public-domain orchestra library, cuíca by reinsamba (CC-BY). The piano scrolls sideways like GarageBand — swipe it to reach more keys, they're big so your fingers land clean. <b>LEARN A SONG</b> under the keys teaches you Für Elise, Still D.R.E., N.Y. State of Mind and Lemonade: pick one and it plays while the keys light up (pause it, slow it down with SPEED), then hit <b>PLAY IT</b> and tap the glowing keys yourself.
 </p>
 
 <script>
@@ -874,9 +912,11 @@ setKit("boombap");
 const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const noteName = m => NOTE_NAMES[m % 12] + (Math.floor(m / 12) - 1);
 const midiToFreq = m => 440 * Math.pow(2, (m - 69) / 12);
-const WHITE_OFFS = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24];
-const BLACK_OFFS = [1, 3, 6, 8, 10, 13, 15, 18, 20, 22];
-let baseMidi = 60, pianoVoice = "grand", sustainOn = false;
+const WHITE_OFFS = [0,2,4,5,7,9,11, 12,14,16,17,19,21,23, 24,26,28,29,31,33,35, 36];
+const BLACK_OFFS = [1,3,6,8,10, 13,15,18,20,22, 25,27,30,32,34];
+const KEY_W = 56;
+let baseMidi = 48, pianoVoice = "grand", sustainOn = false;
+let keyLeft = {};
 const activeNotes = {};
 let keyEls = {};
 function buildVoice(midi, t, vel, voice) {
@@ -954,6 +994,7 @@ function noteOn(midi) {
     if (!live[ts]) live[ts] = [];
     if (!live[ts].some(e => e && typeof e === "object" && e.p === midi)) { live[ts].push({ p: midi, v: pianoVoice }); saveState(); renderRoll(); }
   }
+  if (lessonMode === "play" && lessonSong) lessonTap(midi);
 }
 function noteOff(midi) {
   const h = activeNotes[midi]; if (!h) return;
@@ -969,24 +1010,39 @@ function pianoTrigger(midi, t, vel, voice) {
   h.oscs.forEach(o => { try { o.stop(stopT); } catch (e) {} });
 }
 function bindKey(el, m) {
-  el.addEventListener("pointerdown", e => { e.preventDefault(); noteOn(m); });
+  el.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch") {
+      /* tap vs swipe: a quick tap plays, a drag scrolls the piano (GarageBand-style) */
+      const sx = e.clientX, sy = e.clientY;
+      let pend = setTimeout(() => { pend = null; noteOn(m); }, 60);
+      const cleanup = () => { el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", cancel); };
+      const mv = ev => { if (pend && (Math.abs(ev.clientX - sx) > 12 || Math.abs(ev.clientY - sy) > 12)) { clearTimeout(pend); pend = null; cleanup(); } };
+      const up = () => { if (pend) { clearTimeout(pend); pend = null; noteOn(m); setTimeout(() => noteOff(m), 140); } cleanup(); };
+      const cancel = () => { if (pend) { clearTimeout(pend); pend = null; } cleanup(); };
+      el.addEventListener("pointermove", mv);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", cancel);
+    } else { e.preventDefault(); noteOn(m); }
+  });
   ["pointerup", "pointerleave", "pointercancel"].forEach(ev => el.addEventListener(ev, () => noteOff(m)));
 }
 function buildPiano() {
-  const el = $("piano"); el.innerHTML = ""; keyEls = {};
-  WHITE_OFFS.forEach(off => {
+  const el = $("piano"); el.innerHTML = ""; keyEls = {}; keyLeft = {};
+  WHITE_OFFS.forEach((off, i) => {
     const m = baseMidi + off;
     const k = document.createElement("div"); k.className = "wkey"; k.dataset.midi = m;
     k.innerHTML = "<span>" + noteName(m) + "</span>";
-    bindKey(k, m); el.appendChild(k); keyEls[m] = k;
+    bindKey(k, m); el.appendChild(k); keyEls[m] = k; keyLeft[m] = i * KEY_W;
   });
   BLACK_OFFS.forEach(off => {
     const m = baseMidi + off;
     const whitesBefore = WHITE_OFFS.filter(w => w < off).length;
     const k = document.createElement("div"); k.className = "bkey"; k.dataset.midi = m;
-    k.style.left = "calc(" + (whitesBefore * (100 / 15)) + "% - 3.2%)";
-    bindKey(k, m); el.appendChild(k); keyEls[m] = k;
+    k.style.left = (whitesBefore * KEY_W - 17) + "px";
+    bindKey(k, m); el.appendChild(k); keyEls[m] = k; keyLeft[m] = whitesBefore * KEY_W - 17;
   });
+  const sc = $("pianoScroll");
+  if (sc) { sc.style.scrollBehavior = "auto"; sc.scrollLeft = 7 * KEY_W - KEY_W / 2; sc.style.scrollBehavior = ""; }
 }
 function renderRoll() {
   const wrap = $("proll"); if (!wrap) return;
@@ -1015,9 +1071,125 @@ document.querySelectorAll(".vbtn[data-voice]").forEach(b => b.addEventListener("
   lcdHit("PIANO VOICE: " + b.textContent);
 }));
 $("sustainBtn").addEventListener("click", () => { sustainOn = !sustainOn; $("sustainBtn").classList.toggle("on", sustainOn); lcdHit("SUSTAIN " + (sustainOn ? "ON — NOTES RING OUT" : "OFF")); });
-$("octDown").addEventListener("click", () => { baseMidi = Math.max(36, baseMidi - 12); buildPiano(); lcdHit("PIANO OCTAVE: " + noteName(baseMidi) + " — " + noteName(baseMidi + 24)); });
-$("octUp").addEventListener("click", () => { baseMidi = Math.min(72, baseMidi + 12); buildPiano(); lcdHit("PIANO OCTAVE: " + noteName(baseMidi) + " — " + noteName(baseMidi + 24)); });
+$("octDown").addEventListener("click", () => { const sc = $("pianoScroll"); sc.scrollLeft = Math.max(0, sc.scrollLeft - 7 * KEY_W); lcdHit("PIANO: SCROLLED DOWN AN OCTAVE — SWIPE THE KEYS TOO"); });
+$("octUp").addEventListener("click", () => { const sc = $("pianoScroll"); sc.scrollLeft += 7 * KEY_W; lcdHit("PIANO: SCROLLED UP AN OCTAVE — SWIPE THE KEYS TOO"); });
 $("clearPianoBtn").addEventListener("click", () => { for (const k in live) live[k] = live[k].filter(e => typeof e === "number"); saveState(); renderRoll(); lcdHit("PIANO NOTES CLEARED (DRUM PATTERN KEPT)"); });
+
+/* ---------- LEARN A SONG: watch it light up, then play it yourself ---------- */
+const SONGS = [
+  { id: "fur-elise", title: "Für Elise", artist: "BEETHOVEN", bpm: 100, events: [
+    [76,.5],[75,.5],[76,.5],[75,.5],[76,.5],[71,.5],[74,.5],[72,.5],
+    [69,1],[60,.5],[64,.5],[69,.5],[71,1],[64,.5],[68,.5],[71,.5],
+    [72,1],[64,.5],[76,.5],[75,.5],[76,.5],[75,.5],[76,.5],[71,.5],[74,.5],[72,.5],
+    [69,1],[60,.5],[64,.5],[69,.5],[71,1],[64,.5],[68,.5],[71,.5],[69,2] ] },
+  { id: "still-dre", title: "Still D.R.E.", artist: "DR. DRE", bpm: 93, events: [
+    ...Array(8).fill([[60,64,69],.5]), ...Array(3).fill([[59,64,69],.5]), ...Array(5).fill([[59,64,67],.5]) ] },
+  { id: "ny-state", title: "N.Y. State of Mind", artist: "NAS — SIMPLIFIED", bpm: 83, events: [
+    [[63,67,72],1.5], [[62,65,70],1], [[60,63,68],.5], [75,.5], [74,.5] ] },
+  { id: "lemonade", title: "Lemonade", artist: "GUCCI MANE", bpm: 142, events: [
+    [67,.5],[70,.5],[72,.5],[67,.5],[65,.5],[68,.5],[67,.5],[67,1] ] }
+];
+let lessonSong = null, lessonMode = null, lessonIdx = 0, lessonPlaying = false,
+    lessonTempo = 0.75, lessonLoop = true, lessonTimer = null, lessonPending = null;
+function scrollKeyIntoView(midi) {
+  const sc = $("pianoScroll"); if (!sc) return;
+  const left = keyLeft[midi]; if (left == null) return;
+  const vw = sc.clientWidth || 0;
+  if (vw && left >= sc.scrollLeft + 16 && left <= sc.scrollLeft + vw - KEY_W - 16) return;
+  sc.scrollLeft = Math.max(0, left - vw / 2 + KEY_W / 2);
+}
+function clearTargets() { document.querySelectorAll(".target").forEach(el => el.classList.remove("target")); }
+function stopLesson() { if (lessonTimer) { clearTimeout(lessonTimer); lessonTimer = null; } lessonPlaying = false; clearTargets(); }
+function updateLessonUI() {
+  if (!lessonSong) return;
+  const total = lessonSong.events.length;
+  const done = Math.min(lessonIdx, total);
+  $("lessonProg").textContent = "NOTE " + done + " / " + total;
+  $("lessonFill").style.width = (total ? (done / total) * 100 : 0) + "%";
+  const wb = $("lessonWatch");
+  wb.textContent = (lessonMode === "watch" && lessonPlaying) ? "⏸ PAUSE" : "▶ WATCH IT";
+  wb.classList.toggle("on", lessonMode === "watch");
+  $("lessonPlay").classList.toggle("on", lessonMode === "play");
+  $("lessonLoop").classList.toggle("on", lessonLoop);
+}
+function flashKey(m) { const el = keyEls[m]; if (!el) return; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 280); }
+function lessonStep() {
+  if (!lessonSong || lessonMode !== "watch" || !lessonPlaying) return;
+  if (lessonIdx >= lessonSong.events.length) {
+    if (lessonLoop) { lessonIdx = 0; updateLessonUI(); lessonTimer = setTimeout(lessonStep, 700); }
+    else { lessonPlaying = false; $("lessonMsg").textContent = "That's the whole thing. Hit PLAY IT and tap the glowing keys yourself."; updateLessonUI(); }
+    return;
+  }
+  const ev = lessonSong.events[lessonIdx]; lessonIdx++;
+  audio();
+  const midis = Array.isArray(ev[0]) ? ev[0] : [ev[0]];
+  midis.forEach(m => { pianoTrigger(m, AC.currentTime + 0.01, 0.95, pianoVoice); flashKey(m); });
+  scrollKeyIntoView(midis[0]);
+  updateLessonUI();
+  lessonTimer = setTimeout(lessonStep, ev[1] * 60000 / lessonSong.bpm / lessonTempo);
+}
+function lessonShowTarget() {
+  clearTargets();
+  if (!lessonSong || lessonMode !== "play" || lessonIdx >= lessonSong.events.length) return;
+  const ev = lessonSong.events[lessonIdx];
+  const midis = Array.isArray(ev[0]) ? ev[0] : [ev[0]];
+  lessonPending = new Set(midis);
+  midis.forEach(m => { const el = keyEls[m]; if (el) el.classList.add("target"); });
+  scrollKeyIntoView(midis[0]);
+  updateLessonUI();
+}
+function lessonTap(midi) {
+  if (!lessonPending || !lessonPending.has(midi)) return;
+  lessonPending.delete(midi);
+  const el = keyEls[midi]; if (el) el.classList.remove("target");
+  if (lessonPending.size) { updateLessonUI(); return; }
+  lessonIdx++;
+  updateLessonUI();
+  if (lessonIdx >= lessonSong.events.length) {
+    $("lessonMsg").textContent = "🔥 You played " + lessonSong.title + "!" + (lessonLoop ? " Running it back — keep going." : "");
+    if (lessonLoop) { lessonIdx = 0; lessonTimer = setTimeout(lessonShowTarget, 900); }
+  } else {
+    lessonTimer = setTimeout(lessonShowTarget, 170);
+  }
+}
+function selectSong(song, btn) {
+  stopLesson();
+  lessonSong = song; lessonIdx = 0; lessonMode = "watch"; lessonPlaying = true; lessonPending = null;
+  document.querySelectorAll(".song-btn").forEach(b => b.classList.toggle("on", b === btn));
+  $("lessonPanel").hidden = false;
+  $("lessonTitle").textContent = song.title;
+  $("lessonMsg").textContent = "Watch the keys light up — pause it or slow it down with SPEED. Tap PLAY IT when you're ready to play it yourself.";
+  audio(); updateLessonUI(); lessonStep();
+  lcdHit("LEARN: " + song.title.toUpperCase());
+}
+SONGS.forEach(song => {
+  const b = document.createElement("button"); b.className = "song-btn"; b.dataset.song = song.id;
+  b.innerHTML = song.title + "<small>" + song.artist + "</small>";
+  b.addEventListener("click", () => selectSong(song, b));
+  $("songList").appendChild(b);
+});
+$("lessonWatch").addEventListener("click", () => {
+  if (!lessonSong) return;
+  if (lessonMode !== "watch") { stopLesson(); lessonMode = "watch"; lessonIdx = 0; lessonPlaying = true; $("lessonMsg").textContent = "Watch the keys light up — pause it or slow it down with SPEED."; lessonStep(); }
+  else if (lessonPlaying) { lessonPlaying = false; if (lessonTimer) { clearTimeout(lessonTimer); lessonTimer = null; } }
+  else { lessonPlaying = true; lessonStep(); }
+  updateLessonUI();
+});
+$("lessonPlay").addEventListener("click", () => {
+  if (!lessonSong) return;
+  stopLesson(); lessonMode = "play"; lessonIdx = 0;
+  $("lessonMsg").textContent = "Your turn — tap the glowing key. Chords glow together, tap each one. No timer, go at your pace.";
+  lessonShowTarget(); updateLessonUI();
+});
+$("lessonRestart").addEventListener("click", () => {
+  if (!lessonSong) return;
+  stopLesson(); lessonIdx = 0;
+  if (lessonMode === "watch") { lessonPlaying = true; lessonStep(); }
+  else lessonShowTarget();
+  updateLessonUI();
+});
+$("lessonLoop").addEventListener("click", () => { lessonLoop = !lessonLoop; updateLessonUI(); });
+$("lessonTempo").addEventListener("input", e => { lessonTempo = +e.target.value / 100; $("lessonTempoVal").textContent = e.target.value + "%"; });
 buildPiano();
 renderRoll();
 try { audio(); } catch (e) {} /* pre-decode samples at load so the first tap on a sample pad is instant */
