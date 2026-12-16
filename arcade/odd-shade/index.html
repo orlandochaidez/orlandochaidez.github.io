@@ -32,6 +32,7 @@
   .hrow.best{outline:2px solid #ffd23f}
   footer{color:#6b7385;font-size:11.5px;text-align:center;margin-top:12px}
   footer a{color:#8fc2ff}
+.tile.gotaway{outline:5px solid #fff;box-shadow:0 0 0 9px #ff2b2b,0 0 34px #ff2b2b;animation:pulse .55s infinite alternate;position:relative;z-index:2}.tile.gotaway:after{content:'👁️';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px}.tile.dimmed{opacity:.35}@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.14)}}
 </style>
 </head>
 <body>
@@ -131,7 +132,8 @@ function endGame(){
   const r=rating(level);
   history.unshift({t:Date.now(),level:level,rating:r});
   history=history.slice(0,50);saveHistory();renderHistory();hud();
-  setMsg('⏰ Time!<small>You reached <b>level '+level+'</b> — '+r+'</small>');
+  document.querySelectorAll('.tile').forEach((t,i)=>{t.classList.add(i===G.odd?'gotaway':'dimmed');});
+  setMsg('⏰ Time! The pesky one is circled 👁️<small>You reached <b>level '+level+'</b> — '+r+'</small>');
   const b=document.getElementById('start');b.textContent='↻ PLAY AGAIN';b.style.display='block';
 }
 document.getElementById('grid').addEventListener('click',e=>{
