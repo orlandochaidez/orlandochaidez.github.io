@@ -82,6 +82,7 @@
     .page{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:0 16px;align-items:start}
     .page .cat,.page .folder-body{grid-column:1/-1}
     .folder-body{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:0 16px;align-items:start}
+    .folder-body[hidden]{display:none!important}
     .folder-body .card{margin-left:0;margin-right:0}
   }
   .cat{position:sticky;top:0;z-index:5;font-size:19px;font-weight:800;letter-spacing:.4px;
