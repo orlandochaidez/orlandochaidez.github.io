@@ -47,7 +47,21 @@
   .note{text-align:center;color:#8b94a3;font-size:12.5px;margin-top:10px;line-height:1.5}
 </style>
 </head>
-<body>
+<body><div id="ageGate" style="position:fixed;inset:0;z-index:9999;background:rgba(8,10,14,.97);display:flex;align-items:center;justify-content:center;padding:20px">
+<div style="max-width:380px;text-align:center;background:#173f35;border:3px solid #2a6b58;border-radius:18px;padding:28px 22px;color:#fff;font-family:system-ui,sans-serif">
+<div style="font-size:52px">🔞</div>
+<h1 style="margin:8px 0;font-size:26px">Are you over 18?</h1>
+<p style="color:#cfe8dd;line-height:1.45">Brand Theft Auto is grown-folks business. Beer, smoke, Youngstown nonsense.</p>
+<button id="ageYes" style="display:block;width:100%;margin:14px 0 10px;padding:16px;border:0;border-radius:999px;background:#ffd23f;color:#231a00;font-size:19px;font-weight:900;cursor:pointer">Yeah, I'm 18+</button>
+<button id="ageNo" style="display:block;width:100%;padding:16px;border:2px solid #2a6b58;border-radius:999px;background:transparent;color:#fff;font-size:17px;font-weight:800;cursor:pointer">Nah, I'm a kid</button>
+</div></div>
+<script>
+(function(){var g=document.getElementById('ageGate');
+try{if(sessionStorage.getItem('bta-18')==='yes'){g.remove();return;}}catch(e){}
+document.getElementById('ageYes').onclick=function(){try{sessionStorage.setItem('bta-18','yes');}catch(e){}g.remove();};
+document.getElementById('ageNo').onclick=function(){location.href='../kitten-maze/';};})();
+</script>
+
 <div class="wrap">
   <div class="topbar">
     <a class="back" href="../index.html">← All games</a>
