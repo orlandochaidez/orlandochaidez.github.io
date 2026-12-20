@@ -66,12 +66,11 @@ $('tapBtn').onclick=()=>{ if(i>=BEATS.length){i=0;taps=0;render();return;}
  if(navigator.vibrate)navigator.vibrate(12);
  for(let k=0;k<10;k++){const s=document.createElement('span');s.textContent=['✨','⭐','💫'][k%3];s.style.left=(38+Math.random()*24)+'%';s.style.top=(20+Math.random()*14)+'%';s.style.fontSize=(16+Math.random()*20)+'px';$('floaters').appendChild(s);setTimeout(()=>s.remove(),1400);}
  if(taps>=BEATS[i][5]&&BEATS[i][7]){render();return;}
- if(taps>=BEATS[i][5]){advance();return;}}
+ if(taps>=BEATS[i][5]){advance();return;}render();}
 function advance(){const card=BEATS[i][6];i++;taps=0;
    if(card&&!seen.find(c=>c[0]===card[0])){seen.push(card);localStorage.setItem('chaos-tap-cards',JSON.stringify(seen));toast('🃏 New god card: '+card[1]+' '+card[0]);}
    if(i>=BEATS.length){localStorage.setItem('chaos-tap-done','1');toast('🏛️ You built the Greek universe!');}
- }
- render();};
+ render();}
 $('factBtn').onclick=()=>{const f=$('fact');f.style.display=f.style.display==='block'?'none':'block';};
 $('cardsBtn').onclick=()=>{const d=$('drawer');const open=d.style.display==='block';d.style.display=open?'none':'block';
  d.innerHTML='<b style="font-family:system-ui">🃏 Your god cards ('+seen.length+')</b>'+(seen.length?seen.map(c=>'<div class="god"><span>'+c[1]+'</span><div><b>'+c[0]+'</b><br>'+c[2]+'</div></div>').join(''):'<p><small>None yet — keep tapping creation.</small></p>');};
