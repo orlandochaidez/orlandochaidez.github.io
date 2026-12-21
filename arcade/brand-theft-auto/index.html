@@ -45,6 +45,34 @@
   .row select{flex:1.4;border:1px solid #3a4050;border-radius:10px;padding:10px;font-weight:800;background:#232733;color:#fff;font-family:inherit;font-size:14px}
   .row button{flex:1;border:1px solid #3a4050;border-radius:10px;padding:11px;font-weight:800;cursor:pointer;background:#232733;color:#fff;font-family:inherit}
   .note{text-align:center;color:#8b94a3;font-size:12.5px;margin-top:10px;line-height:1.5}
+
+  /* Combo Lab overlay */
+  #comboLab{position:fixed;inset:0;z-index:9000;background:rgba(8,10,14,.96);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:14px 10px 30px}
+  .combo-box{width:min(560px,100%);background:#173f35;border:3px solid #2a6b58;border-radius:18px;padding:18px 14px;color:#fff}
+  .combo-box h2{margin:0 0 4px;font-size:22px;text-align:center;color:#ffe9a8}
+  #comboSub{text-align:center;color:#cfe8dd;font-size:13.5px;line-height:1.45;margin:0 0 6px}
+  #comboCount{text-align:center;font-size:12.5px;font-weight:800;color:#9ecbff;margin-bottom:12px}
+  .combo-tabs{display:flex;gap:6px;margin-bottom:12px}
+  .combo-tabs button{flex:1;padding:10px 4px;border-radius:10px;border:2px solid #2a6b58;background:#0e2a23;color:#cfe8dd;font-weight:900;font-size:13px;cursor:pointer;font-family:inherit}
+  .combo-slots{display:flex;align-items:stretch;gap:8px;margin-bottom:10px}
+  .combo-slot{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;background:#0e2a23;border:2px dashed #2a6b58;border-radius:12px;padding:8px;font-weight:900;font-size:15px}
+  .combo-plus{align-self:center;font-size:22px;font-weight:900;color:#ffd23f}
+  .combo-empty{color:#7fa393;font-weight:700;font-size:13px}
+  #comboGo{width:100%;padding:15px;border:0;border-radius:999px;background:#ffd23f;color:#231a00;font-size:18px;font-weight:900;cursor:pointer;font-family:inherit}
+  #comboGo:disabled{opacity:.45;cursor:default}
+  #comboResult{margin:12px 0}
+  .combo-card{background:#fff;color:#171a22;border-radius:14px;padding:16px;text-align:center;border:3px solid #e8dcc0}
+  .combo-card.discovery{border-color:#ffd23f;box-shadow:0 0 24px rgba(255,210,63,.55)}
+  .combo-badge{font-weight:900;color:#b8860b;letter-spacing:1px;margin-bottom:6px}
+  .combo-emoji{font-size:52px;line-height:1.1}
+  .combo-name{font-size:23px;font-weight:900;margin:4px 0}
+  .combo-effect{font-size:14.5px;color:#444}
+  .combo-from{font-size:12px;color:#888;margin-top:8px}
+  #comboGrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .combo-chip{border:2px solid #2a6b58;background:#0e2a23;color:#e8f5ee;border-radius:999px;padding:8px 12px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .combo-chip.found{border-color:#ffd23f}
+  .combo-chip.sel{background:#ffd23f;color:#231a00;border-color:#ffd23f}
+  #comboClose{width:100%;margin-top:14px;padding:13px;border-radius:999px;border:2px solid #2a6b58;background:transparent;color:#fff;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit}
 </style>
 </head>
 <body><div id="ageGate" style="position:fixed;inset:0;z-index:9999;background:rgba(8,10,14,.97);display:flex;align-items:center;justify-content:center;padding:20px">
@@ -61,6 +89,23 @@ try{if(sessionStorage.getItem('bta-18')==='yes'){g.remove();return;}}catch(e){}
 document.getElementById('ageYes').onclick=function(){try{sessionStorage.setItem('bta-18','yes');}catch(e){}g.remove();};
 document.getElementById('ageNo').onclick=function(){location.href='../kitten-maze/';};})();
 </script>
+
+
+<div id="comboLab"><div class="combo-box">
+  <h2 id="comboTitle">🧪 Combo Lab</h2>
+  <p id="comboSub"></p>
+  <div id="comboCount"></div>
+  <div class="combo-tabs">
+    <button data-combo-station="fridge">🧊 Mom's Fridge</button>
+    <button data-combo-station="shotz">🍸 Shotz Bar</button>
+    <button data-combo-station="strain">🌿 Strain Cross</button>
+  </div>
+  <div class="combo-slots"><div class="combo-slot" id="comboSlotA"></div><div class="combo-plus">+</div><div class="combo-slot" id="comboSlotB"></div></div>
+  <button id="comboGo">🧪 COMBINE!</button>
+  <div id="comboResult"></div>
+  <div id="comboGrid"></div>
+  <button id="comboClose">← Back to Youngstown</button>
+</div></div>
 
 <div class="wrap">
   <div class="topbar">
@@ -176,6 +221,9 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
   let actPlace='home';
   function act(id){
     const place=actPlace;
+    if(id==='comboFridge'){ openCombo('fridge'); return; }
+    if(id==='comboShotz'){ openCombo('shotz'); return; }
+    if(id==='comboStrain'){ openCombo('strain'); return; }
     if(id==='rtDrive'){ RT.driving=true; RT.skate=false; const c=rtCar(); P.i=c.x; P.j=c.y; curSpotKey='__force__'; toast='🚗 Driving'; toastT=1.5; return; }
     if(id==='rtPark'){ RT.driving=false; const c=rtCar(); P.i=c.x+(Math.cos(c.a)*0-20); P.j=c.y+14; curSpotKey='__force__'; save(); return; }
     switch(id){
@@ -298,6 +346,9 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
     buySlice:['🍕 Order a Slice','$4 · quick bite · energy +',0], buyPie:['🍕 Order a Whole Pie','$14 · 1 hr · energy ++ · mood ++',0],
     attendClass:['🎓 Sit In On a Class','1 hr · feel smarter, retain nothing',0], staleBread:['🍞 Eat the Ancient Bread','free · a 1997 original · energy +, health −',0], buySnack:['🍫 Grab a Snack','$4 · eaten on the spot · energy +',0], buyScratcher:['🎟️ Buy a Scratcher','$5 · might hit, probably won’t',0],
     bowlDoor:['🎳 Try the Door','West Side Bowl is not enterable yet',0],
+    comboFridge:['🧪 Combo Lab: Mom\'s Fridge','Combine two foods · invent a dish · free',1],
+    comboShotz:['🧪 Combo Lab: Shotz Bar','Mix two drinks · invent a cocktail · free',1],
+    comboStrain:['🧪 Combo Lab: Strain Cross','Cross two strains with Eddie · free',1],
     rtDrive:['🚗 Drive Mom\'s Buick','Way faster than walking · she said it\'s fine (she did not)',1], rtPark:['🅿️ Park & Get Out','Leave the Buick right here',0]
   };
 
@@ -485,7 +536,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
       water:[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[0,11],[0,12],[0,13],[0,14],[0,15],[0,16],[0,17],[0,18],[0,19],[2,17],[2,18],[3,18]],
       props:[[1,1,'tree'],[18,1,'tree'],[1,6,'tree'],[1,10,'tree'],[18,7,'tree'],[18,11,'tree'],[18,9,'car'],[1,16,'tree'],[17,16,'tree'],[18,18,'tree'],[15,17,'flag'],[4,19,'tree']],
       spots:[
-        {p:[8.4,5.9],r:1.15,acts:['buyWeed'],place:'factory',label:'Eddie'}
+        {p:[8.4,5.9],r:1.15,acts:['buyWeed','comboStrain'],place:'factory',label:'Eddie'}
       ],
       doors:{ '8,5':{to:'factory',at:[5,5]}, '8,8':{to:'steel',at:[4,4.5]}, '8,11':{to:'wedgewood',at:[4,4.5]}, '8,12':{to:'liquor',at:[2,5]}, '8,14':{to:'circlek',at:[2,3.5]},
               '11,4':{to:'home',at:[4,6]}, '11,6':{to:'schwebels',at:[4,4.5]}, '11,10':{to:'shotz',at:[6,4]},
@@ -511,7 +562,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
       ],
       spots:[
         {p:[1,2.4],r:1.35,acts:['sleep'],place:'home',label:'Bed'},
-        {p:[7.4,1.7],r:1.4,acts:['eat'],place:'home',label:"Mom's kitchen"},
+        {p:[7.4,1.7],r:1.4,acts:['eat','comboFridge'],place:'home',label:"Mom's kitchen"},
         {p:[6,1.7],r:1.25,acts:['help'],place:'home',label:'Kitchen sink'},
         {p:[3.5,6.3],r:1.5,acts:['tv','smokeWeed','drinkBeer','drinkBottle','smokeCig'],place:'home',label:'Couch'}
       ],
@@ -551,7 +602,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
         {i0:6,j0:3,i1:7,j1:4,h:8,wall:'#4a3220',roof:'#5d4028',emoji:'🍺'},
         {i0:2,j0:4,i1:3,j1:5,h:8,wall:'#4a3220',roof:'#5d4028',emoji:'🥃'}
       ],
-      spots:[ {p:[3.5,2.4],r:1.6,acts:['shotzBeer','shotzShot'],place:'shotz',label:'Bar'} ],
+      spots:[ {p:[3.5,2.4],r:1.6,acts:['shotzBeer','shotzShot','comboShotz'],place:'shotz',label:'Bar'} ],
       doors:{ '6,5':{to:'town',at:[9.5,10.6]} },
       npcs:[
         {p:[5.5,2.7],pal:PAL_K,off:0,lines:["Sleeves are just sleeves that gave up.","I peaked in 2011 and I stand by it.","Bald ain't a flaw, it's a solar panel.","Hold my beer. Metaphorically. It's mine.","Tell Brandino his tab's a group project now.","I don't chase waterfalls. Or cardio."]},
@@ -763,7 +814,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
   }
   function rtSpots(){
     const list=[], e=rtEddie(), car=rtCar();
-    list.push({p:e,r:34,acts:['buyWeed'],place:'factory',label:'Eddie, by the loading dock'});
+    list.push({p:e,r:34,acts:['buyWeed','comboStrain'],place:'factory',label:'Eddie, by the loading dock'});
     if(RT.driving) list.push({p:[P.i,P.j],r:9999,acts:['rtPark'],place:'town',label:"Mom's Buick"});
     else list.push({p:[car.x,car.y],r:40,acts:['rtDrive'],place:'town',label:"Mom's Buick"});
     return list;
@@ -1626,7 +1677,99 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
     }
   }
 
-  window.__bta={ get S(){return S;}, get scene(){return scene;}, P, mom,
+
+  // ================= COMBO LAB (website only) =================
+  // Infinite Craft pattern: pick two, AI invents the result once, shared cache
+  // serves it to everyone forever. Results join your inventory to combine further.
+  const COMBO_API='https://combo-lab.dumbereverydaypodcast-354.workers.dev/combine';
+  const COMBO_STATIONS={
+    fridge:{title:"🧪 Mom's Fridge — Combo Lab", sub:"Raid the fridge. Combine two foods, invent a dish. Mom is not supervising.",
+      starters:["Leftover Meatloaf","Grape Jelly","Pierogies","Brier Hill Pizza Slice","Wedding Soup","Kolbassi","Sauerkraut","Hot Peppers in Oil","Ranch Dressing","Bologna","American Cheese","Wonder Bread","Tater Tots","Green Bean Casserole","Jell-O Salad","Cool Whip","Pickle Juice","Ketchup","Mustard","Mayonnaise","Cold Spaghetti","Meatballs","Mashed Potatoes","Gravy","Corn on the Cob","Watermelon","Deviled Eggs","Potato Salad","Chicken Wings","Hot Sauce","Peanut Butter","Marshmallow Fluff"]},
+    shotz:{title:"🧪 Shotz Bar — Combo Lab", sub:"Mix two drinks. The bartender allows it. The bartender allows everything.",
+      starters:["Fireball","Pickle Juice","Vodka","Tequila","Jagermeister","Rumple Minze","Malibu Rum","Blue Curacao","Peach Schnapps","Butterscotch Schnapps","Irish Cream","Kahlua","Grenadine","Lime Juice","Tabasco","Worcestershire","Tomato Juice","Clam Juice","Energy Drink","Cola","Root Beer","Cream Soda","Orange Juice","Pineapple Juice","Cranberry Juice","Sweet Tea","Coffee","Whipped Cream","Cinnamon","Salt Rim","Maraschino Cherry","Olive Brine"]},
+    strain:{title:"🧪 Strain Cross — Combo Lab", sub:"Eddie's breeding program. Cross two strains, name the baby. Purely cartoon science.",
+      starters:["Youngstown Diesel","Mahoning Mist","Steel Mill Kush","Brier Hill Bud","Wedgewood Wonder","Mill Creek Mint","Penguin Purple","Boardman Berry","Austintown Amber","Girard Grape","Niles Nightcap","Struthers Skunk","Campbell Cookies","Poland Pine","Canfield Cake","Hubbard Haze","Liberty Lemon","Warren Watermelon","Salem Sage","Sharon Sherbet","Hermitage Honey","Greenville Green","Mercer Mango","Trumbull Truffle","Ashtabula Apple","Lake Erie Lemonade","Rust Belt Runtz","Valley Vanilla","Cookie Table Kush","Pierogi Punch","Wedding Soup Weed","Shotz Special"]}
+  };
+  let comboInv=null, comboStation='fridge', comboSel=[], comboBusy=false;
+  function comboLoad(){
+    try{ comboInv=JSON.parse(localStorage.getItem('bta-combo-lab-v1')); }catch(e){ comboInv=null; }
+    if(!comboInv||typeof comboInv!=='object') comboInv={fridge:[],shotz:[],strain:[],discoveries:0};
+    for(const k of ['fridge','shotz','strain']) if(!Array.isArray(comboInv[k])) comboInv[k]=[];
+    if(typeof comboInv.discoveries!=='number') comboInv.discoveries=0;
+  }
+  function comboSave(){ try{ localStorage.setItem('bta-combo-lab-v1',JSON.stringify(comboInv)); }catch(e){} }
+  function comboEsc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function comboItems(st){
+    const seen=new Map();
+    for(const n of COMBO_STATIONS[st].starters) seen.set(n.toLowerCase(),{name:n,emoji:'',starter:true});
+    for(const it of comboInv[st]) seen.set(it.name.toLowerCase(),it);
+    return [...seen.values()].sort((x,y)=>(x.starter===y.starter? x.name.localeCompare(y.name) : x.starter?1:-1));
+  }
+  function comboRender(){
+    const st=comboStation, cfg=COMBO_STATIONS[st];
+    $('comboTitle').textContent=cfg.title;
+    $('comboSub').textContent=cfg.sub;
+    $('comboCount').textContent='🧺 '+comboItems(st).length+' ingredients · ⭐ '+comboInv.discoveries+' first discoveries';
+    $('comboSlotA').innerHTML=comboSel[0]?comboEsc(comboSel[0]):'<span class="combo-empty">pick one ↓</span>';
+    $('comboSlotB').innerHTML=comboSel[1]?comboEsc(comboSel[1]):'<span class="combo-empty">pick another ↓</span>';
+    $('comboGo').disabled=comboBusy||comboSel.length<2;
+    $('comboGo').textContent=comboBusy?'🧪 Mixing…':'🧪 COMBINE!';
+    $('comboGrid').innerHTML=comboItems(st).map(it=>{
+      const sel=comboSel.includes(it.name);
+      return '<button class="combo-chip'+(sel?' sel':'')+(it.starter?'':' found')+'" data-combo="'+comboEsc(it.name)+'">'+(it.emoji?comboEsc(it.emoji)+' ':'')+comboEsc(it.name)+'</button>';
+    }).join('');
+    $('comboGrid').querySelectorAll('[data-combo]').forEach(b=>{ b.onclick=()=>{
+      const n=b.dataset.combo;
+      const i=comboSel.indexOf(n);
+      if(i>=0) comboSel.splice(i,1);
+      else { if(comboSel.length>=2) comboSel.shift(); comboSel.push(n); }
+      comboRender();
+    };});
+  }
+  function openCombo(st){
+    if(!comboInv) comboLoad();
+    comboStation=st; comboSel=[]; comboBusy=false;
+    $('comboResult').innerHTML='';
+    $('comboLab').style.display='flex';
+    comboRender();
+  }
+  function closeCombo(){ $('comboLab').style.display='none'; renderHUD(); }
+  async function comboCombine(){
+    if(comboBusy||comboSel.length<2) return;
+    comboBusy=true; comboRender();
+    const st=comboStation, a=comboSel[0], b=comboSel[1];
+    let r=null;
+    try{
+      const resp=await fetch(COMBO_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({station:st,a,b})});
+      r=await resp.json();
+      if(!resp.ok||!r.name) throw new Error('bad');
+    }catch(e){ r=null; }
+    comboBusy=false;
+    if(!r){
+      $('comboResult').innerHTML='<div class="combo-card"><div class="combo-emoji">📴</div><div class="combo-name">Lab\'s offline</div><div class="combo-effect">The combo machine needs internet. Try again in a sec.</div></div>';
+      comboRender(); return;
+    }
+    const isNew=!comboInv[st].some(it=>it.name.toLowerCase()===r.name.toLowerCase()) &&
+      !COMBO_STATIONS[st].starters.some(n=>n.toLowerCase()===r.name.toLowerCase());
+    if(isNew) comboInv[st].push({name:r.name,emoji:r.emoji||'✨'});
+    if(r.firstDiscovery) comboInv.discoveries++;
+    comboSave();
+    S.mood=clamp(S.mood+(r.firstDiscovery?5:isNew?2:1));
+    addLog('Combo Lab: '+a+' + '+b+' = '+(r.emoji||'')+' '+r.name+(r.firstDiscovery?' ⭐ FIRST DISCOVERY!':''));
+    $('comboResult').innerHTML='<div class="combo-card'+(r.firstDiscovery?' discovery':'')+'">'+
+      (r.firstDiscovery?'<div class="combo-badge">⭐ FIRST DISCOVERY ⭐</div>':'')+
+      '<div class="combo-emoji">'+comboEsc(r.emoji||'✨')+'</div>'+
+      '<div class="combo-name">'+comboEsc(r.name)+'</div>'+
+      '<div class="combo-effect">'+comboEsc(r.effect||'')+'</div>'+
+      '<div class="combo-from">'+comboEsc(a)+' + '+comboEsc(b)+(isNew?' · added to your ingredients!':'')+(r.fallback?' · lab is resting, known combos still work':'')+'</div></div>';
+    comboSel=[];
+    comboRender(); renderHUD();
+  }
+  $('comboGo').onclick=comboCombine;
+  $('comboClose').onclick=closeCombo;
+  document.querySelectorAll('[data-combo-station]').forEach(b=>{ b.onclick=()=>openCombo(b.dataset.comboStation); });
+
+  window.__bta={ combo:{open:openCombo,close:closeCombo,combine:comboCombine,sel:()=>comboSel.slice(),pick:n=>{comboSel.push(n);comboRender();},inv:()=>comboInv}, get S(){return S;}, get scene(){return scene;}, P, mom,
     act:id=>act(id), goto:(s,x,y)=>switchScene(s,x,y), setJoy:(x,y)=>{ joy.x=x; joy.y=y; },
     setPlace:p=>{ actPlace=p; }, nearest:()=>nearestSpot(),
     setDoorCool:v=>{ doorCool=v; }, key:(k,v)=>{ keys[k]=v; },
