@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Big Year — 365</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Big Year">
+<meta name="theme-color" content="#7c3aed">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,Helvetica,Arial,sans-serif;background:#111827;color:#f9fafb}
+.wrap{max-width:1180px;margin:0 auto;padding:10px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.title{font-size:30px;font-weight:900;letter-spacing:.5px}.title span{color:#a78bfa}
+.yearnav button,.tabs button,.chip,.btn{border:1px solid #374151;background:#1f2937;color:#f9fafb;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;font-size:14px;margin:2px}
+.tabs button.on,.btn.primary{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.misogi{margin:10px 0;padding:13px 15px;border-radius:16px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;cursor:pointer}
+.misogi b{font-size:19px}.count{font-size:28px;font-weight:900;text-align:right}.count small{display:block;font-size:11px;opacity:.9}
+.legend{margin:6px 0}.chip{font-size:12px;padding:5px 10px}.chip.off{opacity:.35}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:8px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(3,1fr)}.title{font-size:23px}}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,1fr)}}
+.month{background:#1f2937;border:1px solid #374151;border-radius:14px;padding:8px}
+.month h3{margin:0 0 6px;font-size:13px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;color:#e5e7eb}
+.month h3:hover{color:#a78bfa}
+.days{display:grid;grid-template-columns:repeat(7,1fr);grid-gap:2px}
+.dow{font-size:8px;text-align:center;color:#9ca3af;font-weight:800}
+.day{min-height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;position:relative;cursor:pointer;background:#111827;color:#d1d5db}
+.day.past{opacity:.38}.day.shabbat{background:repeating-linear-gradient(45deg,#111827,#111827 4px,#273449 4px,#273449 5px)}
+.day.today{outline:2px solid #f59e0b;font-weight:900;color:#fff}
+.day.sel{outline:2px solid #a78bfa;font-weight:900;color:#fff}
+.day .dots{position:absolute;bottom:2px;left:0;right:0;text-align:center;line-height:0}
+.day .dots i{display:inline-block;width:5px;height:5px;border-radius:50%;margin:0 1px}
+.empty{background:transparent;cursor:default}
+.panel{margin-top:10px;background:#1f2937;border:1px solid #374151;border-radius:16px;padding:13px}
+.panel h2{margin:0 0 4px;font-size:18px}.muted{color:#9ca3af;font-size:13px}
+.ev{padding:7px 9px;border-radius:10px;background:#111827;margin:6px 0;font-size:14px}
+.ev .del{float:right;background:none;border:0;color:#f87171;font-weight:900;cursor:pointer;font-size:15px}
+input,select,textarea{background:#111827;color:#f9fafb;border:1px solid #374151;border-radius:10px;padding:9px;font-size:15px;margin:3px 2px}
+input[type=text]{width:100%}textarea{width:100%;min-height:56px}
+.row{display:flex;flex-wrap:wrap;align-items:center}
+.board{display:none;grid-template-columns:repeat(3,1fr);grid-gap:8px}
+@media(max-width:760px){.board{grid-template-columns:1fr}}
+.card{background:#1f2937;border:1px solid #374151;border-radius:16px;padding:13px}.card h3{margin:0 0 8px}
+.slot{border:1px dashed #4b5563;border-radius:10px;padding:9px;margin:7px 0;font-size:14px}
+.slot.filled{border-style:solid;border-color:#7c3aed}
+.slot input{width:100%}
+.bar{height:8px;border-radius:99px;background:#111827;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:#22c55e}
+.monthview{display:none}
+.bigday{min-height:74px;align-items:flex-start;justify-content:flex-start;padding:5px;font-size:13px;flex-direction:column}
+.bigday .lbl{font-size:10px;line-height:1.25;margin-top:2px;color:#e5e7eb;word-break:break-word}
+.searchres .ev{cursor:pointer}
+.foot{font-size:12px;color:#9ca3af;margin:12px 0;text-align:center;line-height:1.6}
+.habitcheck{font-size:15px;margin:5px 0;display:block}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <div class="title">BIG <span>YEAR</span> <span id="yearLabel" style="color:#f9fafb">2027</span></div>
+  <div class="yearnav"><button id="prevYear">&#8249;</button><button id="thisYear">Today</button><button id="nextYear">&#8250;</button></div>
+  <div class="tabs">
+   <button id="tYear" class="on">Year Wall</button><button id="tBoard">1-6-4 Board</button><button id="tSearch">Search</button>
+  </div>
+ </div>
+ <div class="misogi" id="misogiBanner">
+  <div><small>&#9733; <span id="misogiYear">2027</span> MISOGI — tap to set yours</small><br><b id="misogiTitle">Your year-defining challenge</b>
+  <div style="font-size:12px;opacity:.92" id="misogiSub">One big thing. 50/50 shot. The year you did that.</div></div>
+  <div class="count"><span id="countNum">—</span><small id="countLbl">days left in the year</small></div>
+ </div>
+
+ <div id="yearView">
+  <div class="legend" id="legend"></div>
+  <div class="legend" id="layers"></div>
+  <div class="grid" id="grid"></div>
+  <div class="monthview" id="monthView"></div>
+  <div class="panel" id="dayPanel">
+   <h2 id="dTitle">Tap any day</h2>
+   <div class="muted" id="dSub">Holidays are pre-loaded. Saturdays are shaded for Shabbat. Add the big stuff first — work fits around it.</div>
+   <div id="dEvents"></div>
+   <div id="dHabits"></div>
+   <hr style="border-color:#374151">
+   <b>Add to this day</b>
+   <input type="text" id="evTitle" placeholder="What's the big thing?">
+   <div class="row">
+    <select id="evCat"></select>
+    <label class="muted">ends <input type="date" id="evEnd"></label>
+    <button class="btn primary" id="evAdd">Add</button>
+   </div>
+   <textarea id="evNotes" placeholder="Notes (optional)"></textarea>
+  </div>
+ </div>
+
+ <div class="board" id="boardView">
+  <div class="card"><h3>1 — Misogi</h3>
+   <div class="slot filled"><input type="text" id="misogiInput" placeholder="Year-defining challenge">
+   <div class="row"><label class="muted">date <input type="date" id="misogiDate"></label><button class="btn primary" id="misogiSave">Save</button></div>
+   <div class="muted" id="misogiCount"></div></div>
+   <div class="muted">Pick something with a 50/50 shot. When you look back, this is what the year was.</div>
+  </div>
+  <div class="card"><h3>6 — Mini-Adventures <span class="muted">(Kevin's Rule)</span></h3><div id="advSlots"></div>
+   <div class="muted" id="advWarn"></div></div>
+  <div class="card"><h3>4 — Winning Habits</h3><div id="habitSlots"></div>
+   <div class="muted">One new habit per quarter. Tap a day on the wall to check it off.</div></div>
+ </div>
+
+ <div class="panel hidden" id="searchView">
+  <h2>Search your year</h2>
+  <input type="text" id="searchBox" placeholder="trip, launch, birthday, holiday...">
+  <div class="searchres" id="searchRes"></div>
+  <hr style="border-color:#374151">
+  <h2>Your year so far</h2><div id="stats" class="muted"></div>
+  <hr style="border-color:#374151">
+  <h2>Backup</h2>
+  <div class="muted">Everything lives on this device. Export a backup file now and then so your year survives a cache purge.</div>
+  <div class="row"><button class="btn" id="exportBtn">Export backup</button>
+  <label class="btn">Import backup<input type="file" id="importFile" accept=".json,application/json" style="display:none"></label></div>
+  <textarea id="backupText" placeholder="Backup text appears here if download is blocked — copy it somewhere safe. Paste a backup here and tap Import from text."></textarea>
+  <button class="btn" id="importTextBtn">Import from text</button>
+ </div>
+
+ <div class="foot">Big Year works offline after first load. Add to Home Screen from Safari's Share menu.<br>
+ Plan your work around your life — not your life around your work.</div>
+</div>
+<script>
+var CATS=[
+ {id:'business',name:'Business',color:'#8b5cf6'},
+ {id:'fitness',name:'Fitness / Bulk',color:'#22c55e'},
+ {id:'family',name:'Family',color:'#f59e0b'},
+ {id:'adventure',name:'Adventure',color:'#06b6d4'},
+ {id:'launch',name:'Launch / Milestone',color:'#ef4444'},
+ {id:'rest',name:'Rest / Trip',color:'#ec4899'},
+ {id:'holiday',name:'Holiday',color:'#eab308'}
+];
+function catColor(id){for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)return CATS[i].color;return '#9ca3af'}
+var store;
+try{store=JSON.parse(localStorage.getItem('bigyear-v1')||'null')}catch(e){store=null}
+if(!store)store={events:[],misogi:{title:'',date:''},adventures:['','','','','',''],advDates:['','','','','',''],habits:['','','',''],habitDone:{},layers:{federal:true,popular:true,jewish:true}};
+function save(){try{localStorage.setItem('bigyear-v1',JSON.stringify(store))}catch(e){alert('Could not save on this device — storage may be full. Export a backup.')}}
+var viewYear=new Date().getFullYear(); if(viewYear<2027)viewYear=2027;
+var selDate=null, zoomMonth=-1;
+var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MFULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function pad(n){return (n<10?'0':'')+n}
+function key(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d)}
+function parseKey(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function nthDow(y,m,dow,n){var d=new Date(y,m,1);var off=(dow-d.getDay()+7)%7;return new Date(y,m,1+off+(n-1)*7)}
+function lastDow(y,m,dow){var d=new Date(y,m+1,0);var off=(d.getDay()-dow+7)%7;return new Date(y,m+1,0-off)}
+function easter(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+function addDays(dt,n){var d=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+n);return d}
+function holidays(y){
+ var H=[];
+ function add(dt,name,layer,note){if(dt.getFullYear()===y)H.push({date:key(dt.getFullYear(),dt.getMonth(),dt.getDate()),title:name,layer:layer,note:note||''})}
+ function fixed(m,d,name,layer){add(new Date(y,m,d),name,layer)}
+ function fed(m,d,name){
+   var dt=new Date(y,m,d);add(dt,name,'federal');
+   if(dt.getDay()===6)add(addDays(dt,-1),name+' (observed)','federal','Federal day off');
+   if(dt.getDay()===0)add(addDays(dt,1),name+' (observed)','federal','Federal day off');
+ }
+ // Federal holidays (actual date + observed day off when it lands on a weekend)
+ fed(0,1,"New Year's Day");
+ add(nthDow(y,0,1,3),'Martin Luther King Jr. Day','federal');
+ add(nthDow(y,1,1,3),"Presidents' Day",'federal');
+ add(lastDow(y,4,1),'Memorial Day','federal');
+ fed(5,19,'Juneteenth');
+ fed(6,4,'Independence Day');
+ add(nthDow(y,8,1,1),'Labor Day','federal');
+ add(nthDow(y,9,1,2),'Columbus Day','federal');
+ fed(10,11,'Veterans Day');
+ add(nthDow(y,10,4,4),'Thanksgiving','federal');
+ fed(11,25,'Christmas Day');
+ var nyNext=new Date(y+1,0,1);
+ if(nyNext.getDay()===6)add(new Date(y,11,31),"New Year's Day (observed)",'federal','Federal day off for Jan 1');
+ // Popular / cultural
+ fixed(1,14,"Valentine's Day",'popular');
+ fixed(2,17,"St. Patrick's Day",'popular');
+ var ea=easter(y);
+ add(addDays(ea,-47),'Mardi Gras','popular');
+ add(addDays(ea,-46),'Ash Wednesday','popular');
+ add(addDays(ea,-7),'Palm Sunday','popular');
+ add(addDays(ea,-2),'Good Friday','popular');
+ add(ea,'Easter Sunday','popular');
+ fixed(4,5,'Cinco de Mayo','popular');
+ add(nthDow(y,4,0,2),"Mother's Day",'popular');
+ add(nthDow(y,5,0,3),"Father's Day",'popular');
+ fixed(9,31,'Halloween','popular');
+ add(addDays(nthDow(y,10,4,4),1),'Black Friday','popular');
+ fixed(11,24,'Christmas Eve','popular');
+ fixed(11,31,"New Year's Eve",'popular');
+ // DST (US)
+ add(nthDow(y,2,0,2),'Daylight Saving begins','popular','Clocks spring forward');
+ add(nthDow(y,10,0,1),'Daylight Saving ends','popular','Clocks fall back');
+ // Jewish holidays 2027 (diaspora; begins sundown the evening before the first full day)
+ if(y===2027){
+  var J=[
+   ['2027-01-23','Tu BiShvat','Begins sundown Jan 22'],
+   ['2027-03-23','Purim','Begins sundown Mar 22'],
+   ['2027-04-21','Passover begins (first seder)','Sundown Apr 21'],
+   ['2027-04-22','Passover — Day 1',''],
+   ['2027-04-29','Passover — last day','Ends nightfall Apr 29'],
+   ['2027-06-11','Shavuot','Begins sundown Jun 10'],
+   ['2027-10-01','Rosh Hashanah begins','Sundown Oct 1'],
+   ['2027-10-02','Rosh Hashanah — Day 1',''],
+   ['2027-10-03','Rosh Hashanah — Day 2',''],
+   ['2027-10-10','Yom Kippur begins','Sundown Oct 10 — fast begins'],
+   ['2027-10-11','Yom Kippur','Fast ends nightfall'],
+   ['2027-10-15','Sukkot begins','Sundown Oct 15'],
+   ['2027-10-16','Sukkot — Day 1',''],
+   ['2027-10-23','Shemini Atzeret / Simchat Torah','Begins sundown Oct 22'],
+   ['2027-12-24','Hanukkah — first candle','Sundown Dec 24'],
+   ['2027-12-25','Hanukkah — Day 1','Eight nights, through Jan 1']
+  ];
+  for(var i=0;i<J.length;i++)H.push({date:J[i][0],title:J[i][1],layer:'jewish',note:J[i][2]});
+ }
+ return H;
+}
+var holCache={};
+function holsFor(y){if(!holCache[y])holCache[y]=holidays(y);return holCache[y]}
+function eventsOn(k){
+ var out=[],i,e;
+ var H=holsFor(+k.slice(0,4));
+ for(i=0;i<H.length;i++)if(H[i].date===k&&store.layers[H[i].layer])out.push({title:H[i].title,cat:'holiday',note:H[i].note,holiday:true,layer:H[i].layer});
+ for(i=0;i<store.events.length;i++){e=store.events[i];if(k>=e.date&&k<=(e.end||e.date))out.push(e)}
+ return out;
+}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function renderLegend(){
+ var h='',i;
+ for(i=0;i<CATS.length;i++)h+='<span class="chip"><span class="dot" style="background:'+CATS[i].color+'"></span>'+CATS[i].name+'</span>';
+ h+='<span class="chip">&#9642; Shabbat (Sat)</span>';
+ document.getElementById('legend').innerHTML=h;
+ var L=[['federal','Federal holidays'],['popular','Popular holidays'],['jewish','Jewish holidays']],lh='';
+ for(i=0;i<L.length;i++)lh+='<button class="chip'+(store.layers[L[i][0]]?'':' off')+'" data-layer="'+L[i][0]+'">'+(store.layers[L[i][0]]?'&#10003; ':'')+L[i][1]+'</button>';
+ document.getElementById('layers').innerHTML=lh;
+ var btns=document.querySelectorAll('#layers button');
+ for(i=0;i<btns.length;i++)btns[i].onclick=function(){var l=this.getAttribute('data-layer');store.layers[l]=!store.layers[l];save();renderAll()};
+ var sel=document.getElementById('evCat');sel.innerHTML='';
+ for(i=0;i<CATS.length-1;i++){var o=document.createElement('option');o.value=CATS[i].id;o.textContent=CATS[i].name;sel.appendChild(o)}
+}
+function dayCell(y,m,d,big){
+ var dt=new Date(y,m,d),k=key(y,m,d),e=document.createElement('div');
+ e.className='day'+(big?' bigday':'');
+ var today=new Date();today=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+ if(dt<today)e.className+=' past';
+ if(dt.getDay()===6)e.className+=' shabbat';
+ if(dt.getTime()===today.getTime())e.className+=' today';
+ if(selDate===k)e.className+=' sel';
+ var evs=eventsOn(k),html='<span>'+d+'</span>';
+ if(big){
+   for(var i=0;i<Math.min(evs.length,3);i++)html+='<span class="lbl"><span class="dot" style="background:'+catColor(evs[i].cat)+'"></span>'+esc(evs[i].title)+'</span>';
+   if(evs.length>3)html+='<span class="lbl muted">+'+(evs.length-3)+' more</span>';
+ }else if(evs.length){
+   html+='<span class="dots">';
+   for(var j=0;j<Math.min(evs.length,4);j++)html+='<i style="background:'+catColor(evs[j].cat)+'"></i>';
+   html+='</span>';
+ }
+ e.innerHTML=html;
+ e.onclick=function(){selectDay(k)};
+ return e;
+}
+function monthBox(y,m,big){
+ var box=document.createElement('div');box.className='month';
+ var h=document.createElement('h3');h.textContent=MFULL[m]+(big?' — tap to go back to year':'');
+ h.onclick=function(){zoomMonth=big?-1:m;renderWall()};
+ box.appendChild(h);
+ var days=document.createElement('div');days.className='days';
+ var dow=['S','M','T','W','T','F','S'];
+ for(var i=0;i<7;i++){var e=document.createElement('div');e.className='dow';e.textContent=dow[i];days.appendChild(e)}
+ var first=new Date(y,m,1).getDay(),total=new Date(y,m+1,0).getDate();
+ for(i=0;i<first;i++){var b=document.createElement('div');b.className='day empty';days.appendChild(b)}
+ for(var d=1;d<=total;d++)days.appendChild(dayCell(y,m,d,big));
+ box.appendChild(days);return box;
+}
+function renderWall(){
+ document.getElementById('yearLabel').textContent=viewYear;
+ document.getElementById('misogiYear').textContent=viewYear;
+ var grid=document.getElementById('grid'),mv=document.getElementById('monthView');
+ grid.innerHTML='';mv.innerHTML='';
+ if(zoomMonth>=0){grid.style.display='none';mv.style.display='block';mv.appendChild(monthBox(viewYear,zoomMonth,true))}
+ else{grid.style.display='grid';mv.style.display='none';for(var m=0;m<12;m++)grid.appendChild(monthBox(viewYear,m,false))}
+ renderBanner();
+}
+function renderBanner(){
+ var t=store.misogi.title;
+ document.getElementById('misogiTitle').textContent=t||'Your year-defining challenge';
+ var today=new Date();today=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+ var target,label;
+ if(store.misogi.date){target=parseKey(store.misogi.date);label='days to your Misogi'}
+ else{target=new Date(viewYear,11,31);label='days left in '+viewYear}
+ var diff=Math.round((target-today)/86400000);
+ document.getElementById('countNum').textContent=diff>=0?diff:'—';
+ document.getElementById('countLbl').textContent=diff>=0?label:'Misogi date passed — how did it go?';
+ document.getElementById('misogiSub').textContent=store.misogi.date?('Locked in for '+store.misogi.date+' — plan the year around it.'):'One big thing. 50/50 shot. The year you did that.';
+ document.getElementById('misogiCount').textContent=store.misogi.date&&diff>=0?diff+' days out.':'';
+}
+function selectDay(k){
+ selDate=k;
+ var dt=parseKey(k);
+ var dow=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][dt.getDay()];
+ document.getElementById('dTitle').textContent=dow+', '+MFULL[dt.getMonth()]+' '+dt.getDate()+', '+dt.getFullYear()+(dt.getDay()===6?' · Shabbat':'');
+ var evs=eventsOn(k),h='';
+ if(!evs.length)h='<div class="muted">Nothing here yet — blank canvas.</div>';
+ for(var i=0;i<evs.length;i++){
+   var e=evs[i];
+   h+='<div class="ev"><span class="dot" style="background:'+catColor(e.cat)+'"></span><b>'+esc(e.title)+'</b>';
+   if(e.end&&e.end!==e.date)h+=' <span class="muted">'+e.date+' → '+e.end+'</span>';
+   if(e.note)h+='<div class="muted">'+esc(e.note)+'</div>';
+   if(!e.holiday)h+='<button class="del" data-del="'+e.id+'" title="Delete">&times;</button>';
+   h+='</div>';
+ }
+ document.getElementById('dEvents').innerHTML=h;
+ var dels=document.querySelectorAll('[data-del]');
+ for(i=0;i<dels.length;i++)dels[i].onclick=function(){
+   var id=this.getAttribute('data-del');
+   store.events=store.events.filter(function(x){return String(x.id)!==String(id)});
+   save();renderAll();
+ };
+ // habits for this day
+ var hh='',any=false;
+ for(i=0;i<4;i++)if(store.habits[i]){any=true;
+   var done=store.habitDone[k]&&store.habitDone[k][i];
+   hh+='<label class="habitcheck"><input type="checkbox" data-habit="'+i+'"'+(done?' checked':'')+'> Q'+(i+1)+' habit: '+esc(store.habits[i])+'</label>';
+ }
+ document.getElementById('dHabits').innerHTML=any?('<hr style="border-color:#374151"><b>Winning habits</b>'+hh):'';
+ var boxes=document.querySelectorAll('[data-habit]');
+ for(i=0;i<boxes.length;i++)boxes[i].onchange=function(){
+   var idx=+this.getAttribute('data-habit');
+   if(!store.habitDone[k])store.habitDone[k]={};
+   store.habitDone[k][idx]=this.checked;save();
+ };
+ document.getElementById('evEnd').value=k;
+ renderWall();
+}
+document.getElementById('evAdd').onclick=function(){
+ if(!selDate){alert('Tap a day first.');return}
+ var title=document.getElementById('evTitle').value.replace(/^\s+|\s+$/g,'');
+ if(!title){alert('Give it a name first.');return}
+ var end=document.getElementById('evEnd').value||selDate;
+ if(end<selDate)end=selDate;
+ store.events.push({id:Date.now(),date:selDate,end:end,title:title,cat:document.getElementById('evCat').value,note:document.getElementById('evNotes').value});
+ document.getElementById('evTitle').value='';document.getElementById('evNotes').value='';
+ save();renderAll();
+};
+function renderBoard(){
+ document.getElementById('misogiInput').value=store.misogi.title||'';
+ document.getElementById('misogiDate').value=store.misogi.date||'';
+ var periods=['Jan–Feb','Mar–Apr','May–Jun','Jul–Aug','Sep–Oct','Nov–Dec'],h='',filled=0,i;
+ for(i=0;i<6;i++){
+   if(store.adventures[i])filled++;
+   h+='<div class="slot'+(store.adventures[i]?' filled':'')+'"><b>#'+(i+1)+' · '+periods[i]+'</b>'
+     +'<input type="text" data-adv="'+i+'" placeholder="Mini-adventure idea" value="'+esc(store.adventures[i])+'">'
+     +'<input type="date" data-advdate="'+i+'" value="'+esc(store.advDates[i])+'"></div>';
+ }
+ document.getElementById('advSlots').innerHTML=h;
+ document.getElementById('advWarn').textContent=filled===6?'All 6 locked. Kevin would be proud.':(6-filled)+' slot(s) empty — every other month, one thing outside the routine.';
+ var advs=document.querySelectorAll('[data-adv]'),advd=document.querySelectorAll('[data-advdate]');
+ for(i=0;i<advs.length;i++)advs[i].onchange=function(){store.adventures[+this.getAttribute('data-adv')]=this.value;save();renderBoard()};
+ for(i=0;i<advd.length;i++)advd[i].onchange=function(){
+   var idx=+this.getAttribute('data-advdate');store.advDates[idx]=this.value;
+   if(this.value&&store.adventures[idx]){
+     var exists=false;
+     for(var j=0;j<store.events.length;j++)if(store.events[j].adv===idx)exists=true;
+     if(!exists)store.events.push({id:Date.now()+idx,date:this.value,end:this.value,title:store.adventures[idx],cat:'adventure',note:'Mini-adventure #'+(idx+1),adv:idx});
+   }
+   save();renderAll();
+ };
+ var hh='';
+ for(i=0;i<4;i++){
+   var done=0,total=0,k;
+   for(k in store.habitDone){total++;if(store.habitDone[k][i])done++}
+   var pct=total?Math.round(done/Math.max(total,1)*100):0;
+   hh+='<div class="slot'+(store.habits[i]?' filled':'')+'"><b>Q'+(i+1)+'</b>'
+     +'<input type="text" data-habitname="'+i+'" placeholder="Winning habit" value="'+esc(store.habits[i])+'">'
+     +(store.habits[i]?'<div class="bar"><i style="width:'+pct+'%"></i></div><span class="muted">'+done+' check-ins</span>':'')
+     +'</div>';
+ }
+ document.getElementById('habitSlots').innerHTML=hh;
+ var hn=document.querySelectorAll('[data-habitname]');
+ for(i=0;i<hn.length;i++)hn[i].onchange=function(){store.habits[+this.getAttribute('data-habitname')]=this.value;save();renderBoard();if(selDate)selectDay(selDate)};
+ renderBanner();
+}
+document.getElementById('misogiSave').onclick=function(){
+ store.misogi.title=document.getElementById('misogiInput').value;
+ store.misogi.date=document.getElementById('misogiDate').value;
+ save();renderAll();alert('Misogi locked in.');
+};
+document.getElementById('misogiBanner').onclick=function(){showView('board')};
+function renderStats(){
+ var counts={},i;
+ for(i=0;i<store.events.length;i++)counts[store.events[i].cat]=(counts[store.events[i].cat]||0)+1;
+ var h='';
+ for(i=0;i<CATS.length-1;i++)h+=CATS[i].name+': <b>'+(counts[CATS[i].id]||0)+'</b> &nbsp; ';
+ var adv=0;for(i=0;i<6;i++)if(store.adventures[i])adv++;
+ h+='<br>Mini-adventures planned: <b>'+adv+'/6</b> · Misogi: <b>'+esc(store.misogi.title||'not set yet')+'</b>';
+ document.getElementById('stats').innerHTML=h;
+}
+function doSearch(){
+ var q=document.getElementById('searchBox').value.toLowerCase(),h='',i,e;
+ if(q.length<2){document.getElementById('searchRes').innerHTML='<div class="muted">Type at least 2 letters.</div>';return}
+ var all=[];
+ var H=holsFor(viewYear);
+ for(i=0;i<H.length;i++)if(store.layers[H[i].layer])all.push({date:H[i].date,title:H[i].title,cat:'holiday'});
+ for(i=0;i<store.events.length;i++)all.push(store.events[i]);
+ all.sort(function(a,b){return a.date<b.date?-1:1});
+ for(i=0;i<all.length;i++){e=all[i];
+   if(e.title.toLowerCase().indexOf(q)>=0)
+     h+='<div class="ev" data-goto="'+e.date+'"><span class="dot" style="background:'+catColor(e.cat)+'"></span><b>'+esc(e.title)+'</b> <span class="muted">'+e.date+'</span></div>';
+ }
+ document.getElementById('searchRes').innerHTML=h||'<div class="muted">Nothing found.</div>';
+ var rows=document.querySelectorAll('[data-goto]');
+ for(i=0;i<rows.length;i++)rows[i].onclick=function(){
+   var k=this.getAttribute('data-goto');viewYear=+k.slice(0,4);zoomMonth=+k.slice(5,7)-1;showView('year');selectDay(k);
+ };
+}
+document.getElementById('searchBox').oninput=doSearch;
+document.getElementById('exportBtn').onclick=function(){
+ var txt=JSON.stringify(store,null,1);
+ document.getElementById('backupText').value=txt;
+ try{
+   var blob=new Blob([txt],{type:'application/json'});
+   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='big-year-backup.json';a.click();
+ }catch(e){}
+};
+function importData(txt){
+ try{var s=JSON.parse(txt);if(!s||!s.events)throw 0;store=s;save();renderAll();alert('Backup imported.')}
+ catch(e){alert('That backup did not parse — check the text and try again.')}
+}
+document.getElementById('importTextBtn').onclick=function(){importData(document.getElementById('backupText').value)};
+document.getElementById('importFile').onchange=function(){
+ var f=this.files[0];if(!f)return;
+ var r=new FileReader();r.onload=function(){importData(r.result)};r.readAsText(f);
+};
+function showView(v){
+ document.getElementById('yearView').style.display=v==='year'?'block':'none';
+ document.getElementById('boardView').style.display=v==='board'?'grid':'none';
+ document.getElementById('searchView').className='panel'+(v==='search'?'':' hidden');
+ document.getElementById('tYear').className=v==='year'?'on':'';
+ document.getElementById('tBoard').className=v==='board'?'on':'';
+ document.getElementById('tSearch').className=v==='search'?'on':'';
+ if(v==='board')renderBoard();
+ if(v==='search')renderStats();
+}
+document.getElementById('tYear').onclick=function(){showView('year')};
+document.getElementById('tBoard').onclick=function(){showView('board')};
+document.getElementById('tSearch').onclick=function(){showView('search')};
+document.getElementById('prevYear').onclick=function(){viewYear--;zoomMonth=-1;renderAll()};
+document.getElementById('nextYear').onclick=function(){viewYear++;zoomMonth=-1;renderAll()};
+document.getElementById('thisYear').onclick=function(){
+ var t=new Date();viewYear=t.getFullYear();zoomMonth=-1;showView('year');
+ selectDay(key(t.getFullYear(),t.getMonth(),t.getDate()));
+};
+function renderAll(){renderLegend();renderWall();renderBoard();if(selDate)selectDay(selDate)}
+renderAll();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+</script>
+</body>
+</html>
