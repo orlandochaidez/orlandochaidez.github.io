@@ -73,6 +73,15 @@
   .combo-chip.found{border-color:#ffd23f}
   .combo-chip.sel{background:#ffd23f;color:#231a00;border-color:#ffd23f}
   #comboClose{width:100%;margin-top:14px;padding:13px;border-radius:999px;border:2px solid #2a6b58;background:transparent;color:#fff;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit}
+  /* Shotz pool overlay (Hank's Rack & Roll, website only) */
+  #poolOverlay{position:fixed;inset:0;z-index:8000;background:#0d1d2b;display:none;flex-direction:column;color:#fff}
+  #poolOverlay.show{display:flex}
+  #poolHead{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#123524;border-bottom:2px solid #2a6b58}
+  #poolHead .pt{flex:1;min-width:0}
+  #poolHead b{display:block;font-size:16px;color:#ffe9a8;letter-spacing:.4px}
+  #poolHead span{display:block;font-size:12px;color:#cfe8dd;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #poolClose{border:2px solid #2a6b58;background:#0e2a23;color:#fff;border-radius:999px;padding:10px 14px;font-weight:900;cursor:pointer;font-family:inherit;font-size:14px;white-space:nowrap}
+  #poolFrame{flex:1;width:100%;border:0;background:#0d1d2b}
 </style>
 </head>
 <body><div id="ageGate" style="position:fixed;inset:0;z-index:9999;background:rgba(8,10,14,.97);display:flex;align-items:center;justify-content:center;padding:20px">
@@ -107,6 +116,12 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
   <button id="comboClose">← Back to Youngstown</button>
 </div></div>
 
+<div id="poolOverlay">
+  <div id="poolHead"><div class="pt"><b>🎱 SHOTZ POOL · Rack &amp; Roll</b><span>The only reason half these fools even come here.</span></div>
+  <button id="poolClose" type="button">← Back to Shotz</button></div>
+  <iframe id="poolFrame" title="Rack and Roll pool at Shotz" allow="autoplay"></iframe>
+</div>
+
 <div class="wrap">
   <div class="topbar">
     <a class="back" href="../index.html">← All games</a>
@@ -138,8 +153,8 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
     home:{name:"🏠 Mom's Crib", text:"Home base. Mom's got food, opinions, and a couch with Brandino's name on it."},
     factory:{name:"🔪 Knife Sharpening Factory", text:"The good money. Eight hours of sparks, blades, and trying not to lose a fingertip. Eddie hangs by the loading dock outside."},
     liquor:{name:"🍾 Liquor Store", text:"Brandino can work the register here — and it's the spot for beer, bottles, and cigs."},
-    shotz:{name:"🍸 Shotz", text:"The neighborhood bar. Brandino can only come in to buy drinks… which is honestly enough."},
-    bowl:{name:"🎳 West Side Bowl", text:"IT'S OPEN. Lanes are oiled, the rental shoes are questionably sanitized, and Brandino is about to put up a number."},
+    shotz:{name:"🍸 Shotz", text:"The neighborhood bar — and let's be honest, the pool table is the main attraction. Half the regulars only come for that table."},
+    bowl:{name:"🎳 West Side Bowl", text:"IT'S OPEN. The balls are chipped, Lane 3 slopes like it has opinions, and there hasn't been a pool table in here in years. Brandino is about to put up a number anyway."},
     hunan:{name:"🥡 Hunan Express", text:"The good Chinese spot next to the Bowl. Plates that undo a whole factory shift, egg rolls that fix a mood."},
     circlek:{name:"⛽ Circle K", text:"Snacks, scratchers, and 24-hour fluorescent-light honesty. Brandino's third home, honestly."},
     wedgewood:{name:'Wedgewood Pizzeria', text:'Wedgewood. The ovens are roaring, the line is real, and nobody in the Valley has ever once said \'let\'s just get Domino\'s.\''},
@@ -207,9 +222,12 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
       liquor:[()=>{ S.mood=clamp(S.mood+5); return 'A regular told Brandino he runs the cleanest register in the neighborhood.'; },
               ()=>{ S.mood=clamp(S.mood-5); S.energy=clamp(S.energy-4); return 'Somebody tried to argue about expired coupons at the liquor store. For ten minutes.'; }],
       shotz:[()=>{ S.mood=clamp(S.mood+8); return 'Somebody at Shotz told Brandino he looks like he has his life together. Lying works.'; },
-             ()=>{ S.mood=clamp(S.mood-6); return 'A dude at Shotz kept trying to explain crypto to Brandino.'; }],
+             ()=>{ S.mood=clamp(S.mood-6); return 'A dude at Shotz kept trying to explain crypto to Brandino.'; },
+             ()=>{ S.mood=clamp(S.mood+6); return 'A regular at Shotz admitted he only comes for the pool table. Everybody nodded like it was church.'; }],
       bowl:[()=>{ S.mood=clamp(S.mood+6); return 'A little kid at the next lane bowled a strike and the whole place lost it. Infectious joy.'; },
-            ()=>{ S.mood=clamp(S.mood-4); return 'Somebody bowled during Brandino’s approach. A formal beef was filed (in his head).'; }],
+            ()=>{ S.mood=clamp(S.mood-4); return 'Somebody bowled during Brandino’s approach. A formal beef was filed (in his head).'; },
+            ()=>{ S.mood=clamp(S.mood+4); return 'Somebody at the Bowl swore that ball was chipped. Nobody argued. The lane does slope a little.'; },
+            ()=>{ S.mood=clamp(S.mood+3); return 'An old-timer at the Bowl pointed at the empty corner: “Pool table used to be right there.” A moment of silence followed.'; }],
       hunan:[()=>{ S.mood=clamp(S.mood+5); return 'The fortune cookie said: “A friend will soon bring snacks.” Brandino chooses to believe.'; },
              ()=>{ S.mood=clamp(S.mood+4); return 'Fortune cookie: “You will get exactly what you ordered.” He did. It was this meal.'; }],
       circlek:[()=>{ S.mood=clamp(S.mood+5); return 'The Circle K clerk nodded at Brandino like a fellow night-shift survivor.'; },
@@ -223,6 +241,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
     const place=actPlace;
     if(id==='comboFridge'){ openCombo('fridge'); return; }
     if(id==='comboShotz'){ openCombo('shotz'); return; }
+    if(id==='poolGame'){ openPool(); return; }
     if(id==='comboStrain'){ openCombo('strain'); return; }
     if(id==='rtDrive'){ RT.driving=true; RT.skate=false; const c=rtCar(); P.i=c.x; P.j=c.y; curSpotKey='__force__'; toast='🚗 Driving'; toastT=1.5; return; }
     if(id==='rtPark'){ RT.driving=false; const c=rtCar(); P.i=c.x+(Math.cos(c.a)*0-20); P.j=c.y+14; curSpotKey='__force__'; save(); return; }
@@ -342,6 +361,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
     buyCigs:['🚬 Buy Cigs','$13 · adds 1 pack to the stash',0],
     shotzBeer:['🍺 Buy a Beer at Shotz','$7 · drank on the spot · mood +',0], shotzShot:['🥃 Buy a Shot at Shotz','$9 · drank on the spot · mood ++',0],
     bowlGame:['🎳 Bowl a Game','$6 · 1 hr · mood ++ · score posted to the log',1],
+    poolGame:['🎱 Play Pool at Shotz','$2 a rack · 1 hr · mood ++ · vs CPU, 2P, or practice',1],
     buyPlate:['🍜 Buy a Plate','$11 · 1 hr · energy ++ · mood +',0], buyEggRoll:['🥟 Buy an Egg Roll','$4 · quick bite · energy +',0],
     buySlice:['🍕 Order a Slice','$4 · quick bite · energy +',0], buyPie:['🍕 Order a Whole Pie','$14 · 1 hr · energy ++ · mood ++',0],
     attendClass:['🎓 Sit In On a Class','1 hr · feel smarter, retain nothing',0], staleBread:['🍞 Eat the Ancient Bread','free · a 1997 original · energy +, health −',0], buySnack:['🍫 Grab a Snack','$4 · eaten on the spot · energy +',0], buyScratcher:['🎟️ Buy a Scratcher','$5 · might hit, probably won’t',0],
@@ -600,13 +620,17 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
       boxes:[
         {i0:0,j0:1,i1:8,j1:2,h:13,wall:'#5d4028',roof:'#4a3220',emoji:'🍸'},
         {i0:6,j0:3,i1:7,j1:4,h:8,wall:'#4a3220',roof:'#5d4028',emoji:'🍺'},
-        {i0:2,j0:4,i1:3,j1:5,h:8,wall:'#4a3220',roof:'#5d4028',emoji:'🥃'}
+        {i0:2,j0:4,i1:3,j1:5,h:8,wall:'#4a3220',roof:'#5d4028',emoji:'🥃'},
+        {i0:3,j0:3,i1:6,j1:5,h:7,wall:'#5d3a1e',roof:'#177a4c',emoji:'🎱',label:'POOL',labelC:'#ffe9a8'}
       ],
-      spots:[ {p:[3.5,2.4],r:1.6,acts:['shotzBeer','shotzShot','comboShotz'],place:'shotz',label:'Bar'} ],
+      spots:[ {p:[3.5,2.4],r:1.6,acts:['shotzBeer','shotzShot','comboShotz'],place:'shotz',label:'Bar'},
+              {p:[6.7,4],r:1.35,acts:['poolGame'],place:'shotz',label:'Pool table'},
+              {p:[4.5,5.4],r:1.35,acts:['poolGame'],place:'shotz',label:'Pool table'} ],
       doors:{ '6,5':{to:'town',at:[9.5,10.6]} },
       npcs:[
-        {p:[5.5,2.7],pal:PAL_K,off:0,lines:["Sleeves are just sleeves that gave up.","I peaked in 2011 and I stand by it.","Bald ain't a flaw, it's a solar panel.","Hold my beer. Metaphorically. It's mine.","Tell Brandino his tab's a group project now.","I don't chase waterfalls. Or cardio."]},
-        {p:[1.8,2.7],pal:PAL_J,off:7.5,lines:["Why so thirsty? It's a bar. Order up.","The smile? It came with the face.","I laugh at the creek sometimes. It gets me.","Names are just noises we answer to.","Ask me about my origin story. I dare you.","Hee. Sorry. The jukebox knows things."]}
+        {p:[5.5,2.7],pal:PAL_K,off:0,lines:["Sleeves are just sleeves that gave up.","I peaked in 2011 and I stand by it.","Bald ain't a flaw, it's a solar panel.","Hold my beer. Metaphorically. It's mine.","Tell Brandino his tab's a group project now.","I don't chase waterfalls. Or cardio.","Real talk? I'm only here for the pool table.","Westside Bowl ain't had a table in YEARS."]},
+        {p:[1.8,2.7],pal:PAL_J,off:7.5,lines:["Why so thirsty? It's a bar. Order up.","The smile? It came with the face.","I laugh at the creek sometimes. It gets me.","Names are just noises we answer to.","Ask me about my origin story. I dare you.","Hee. Sorry. The jukebox knows things.","The pool table is why half of us come.","No pool table, no me. Simple math."]},
+        {p:[1.1,5.2],pal:PAL_GOLF,off:3.75,lines:["I only come here for the pool table.","Rack 'em. Drinks are decoration.","Shotz without pool? I'd be home.","That Bowl table's been gone for years.","This table pays my rent. Emotionally."]} 
       ]
     },
     bowl:{ w:10,h:7,oy:64,walls:true,zoom:1.55,sign:{text:'🎳 WEST SIDE BOWL 🎳',at:[5,0],c:'#7ec8ff'},
@@ -630,7 +654,9 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
         {p:[7,2.5],r:1.8,acts:['bowlGame'],place:'bowl',label:'Lane 3'}
       ],
       doors:{ '1,6':{to:'town',at:[9.6,12.4]} },
-      npcs:[ {p:[3.6,1.2],pal:PAL_BOWL_ATT,off:0,lines:[]} ]
+      npcs:[ {p:[3.6,1.2],pal:PAL_BOWL_ATT,off:0,lines:["Pool table? Gone for years, hon.","That ball's chipped. They all are.","Lane 3 slopes. We don't talk about it.","Shoes are included. Dignity's free.","Half our regulars are at Shotz now. Pool."]},
+             {p:[5.4,5.5],pal:PAL_STU1,off:5,lines:["Man, I miss the pool table in here.","Ain't been a pool table here in years.","Half the homies at Shotz? Pool table.","They took our table. We never healed.","That ball's chipped, I swear on Lane 3."]},
+             {p:[7.2,6.4],pal:PAL_DALE,off:10,lines:["This lane slopes. Watch the ball.","Chipped ball. Crooked lane. Classic.","I only gutter on the crooked lane.","Shotz got pool. We got... this slope.","That ball wobbled. Y'all saw it wobble."]} ]
     },
     hunan:{ w:8,h:6,oy:80,walls:true,zoom:1.75,sign:{text:'🥡 HUNAN EXPRESS',at:[4,0],c:'#ffb03a'},
       floor(i,j){ return (i+j)%2?'#a34a3a':'#964233'; },
@@ -1299,7 +1325,9 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
   }
   /*BOWL-PURE-END*/
 
-  const BG={open:false,built:false,phase:'aim',rolls:[],pins:[],ball:null,aimX:0,raf:0,lastT:0,acc:0,
+  const BOWL_EXCUSES=['That ball is CHIPPED. Look at it wobble.','Lane 3 slopes. Everybody knows it.','This must be the crooked lane again.','The ball did that. Brandino just watched.','Chipped ball + crooked lane = science.','It rolled straight… then remembered Lane 3.','West Side physics. Different rules here.','Somebody oil only ONE side of the lane?'];
+  const BOWL_AIM_HINTS=['🎳 Lane 3 slopes a little. Allegedly.','🎳 That ball? Chipped since forever.','🎳 Aim with your heart. The lane has plans.','🎳 West Side Bowl: trust no lane.'];
+  const BG={open:false,built:false,phase:'aim',rolls:[],pins:[],ball:null,aimX:0,raf:0,lastT:0,acc:0,excuse:0,
     bannerT:0,settleT:0,standingBefore:10,freePlay:false,muted:false,audio:null,rollGain:null,gesture:null,hint:'',done:false};
   function bowlEl(tag,cls,html){ const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
   function buildBowling(){
@@ -1472,7 +1500,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
   function openBowling(freePlay){
     buildBowling();
     BG.open=true; BG.freePlay=!!freePlay; BG.done=false;
-    BG.rolls=[]; BG.pins=bowlRack(); BG.ball=null; BG.aimX=0; BG.phase='aim'; BG.hint=''; BG.acc=0;
+    BG.rolls=[]; BG.pins=bowlRack(); BG.ball=null; BG.aimX=0; BG.phase='aim'; BG.hint='🎳 Chipped balls, crooked Lane 3 — good luck.'; BG.acc=0;
     BG.muted=!!S.bowlMute; BG.muteBtn.textContent=BG.muted?'🔇':'🔊';
     BG.end.style.display='none'; BG.banner.style.display='none';
     BG.ov.classList.add('show');
@@ -1512,9 +1540,12 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
     const tenthSpare=nxBefore.frame===10&&nxBefore.ball===2&&BG.rolls[BG.rolls.length-2]!==10&&standing===0&&knocked>0;
     if(isStrike){ big='STRIKE!'; sub='🚗💨 Mom’s Buick tows that X across the scoreboard!'; }
     else if(isSpare||tenthSpare){ big='SPARE!'; sub='Cleaned it up. The pins respect the hustle.'; }
-    else if(BG.ball&&BG.ball.gutter&&knocked===0){ big='GUTTER'; sub='The lane did that. Obviously.'; }
-    else if(knocked===0){ big='MISS'; sub='The pins didn’t even flinch.'; }
-    else { big=knocked+' DOWN'; sub=standing===1?'One pin left standing. He’s mocking you.':standing+' pins left.'; }
+    else if(BG.ball&&BG.ball.gutter&&knocked===0){ big='GUTTER'; sub=BOWL_EXCUSES[(BG.excuse++)%BOWL_EXCUSES.length]; }
+    else if(knocked===0){ big='MISS'; sub=BOWL_EXCUSES[(BG.excuse++)%BOWL_EXCUSES.length]; }
+    else { big=knocked+' DOWN';
+      // every few rolls the building itself gets blamed — chipped balls, crooked Lane 3
+      sub=(knocked<=6&&BG.rolls.length%3===0)?BOWL_EXCUSES[(BG.excuse++)%BOWL_EXCUSES.length]
+        :(standing===1?'One pin left standing. He’s mocking you.':standing+' pins left.'); }
     BG.banner.querySelector('.big').textContent=big;
     BG.banner.querySelector('.sub').textContent=sub;
     BG.banner.style.display='flex';
@@ -1529,6 +1560,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
     if(nx.fresh) BG.pins=bowlRack();
     else BG.pins=BG.pins.filter(p=>!p.down);
     BG.ball=null; BG.phase='aim'; BG.aimX=0;
+    BG.hint=((BG.rolls.length+1)%3===0)?BOWL_AIM_HINTS[BG.rolls.length%BOWL_AIM_HINTS.length]:'';
     bowlCard(); bowlFoot();
   }
   function finishBowling(){
@@ -1537,9 +1569,9 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
     let flavor;
     if(score>=200) flavor='He was ON FIRE — somebody from league night asked what team he bowls for.';
     else if(score>=160) flavor='Clean game. The pins feared him.';
-    else if(score>=120) flavor='Respectable. The lane only cheated a little.';
-    else if(score>=90) flavor='Only a few gutters, all blamed on the lane.';
-    else if(score>=50) flavor='Rough one. The ball had its own plans and they were not Brandino’s.';
+    else if(score>=120) flavor='Respectable — especially on chipped balls and a crooked Lane 3.';
+    else if(score>=90) flavor='Only a few gutters, all blamed on the slope. Correctly, probably.';
+    else if(score>=50) flavor='Rough one. Chipped ball, crooked lane, zero apologies from the building.';
     else flavor='Historically rough. The shoe guy offered a refund out of pity. Brandino declined with honor.';
     const prevBest=S.bowlBest||0, newBest=score>prevBest;
     if(!BG.freePlay){
@@ -1769,7 +1801,59 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
   $('comboClose').onclick=closeCombo;
   document.querySelectorAll('[data-combo-station]').forEach(b=>{ b.onclick=()=>openCombo(b.dataset.comboStation); });
 
-  window.__bta={ combo:{open:openCombo,close:closeCombo,combine:comboCombine,sel:()=>comboSel.slice(),pick:n=>{comboSel.push(n);comboRender();},inv:()=>comboInv}, get S(){return S;}, get scene(){return scene;}, P, mom,
+
+  // ================= 🎱 Shotz pool (Hank's Rack & Roll, website only) =================
+  // The arcade game loads in an overlay so Brand never leaves Shotz. Same-origin,
+  // so we can hide its arcade back-links and hear how the rack ended.
+  const PG={open:false,startedAt:0,games:0,wins:0,lastResult:'',overSeen:false,poll:0};
+  function openPool(){
+    if(PG.open) return;
+    if(!spend(2)){ addLog('Brandino needs $2 for the pool table at Shotz. The regulars pretended not to notice.'); renderHUD(); return; }
+    PG.open=true; PG.startedAt=Date.now(); PG.games=0; PG.wins=0; PG.lastResult=''; PG.overSeen=false;
+    $('poolFrame').src='../billiards/index.html?from=shotz&v=1';
+    $('poolOverlay').classList.add('show');
+    renderHUD(); save();
+    clearInterval(PG.poll); PG.poll=setInterval(poolPoll,700); poolPoll();
+  }
+  function poolPoll(){
+    if(!PG.open) return;
+    try{
+      const doc=$('poolFrame').contentDocument; if(!doc) return;
+      doc.querySelectorAll('.back-pill,a[href="../index.html"]').forEach(a=>{ a.style.display='none'; });
+      const sub=doc.querySelector('#title .sub');
+      if(sub&&sub.textContent.indexOf('Shotz')<0) sub.textContent='8-ball pool at Shotz · pocket sized';
+      const over=doc.getElementById('over');
+      const showing=!!(over&&over.classList.contains('show'));
+      if(showing&&!PG.overSeen){
+        PG.overSeen=true; PG.games++;
+        const t=(doc.getElementById('overTitle')||{}).textContent||'';
+        PG.lastResult=t.trim();
+        if(/you win/i.test(t)) PG.wins++;
+      } else if(!showing) PG.overSeen=false; // rematch racked — next finish counts too
+    }catch(e){}
+  }
+  function closePool(){
+    if(!PG.open) return;
+    PG.open=false; clearInterval(PG.poll);
+    $('poolOverlay').classList.remove('show');
+    $('poolFrame').src='about:blank';
+    const secs=(Date.now()-PG.startedAt)/1000;
+    if(secs<20&&PG.games===0){ // bailed before really playing — quarters back, no hour burned
+      S.cash+=2;
+      addLog('Brandino racked ’em at Shotz, thought better of it, and got his $2 back. The regulars judged silently.');
+    } else {
+      S.poolGames=(S.poolGames||0)+PG.games; S.poolWins=(S.poolWins||0)+PG.wins;
+      S.energy=clamp(S.energy-2);
+      S.mood=clamp(S.mood+(PG.wins>0?12:PG.games>0?6:8));
+      if(PG.lastResult) addLog('Pool at Shotz: '+PG.lastResult+' Brandino posted up at the table like he owned it.'+(PG.games>1?' ('+PG.games+' racks, '+PG.wins+' won.)':''));
+      else addLog('Brandino ran the pool table at Shotz for a while. Honestly? The only reason to be there.');
+      passTime(1);
+    }
+    renderHUD(); save();
+  }
+  $('poolClose').onclick=closePool;
+
+  window.__bta={ pool:{open:openPool,close:closePool,state:()=>({open:PG.open,games:PG.games,wins:PG.wins,lastResult:PG.lastResult,poolGames:S.poolGames||0,poolWins:S.poolWins||0})}, combo:{open:openCombo,close:closeCombo,combine:comboCombine,sel:()=>comboSel.slice(),pick:n=>{comboSel.push(n);comboRender();},inv:()=>comboInv}, get S(){return S;}, get scene(){return scene;}, P, mom,
     act:id=>act(id), goto:(s,x,y)=>switchScene(s,x,y), setJoy:(x,y)=>{ joy.x=x; joy.y=y; },
     setPlace:p=>{ actPlace=p; }, nearest:()=>nearestSpot(),
     setDoorCool:v=>{ doorCool=v; }, key:(k,v)=>{ keys[k]=v; },
