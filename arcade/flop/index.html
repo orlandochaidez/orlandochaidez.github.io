@@ -31,9 +31,9 @@ const {Engine,Bodies,Body,Composite,Constraint}=Matter;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W,H;function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;}size();addEventListener('resize',size);
 const GROUND=0,SCALE=46; // px per meter, ground y=0 world
-let engine,parts,keys={},faceplants=0,headDown=false,finished=false,startX=0;
+let engine,parts,keys={},faceplants=0,headDown=false,finished=false,startX=0,started=false;
 const bestEl=document.getElementById('best');let best=+localStorage.getItem('flop-best')||0;bestEl.textContent=best.toFixed(1);
-const roasts={start:'🎙️ Q/W thighs · O/P calves. Godspeed, clay man.',splits:'🎙️ HE IS DOING THE SPLITS, FOLKS.',face:'🎙️ FACEPLANT. The clay has spoken.',back:'🎙️ He is running BACKWARDS. Bold strategy.',hurdle:'🎙️ The hurdle approaches. Pray.',win:'🎙️ HE DID IT?! 100 METERS OF PURE CLAY GLORY!'};
+const roasts={start:'🎙️ Press Q, W, O or P to start. He\'ll wait. Q/W thighs · O/P calves.',splits:'🎙️ HE IS DOING THE SPLITS, FOLKS.',face:'🎙️ FACEPLANT. The clay has spoken.',back:'🎙️ He is running BACKWARDS. Bold strategy.',hurdle:'🎙️ The hurdle approaches. Pray.',win:'🎙️ HE DID IT?! 100 METERS OF PURE CLAY GLORY!'};
 let roastState='start';function roast(s){if(s!==roastState){roastState=s;document.getElementById('roast').textContent=roasts[s];}}
 function limb(x,y,len,w){return Bodies.rectangle(x,y,w,len,{density:.0012,friction:.9,restitution:.05,chamfer:{radius:w/2}});}
 function build(){
@@ -50,13 +50,14 @@ function build(){
     j(torso,head,0,-37,0,16),j(torso,thL,-11,36,0,-27),j(torso,thR,11,36,0,-27),
     j(thL,caL,0,27,0,-25),j(thR,caR,0,27,0,-25),
     j(torso,arL,-19,-28,0,-24,.7),j(torso,arR,19,-28,0,-24,.7)]);
-  parts={torso,head,thL,thR,caL,caR,arL,arR};startX=torso.position.x;faceplants=0;finished=false;roastState='';roast('start');
+  parts={torso,head,thL,thR,caL,caR,arL,arR};startX=torso.position.x;faceplants=0;finished=false;started=false;roastState='';roast('start');
 }
 build();
 function muscle(body,dir,power){
   Body.setAngularVelocity(body,body.angularVelocity+dir*power);
 }
 function step(){
+  if(!started){if(keys.q||keys.w||keys.o||keys.p)started=true;else return;}
   const T=.028,C=.034;
   if(keys.q)muscle(parts.thL,-1,T);
   if(keys.w)muscle(parts.thR,1,T);
