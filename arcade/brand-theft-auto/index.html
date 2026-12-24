@@ -160,6 +160,11 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
     wedgewood:{name:'Wedgewood Pizzeria', text:'Wedgewood. The ovens are roaring, the line is real, and nobody in the Valley has ever once said \'let\'s just get Domino\'s.\''},
     steel:{name:"🏭 Abandoned Steel Factory", text:"The plant that built Youngstown, quiet for decades. Rust, pigeons, and Stevie — the last man on shift."},
     schwebels:{name:"🍞 Schwebel's (Abandoned)", text:"Baked fresh daily for sixty years, then one day just… didn't. The racks are still full of bread built to outlive us all."},
+    ghostmcd:{name:"👻 The Old McDonald's (3034 Mahoning)", text:"Torn down years ago. Empty lot, faint arches, and one clown who never clocked out. He still takes orders."},
+    plasma:{name:"🩸 Plasma Center (Mahoning Plaza)", text:"Used to be a grocery store. Now Brandino's blood is the product. Cash today, dignity negotiable."},
+    trek:{name:"☕ Trek Coffee House", text:"1588 Mahoning. Real coffee, adventure theme, laptops everywhere. The West Side's living room."},
+    dollar:{name:"💵 Dollar Store (Mahoning Plaza)", text:"One plaza, TWO dollar stores. This is the one Brandino picked. Loyalty is complicated here."},
+    laterrazza:{name:"🌮 La Terrazza (Abandoned)", text:"The old Mexican spot, dark for years. The kitchen still smells like somebody's abuela is back there. Nobody is back there."},
     ysu:{name:"🎓 YSU Lecture Hall", text:"Youngstown State, home of the Penguins. Brandino is not enrolled, but nobody's checking."},
     town:{name:"🛣️ Youngstown, OH", text:"The real West Side. Mahoning Avenue runs from Wedgewood and Shotz past the Bowl, Hunan and Circle K, with the dead steel mill toward downtown and YSU up the hill. Hop in Mom's Buick or ride the WRTA bus."}
   };
@@ -230,6 +235,17 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
             ()=>{ S.mood=clamp(S.mood+3); return 'An old-timer at the Bowl pointed at the empty corner: “Pool table used to be right there.” A moment of silence followed.'; }],
       hunan:[()=>{ S.mood=clamp(S.mood+5); return 'The fortune cookie said: “A friend will soon bring snacks.” Brandino chooses to believe.'; },
              ()=>{ S.mood=clamp(S.mood+4); return 'Fortune cookie: “You will get exactly what you ordered.” He did. It was this meal.'; }],
+      ghostmcd:[()=>{ S.mood=clamp(S.mood+5); return 'Ghost Ronald waved at Brandino from the empty lot. Brandino waved back. Manners matter, even haunted.'; },
+            ()=>{ S.mood=clamp(S.mood-3); return 'The drive-thru speaker crackled on its own: “welcome to—” then static. Brandino walked faster.'; }],
+      plasma:[()=>{ S.mood=clamp(S.mood+4); return 'A regular at the plasma center gave Brandino the nod. Fellow liquid-asset liquidator.'; },
+            ()=>{ S.energy=clamp(S.energy-3); return 'The plasma center TV was playing the same movie as last time. It is always that movie.'; }],
+      trek:[()=>{ S.mood=clamp(S.mood+5); return 'Somebody at Trek was writing a novel. Brandino respects the grind.'; },
+            ()=>{ S.mood=clamp(S.mood+3); return 'The Trek barista remembered Brandino’s order. He is basically a regular now.'; }],
+      dollar:[()=>{ S.mood=clamp(S.mood+4); return 'Brandino found the good snacks at the dollar store. The other dollar store could never.'; },
+            ()=>{ S.mood=clamp(S.mood-3); return 'A lady at the dollar store paid in exact change. All of it. Every coin.'; }],
+      steel:[()=>{ S.mood=clamp(S.mood+4); return 'Stevie showed Brandino the pigeons’ favorite beam. Prime real estate, apparently.'; }],
+      schwebels:[()=>{ S.mood=clamp(S.mood+3); return 'The Schwebel’s racks creaked in the wind like the building was remembering bread.'; }],
+      laterrazza:[()=>{ S.mood=clamp(S.mood+3); return 'Brandino swore he heard a sizzle from the La Terrazza kitchen. Just the building settling. Probably.'; }],
       circlek:[()=>{ S.mood=clamp(S.mood+5); return 'The Circle K clerk nodded at Brandino like a fellow night-shift survivor.'; },
                ()=>{ S.energy=clamp(S.energy-3); S.mood=clamp(S.mood-3); return 'The slushie machine was down. A small grief, but a real one.'; }]
     };
@@ -274,8 +290,8 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
         S.inv.cigs--; S.mood=clamp(S.mood+4); S.health=clamp(S.health-4);
         addLog('Brandino smoked a cig on the porch and thought about absolutely nothing.'); break;
       case 'buyWeed':
-        if(spend(25)){ S.inv.weed++; addLog('Brandino bought weed from Eddie by the loading dock ($25). Eddie said tell nobody.'); }
-        else addLog('Eddie doesn’t do IOUs. Brandino needs $25 cash.');
+        if(spend(25)){ S.inv.weed++; addLog('Brandino bought weed from Eddie by the loading dock ($25). Eddie: “yo dawg, pleasure doing business. yo dawg, tell nobody. yo dawg, let’s get this money.”'); }
+        else addLog('Eddie: “yo dawg, no IOUs. yo dawg, cash only. yo dawg, come back when the money’s right.”');
         break;
       case 'factoryShift': {
         if(!needEnergy(25)){ addLog('Brandino is too tired to safely work around spinning blades. Sleep first.'); break; }
@@ -343,6 +359,54 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
         else if(sr<0.28){ earn(10); addLog('Scratcher paid $10. A free scratcher, technically. Brandino counts it as a win.'); }
         else { S.mood=clamp(S.mood-2); addLog('Scratcher was a dud. The ticket now lives in the parking lot.'); }
         break; }
+      case 'ghostBurger':
+        if(!spend(3)){ addLog('Ghost Ronald shook his head slowly. Even the dead want their $3.'); break; }
+        S.energy=clamp(S.energy+12); S.mood=clamp(S.mood+6); S.health=clamp(S.health-2);
+        addLog(pick(['Brandino ate a ghost burger from the empty lot. Tasted like 1997 and birthday parties.','Ghost Ronald handed Brandino a burger through the drive-thru window that no longer exists. Still warm. Somehow.','“I’m lovin’ it,” Ghost Ronald whispered. “Forever.” Brandino ate in respectful silence.'])); break;
+      case 'ghostFries':
+        if(!spend(2)){ addLog('No $2, no ghost fries. The afterlife has a strict register policy.'); break; }
+        S.energy=clamp(S.energy+7); S.mood=clamp(S.mood+5);
+        addLog('Ghost fries. Salty, perfect, slightly translucent. Brandino could hear a faint jingle.'); break;
+      case 'sellPlasma': {
+        if(S.plasmaDay===S.day){ addLog('The nurse shook her head. “You already gave today, honey. Come back tomorrow, you’re not a juice box.”'); break; }
+        if(!needEnergy(15)){ addLog('Brandino is too drained to sell plasma. Even the plasma center has standards.'); break; }
+        S.plasmaDay=S.day; earn(50); S.energy=clamp(S.energy-18); S.health=clamp(S.health-6); S.mood=clamp(S.mood-2);
+        addLog('Brandino sold plasma at Mahoning Plaza (+$50). Liquid assets, literally. The bandage is a badge of honor.'); passTime(2); break; }
+      case 'buyCoffee':
+        if(!spend(5)){ addLog('Brandino can’t cover a $5 coffee at Trek. The laptop people looked away politely.'); break; }
+        S.energy=clamp(S.energy+14); S.mood=clamp(S.mood+5);
+        addLog('Brandino got a Trek coffee and sat by the window like a man with a five-year plan.'); break;
+      case 'trekShift': {
+        if(!needEnergy(14)){ addLog('Brandino is too tired to steam milk and smile. Sleep first.'); break; }
+        earn(55); S.energy=clamp(S.energy-14); S.mood=clamp(S.mood+3);
+        let extra=''; if(Math.random()<0.25){ const tip=4+Math.floor(Math.random()*12); earn(tip); extra=' A regular tipped him $'+tip+' for remembering their order.'; }
+        addLog('Brandino worked a Trek Coffee shift (+$55).'+extra); passTime(4); break; }
+      case 'dollarSnack':
+        if(!spend(2)){ addLog('Not even $2 at the dollar store. This is a new low and Brandino knows it.'); break; }
+        S.energy=clamp(S.energy+6); S.mood=clamp(S.mood+3);
+        addLog('Brandino grabbed dollar-store snacks. Name brand? No. Snack? Absolutely.'); break;
+      case 'dollarDeal': {
+        if(!spend(3)){ addLog('Brandino needs $3 for the mystery deal. The bin of destiny waits.'); break; }
+        const r=Math.random();
+        if(r<0.3){ S.inv.beer++; addLog('Mystery deal: a warm beer from the back shelf. It counts. Into the stash.'); }
+        else if(r<0.55){ S.inv.cigs++; addLog('Mystery deal: a pack of cigs somebody left at the register. Finders keepers.'); }
+        else if(r<0.8){ S.energy=clamp(S.energy+9); addLog('Mystery deal: an off-brand energy drink called VOLTAGE GOBLIN. Brandino can hear colors.'); }
+        else { S.mood=clamp(S.mood+7); addLog('Mystery deal: a tiny plastic trophy that says #1. Brandino put it on Mom’s mantle. She has questions.'); }
+        break; }
+      case 'scrapHunt': {
+        if(S.scrapDay===S.day){ addLog('Brandino already picked the steel mill clean today. The pigeons need time to restock the scrap.'); break; }
+        if(!needEnergy(10)){ addLog('Too tired to haul scrap. The rust will wait. It has waited decades.'); break; }
+        S.scrapDay=S.day; const loot=8+Math.floor(Math.random()*23); earn(loot); S.energy=clamp(S.energy-10); S.mood=clamp(S.mood+3);
+        addLog('Brandino hauled scrap out of the old steel mill and sold it (+$'+loot+'). Stevie supervised from a beam.'); passTime(1); break; }
+      case 'exploreBakery': {
+        if(S.bakeryDay===S.day){ addLog('Brandino already explored Schwebel’s today. The bread fossils need their rest.'); break; }
+        S.bakeryDay=S.day; S.mood=clamp(S.mood+6); S.energy=clamp(S.energy+4);
+        addLog(pick(['Brandino found a snack cake in Schwebel’s older than he is. It was still soft. Science cannot explain this. He ate it.','Deep in Schwebel’s, Brandino found a 1994 employee-of-the-month plaque. He saluted it.','Brandino explored the Schwebel’s ovens. Cold for decades, still smelled faintly like fresh bread.'])); break; }
+      case 'exploreTerrazza': {
+        if(S.terrazzaDay===S.day){ addLog('Brandino already explored La Terrazza today. The kitchen ghost is resting.'); break; }
+        S.terrazzaDay=S.day; const loot=Math.random()<0.4?5+Math.floor(Math.random()*16):0; if(loot) earn(loot);
+        S.mood=clamp(S.mood+5);
+        addLog(loot?('Brandino explored La Terrazza and found $'+loot+' in the old register. The ghost cook nodded approvingly.'):'Brandino explored La Terrazza. Menus still on the tables, like everybody just stepped out in 2009.'); break; }
       case 'bowlDoor': addLog('Brandino tried the West Side Bowl door. Locked for him — the bowling life is a future feature.'); break;
     }
     if(id!=='sleep' && id!=='bowlDoor' && id!=='bowlGame') randomEvent(place);
@@ -365,6 +429,13 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
     buyPlate:['🍜 Buy a Plate','$11 · 1 hr · energy ++ · mood +',0], buyEggRoll:['🥟 Buy an Egg Roll','$4 · quick bite · energy +',0],
     buySlice:['🍕 Order a Slice','$4 · quick bite · energy +',0], buyPie:['🍕 Order a Whole Pie','$14 · 1 hr · energy ++ · mood ++',0],
     attendClass:['🎓 Sit In On a Class','1 hr · feel smarter, retain nothing',0], staleBread:['🍞 Eat the Ancient Bread','free · a 1997 original · energy +, health −',0], buySnack:['🍫 Grab a Snack','$4 · eaten on the spot · energy +',0], buyScratcher:['🎟️ Buy a Scratcher','$5 · might hit, probably won’t',0],
+    ghostBurger:['🍔 Ghost Burger','$3 · from Ronald himself · energy ++',1], ghostFries:['🍟 Ghost Fries','$2 · salty · translucent · perfect',0],
+    sellPlasma:['🩸 Sell Plasma','+$50 · 2 hrs · energy −− · once a day',1],
+    buyCoffee:['☕ Buy a Coffee','$5 · energy ++ · mood +',0], trekShift:['☕ Work a Trek Shift','4 hrs · +$55 · tips possible',0],
+    dollarSnack:['🍫 Dollar Snacks','$2 · off-brand, on-point',0], dollarDeal:['🎁 Mystery Deal Bin','$3 · could be anything. could be a trophy',0],
+    scrapHunt:['🏭 Hunt for Scrap','1 hr · sell what you haul · once a day',1],
+    exploreBakery:['🍞 Explore the Bakery','free · bread archaeology · once a day',0],
+    exploreTerrazza:['🌮 Explore La Terrazza','free · kitchen ghosts · once a day',0],
     bowlDoor:['🎳 Try the Door','West Side Bowl is not enterable yet',0],
     comboFridge:['🧪 Combo Lab: Mom\'s Fridge','Combine two foods · invent a dish · free',1],
     comboShotz:['🧪 Combo Lab: Shotz Bar','Mix two drinks · invent a cocktail · free',1],
@@ -468,6 +539,11 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
   const PAL_STU2={H:'#e8641c',S:'#f7d3ac',T:'#e8e8e8',G:'#e8e8e8',P:'#33383f',R:'#f2f2f2'};
   const PAL_STU3={H:'#3a2a1a',S:'#c98d5f',T:'#7a3b8f',G:'#7a3b8f',P:'#22242c',R:'#111111',stringy:true};
   const PAL_GOLF={H:'#f2f2f2',S:'#eec39a',T:'#31517a',G:'#31517a',P:'#e8e8e8',R:'#f2f2f2',cap:true};
+  const PAL_RONALD={H:'#d43a2f',S:'#ffffff',T:'#f5c542',G:'#d43a2f',P:'#d43a2f',R:'#d43a2f'};
+  const PAL_NURSE={H:'#3a2a1a',S:'#8a5a34',T:'#3f7fbf',G:'#3f7fbf',P:'#31517a',R:'#e8e8e8',stringy:true};
+  const PAL_BARISTA={H:'#14100c',S:'#d9a06b',T:'#2e5e4e',G:'#2e5e4e',P:'#26221f',R:'#191919'};
+  const PAL_DOLLAR={H:'#20242c',S:'#f7d3ac',T:'#f5c542',G:'#f5c542',P:'#33383f',R:'#191919'};
+  const PAL_GHOSTCOOK={H:'#e8e8e8',S:'#f6ecd9',T:'#e8e8e8',G:'#e8e8e8',P:'#cfd6da',R:'#e8e8e8'};
   const PAL_SAL={H:'#2a2a2e',S:'#d99e63',T:'#c9403d',G:'#c9403d',P:'#2e2a26',R:'#5d4a36'};
   const MOM_LINES=["Did you eat? You're always not eating.","Your cousin's doing GREAT, by the way.","I saved you a plate. It's in the fridge.","That factory better appreciate you.","Call your aunt. She asks about you.","You look thin. Sit. I'm making something."];
   function drawPeep(x,y,pal,frame,faceLeft,pxs){
@@ -560,7 +636,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
       ],
       doors:{ '8,5':{to:'factory',at:[5,5]}, '8,8':{to:'steel',at:[4,4.5]}, '8,11':{to:'wedgewood',at:[4,4.5]}, '8,12':{to:'liquor',at:[2,5]}, '8,14':{to:'circlek',at:[2,3.5]},
               '11,4':{to:'home',at:[4,6]}, '11,6':{to:'schwebels',at:[4,4.5]}, '11,10':{to:'shotz',at:[6,4]},
-              '11,12':{to:'bowl',at:[2,4]}, '11,14':{to:'hunan',at:[4,3]}, '10,3':{to:'ysu',at:[4,4.5]} },
+              '11,12':{to:'bowl',at:[2,4]}, '11,14':{to:'hunan',at:[4,3]}, '10,3':{to:'ysu',at:[4,4.5]}, '8,6':{to:'ghostmcd',at:[4.5,4.6]}, '8,9':{to:'plasma',at:[4,4.6]}, '11,8':{to:'laterrazza',at:[4,4.6]}, '8,16':{to:'dollar',at:[2,5.5]}, '11,16':{to:'trek',at:[4,4.6]} },
       eddie:[8.4,5.9],
       roamers:[
         {pal:PAL_STU1,path:[[3.5,3.5],[12.5,3.5]],speed:0.85,off:0},
@@ -715,10 +791,10 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
         {i0:7,j0:3,i1:8,j1:4,h:10,wall:'#6b5a3e',roof:'#8a744e',emoji:'📦'},
         {i0:1,j0:4,i1:2,j1:5,h:11,wall:'#71563a',roof:'#8a6a48',emoji:'🛢️'}
       ],
-      spots:[],
+      spots:[ {p:[5.5,2.6],r:1.5,acts:['scrapHunt'],place:'steel',label:'Scrap pile'} ],
       doors:{ '4,5':{to:'town',at:[9.5,8.6]} },
       npcs:[
-        {p:[6.3,3.4],pal:PAL_STEVE,off:9,lines:["Rent's free. Heat's also free. There is no heat.","I pay zero rent and the roof only leaks on one side.","You want the tour? That's the furnace. Tour complete.","Steel built this town. I just hold down what's left.","It's quiet in here. That's the whole point.","Mind the pigeons. They run this place now."]}
+        {p:[6.3,3.4],pal:PAL_STEVE,off:9,lines:["Rent's free. Heat's also free. There is no heat.","I pay zero rent and the roof only leaks on one side.","You want the tour? That's the furnace. Tour complete.","Steel built this town. I just hold down what's left.","It's quiet in here. That's the whole point.","Mind the pigeons. They run this place now.","Scrap pile’s over there. I take a supervisor’s cut. Emotionally.","This place made steel for the whole country. Now it makes quiet. Best product yet."]}
       ]
     },
     schwebels:{ w:8,h:6,oy:80,walls:true,zoom:1.65,sign:{text:"🍞 SCHWEBEL'S BREAD FACTORY",at:[4,0],c:'#ffb03a'},
@@ -728,9 +804,9 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
         {i0:2,j0:3,i1:3,j1:4,h:7,wall:'#7a4a26',roof:'#a5713d',emoji:'🥐'},
         {i0:5,j0:3,i1:6,j1:4,h:7,wall:'#7a4a26',roof:'#a5713d',emoji:'🧁'}
       ],
-      spots:[ {p:[4,1.7],r:1.45,acts:['staleBread'],place:'schwebels',label:'Old bread rack'} ],
+      spots:[ {p:[4,1.7],r:1.45,acts:['staleBread','exploreBakery'],place:'schwebels',label:'Old bread rack'} ],
       doors:{ '4,5':{to:'town',at:[9.5,6.6]} },
-      npcs:[ {p:[6.4,1.6],pal:PAL_BAKER,off:0,lines:[]} ]
+      npcs:[ {p:[6.4,1.6],pal:PAL_BAKER,off:0,lines:["I still come in. Old habit. The racks miss me.","We baked for the whole Valley, you know.","That bread? 1997. Still good. Don’t ask how.","Sixty years I punched that clock. Sixty."]} ]
     },
     circlek:{ w:8,h:6,oy:80,walls:true,zoom:1.75,sign:{text:'⛽ CIRCLE K',at:[4,0],c:'#ff6b5e'},
       floor(i,j){ return (i+j)%2?'#cfd6da':'#bfc8cd'; },
@@ -746,6 +822,67 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
         {p:[3.8,2.6],pal:PAL_COP,off:4.5,lines:["This donut is evidence. Of great taste.","Crime's down on this block. You're welcome.","Ten-four, dispatch: sprinkles secured.","I'm undercover. The uniform's the disguise.","Ran a plate today. Paper plate. Donut box.","Backup's coming. He's bringing coffee."]},
         {p:[6.4,4.4],pal:PAL_CLERK_CK,off:0,lines:[]}
       ]
+    },
+    ghostmcd:{ w:9,h:6,oy:80,walls:false,zoom:1.6,sign:{text:'👻🍔 THE OLD McDONALD\'S — 3034 MAHONING',at:[4,0],c:'#ffe9a8'},
+      floor(i,j){ if(j===5) return (i+j)%2?'#5d6066':'#565a60'; if(i>=3&&i<=5&&j>=1&&j<=3) return (i+j)%2?'#7a7d82':'#71747a'; return (i+j)%2?'#4a5a3a':'#435434'; },
+      boxes:[
+        {i0:4,j0:1,i1:5,j1:2,h:26,wall:'#f5c542',roof:'#ffe9a8',emoji:'👻',label:'ARCHES',labelC:'#ffe9a8'},
+        {i0:1,j0:2,i1:2,j1:3,h:12,wall:'#8a8f96',roof:'#c8ccd2',emoji:'🎤',label:'DRIVE-THRU',labelC:'#fff'},
+        {i0:7,j0:2,i1:8,j1:3,h:14,wall:'#5d4028',roof:'#7a5638',emoji:'🍔',label:'MENU',labelC:'#ffe9a8'},
+        {i0:2,j0:4,i1:3,j1:5,h:6,wall:'#6e5638',roof:'#8a744e',emoji:'🪑'}
+      ],
+      spots:[ {p:[4.5,3.4],r:1.6,acts:['ghostBurger','ghostFries'],place:'ghostmcd',label:'Ghost Ronald'} ],
+      doors:{ '4,5':{to:'town',at:[9.5,9]} },
+      npcs:[ {p:[5.6,2.6],pal:PAL_RONALD,off:0,lines:["I’m lovin’ it. Forever. That’s the deal I made.","They tore down the building. Nobody told me.","Welcome to— welcome to— welcome to—","The fries are still hot. Don’t think about it.","Burger King down the street? We don’t say that name here.","I clocked in in 1987. Still on shift."]} ]
+    },
+    plasma:{ w:8,h:6,oy:80,walls:true,zoom:1.65,sign:{text:'🩸 PLASMA CENTER — MAHONING PLAZA',at:[4,0],c:'#ff8a8a'},
+      floor(i,j){ return (i+j)%2?'#cfd6da':'#bfc8cd'; },
+      boxes:[
+        {i0:1,j0:1,i1:2,j1:3,h:8,wall:'#31517a',roof:'#3f6494',emoji:'🛏️'},
+        {i0:3,j0:1,i1:4,j1:3,h:8,wall:'#31517a',roof:'#3f6494',emoji:'🛏️'},
+        {i0:5,j0:1,i1:6,j1:3,h:8,wall:'#31517a',roof:'#3f6494',emoji:'🩸'},
+        {i0:6,j0:4,i1:8,j1:5,h:11,wall:'#4a3b2a',roof:'#6e5638',emoji:'🧾'}
+      ],
+      spots:[ {p:[5.5,3.6],r:1.5,acts:['sellPlasma'],place:'plasma',label:'Donation chair'} ],
+      doors:{ '1,5':{to:'town',at:[9.5,9]} },
+      npcs:[ {p:[7.2,3.6],pal:PAL_NURSE,off:0,lines:["Hydrate before, hydrate after. That’s the whole secret.","First time? Everybody’s nervous first time.","You’re not a juice box, honey. Once a day.","The movie on TV? It’s always that movie. Don’t ask."]} ,
+             {p:[2.6,3.8],pal:PAL_DALE,off:5,lines:["Fifty bucks is fifty bucks.","I budget around this. Don’t judge me.","They know my vein by name here."]} ]
+    },
+    trek:{ w:8,h:6,oy:80,walls:true,zoom:1.65,sign:{text:'☕ TREK COFFEE HOUSE',at:[4,0],c:'#a8e6c8'},
+      floor(i,j){ return (i+j)%2?'#8a6a44':'#7f623e'; },
+      boxes:[
+        {i0:1,j0:0,i1:7,j1:1,h:12,wall:'#2e5e4e',roof:'#3f7a66',emoji:'☕'},
+        {i0:2,j0:3,i1:3,j1:4,h:7,wall:'#7a4a26',roof:'#a5713d',emoji:'💻'},
+        {i0:5,j0:3,i1:6,j1:4,h:7,wall:'#7a4a26',roof:'#a5713d',emoji:'📚'},
+        {i0:7,j0:2,i1:8,j1:3,h:14,wall:'#5d4028',roof:'#7a5638',emoji:'🛶'}
+      ],
+      spots:[ {p:[4,1.7],r:1.5,acts:['buyCoffee','trekShift'],place:'trek',label:'Counter'} ],
+      doors:{ '4,5':{to:'town',at:[9.5,9]} },
+      npcs:[ {p:[6.4,1.6],pal:PAL_BARISTA,off:0,lines:["Adventure awaits. Also oat milk. We have oat milk.","You look like a cold brew person. I can always tell.","The canoe on the wall? Long story. Coffee first."]} ,
+             {p:[3.4,3.6],pal:PAL_STU3,off:5,lines:["I’m writing a novel. Chapter one. Since 2023.","This table is my office. Rent is one latte."]} ]
+    },
+    dollar:{ w:8,h:6,oy:80,walls:true,zoom:1.65,sign:{text:'💵 DOLLAR STORE — MAHONING PLAZA',at:[4,0],c:'#ffe9a8'},
+      floor(i,j){ return (i+j)%2?'#d8d3c8':'#cbc4b4'; },
+      boxes:[
+        {i0:1,j0:1,i1:3,j1:3,h:15,wall:'#8a9099',roof:'#a8adb5',emoji:'🍫'},
+        {i0:5,j0:1,i1:7,j1:3,h:15,wall:'#8a9099',roof:'#a8adb5',emoji:'🧃'},
+        {i0:3,j0:4,i1:6,j1:5,h:10,wall:'#4a3b2a',roof:'#6e5638',emoji:'🎁',label:'DEAL BIN',labelC:'#ffe9a8'}
+      ],
+      spots:[ {p:[4.5,3.6],r:1.5,acts:['dollarSnack','dollarDeal','buyScratcher'],place:'dollar',label:'Register + deal bin'} ],
+      doors:{ '1,5':{to:'town',at:[9.5,9]} },
+      npcs:[ {p:[6.6,3.8],pal:PAL_DOLLAR,off:0,lines:["Yes, there are two dollar stores in this plaza. No, we don’t talk about it.","Everything’s a dollar-ish. The ‘ish’ is doing heavy lifting.","The deal bin? Even I don’t know what’s in there."]} ]
+    },
+    laterrazza:{ w:8,h:6,oy:80,walls:true,zoom:1.6,sign:{text:'🌮 LA TERRAZZA — CLOSED',at:[4,0],c:'#b8ab94'},
+      floor(i,j){ return (i+j)%2?'#a34a3a':'#964233'; },
+      boxes:[
+        {i0:1,j0:0,i1:7,j1:1,h:13,wall:'#6e6a62',roof:'#575046',emoji:'🍳'},
+        {i0:2,j0:3,i1:3,j1:4,h:7,wall:'#5d4a36',roof:'#6e5638',emoji:'🌮'},
+        {i0:5,j0:3,i1:6,j1:4,h:7,wall:'#5d4a36',roof:'#6e5638',emoji:'🪑'},
+        {i0:7,j0:4,i1:8,j1:5,h:10,wall:'#4a3b2a',roof:'#6e5638',emoji:'🧾'}
+      ],
+      spots:[ {p:[4,3.4],r:1.7,acts:['exploreTerrazza'],place:'laterrazza',label:'Old dining room'} ],
+      doors:{ '4,5':{to:'town',at:[9.5,9]} },
+      npcs:[ {p:[6.4,1.8],pal:PAL_GHOSTCOOK,off:0,lines:["Order up. …Nobody’s here. Old habit.","The salsa was made fresh every morning. Every. Morning.","We fed this whole side of town, mijo.","Tell them the kitchen still remembers."]} ]
     }
   };
   // build blocked-tile sets per scene
@@ -787,11 +924,12 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
   // town = the real rendered map (orlandochaidez.com/small-youngstown), coords in map image px.
   // ~6.4 px per meter east-west, ~4.5 per meter north-south (45-degree view).
   const RT_TILES='../../small-youngstown/map/patch_files/', RT_W=45056, RT_H=27648, RT_TS=510;
-  const RTP={"home":{"label":"Mom's Crib","x":9508,"y":8587,"door":[9632,8586]},"factory":{"label":"Knife Factory","x":19959,"y":9364,"door":[19954,9520]},"liquor":{"label":"Liquor Store","x":9884,"y":8935,"door":[9883,8963]},"shotz":{"label":"Shotz","x":4572,"y":9027,"door":[4573,8895]},"bowl":{"label":"Westside Bowl","x":8067,"y":9089,"door":[8074,8957]},"hunan":{"label":"Hunan Express","x":13723,"y":9151,"door":[13718,9199]},"circlek":{"label":"Circle K","x":13470,"y":9403,"door":[13479,9300]},"wedgewood":{"label":"Wedgewood","x":3991,"y":8953,"door":[3992,8833]},"schwebels":{"label":"Schwebel's (abandoned)","x":18540,"y":9591,"door":[18537,9631]},"laterrazza":{"label":"La Terrazza (abandoned)","x":14104,"y":9154,"door":[14091,9279]},"steel":{"label":"Steel Mill (abandoned)","x":25352,"y":9973,"door":[25353,9711]},"ysu":{"label":"YSU","x":34648,"y":6941,"door":[34841,6727]}};
-  const RT_EMOJI={home:'🏠',factory:'🔪',liquor:'🍾',shotz:'🍸',bowl:'🎳',hunan:'🥡',circlek:'⛽',wedgewood:'🍕',schwebels:'🍞',laterrazza:'🌮',steel:'🏭',ysu:'🎓'};
+  const RTP={"home":{"label":"Mom's Crib","x":9508,"y":8587,"door":[9632,8586]},"factory":{"label":"Knife Factory","x":19959,"y":9364,"door":[19954,9520]},"liquor":{"label":"Liquor Store","x":9884,"y":8935,"door":[9883,8963]},"shotz":{"label":"Shotz","x":4572,"y":9027,"door":[4573,8895]},"bowl":{"label":"Westside Bowl","x":8067,"y":9089,"door":[8074,8957]},"hunan":{"label":"Hunan Express","x":13723,"y":9151,"door":[13718,9199]},"circlek":{"label":"Circle K","x":13470,"y":9403,"door":[13479,9300]},"wedgewood":{"label":"Wedgewood","x":3991,"y":8953,"door":[3992,8833]},"schwebels":{"label":"Schwebel's (abandoned)","x":18540,"y":9591,"door":[18537,9631]},"laterrazza":{"label":"La Terrazza (abandoned)","x":14104,"y":9154,"door":[14091,9279]},"steel":{"label":"Steel Mill (abandoned)","x":25352,"y":9973,"door":[25353,9711]},"ysu":{"label":"YSU","x":34648,"y":6941,"door":[34841,6727]},"ghostmcd":{"label":"Old McDonald\u2019s (ghost)","x":6400,"y":8850,"door":[6400,8980]},"plasma":{"label":"Plasma Center","x":5600,"y":8850,"door":[5600,8980]},"dollar":{"label":"Dollar Store","x":5950,"y":8850,"door":[5950,8980]},"trek":{"label":"Trek Coffee","x":15000,"y":9000,"door":[15000,9120]}};
+  const RT_EMOJI={home:'🏠',factory:'🔪',liquor:'🍾',shotz:'🍸',bowl:'🎳',hunan:'🥡',circlek:'⛽',wedgewood:'🍕',schwebels:'🍞',laterrazza:'🌮',steel:'🏭',ysu:'🎓',ghostmcd:'👻',plasma:'🩸',dollar:'💵',trek:'☕'};
   window.__rtp=RTP; const RT={uz:1,mapView:false,skate:false,k:0.8,tiles:new Map(),grid:null,occ:null,driving:false};
   const ENTRY={}; // where you land inside each building (from the old block's door list)
   function rtAway(k,dist){ const p=RTP[k]; let vx=p.door[0]-p.x, vy=p.door[1]-p.y; const d=Math.hypot(vx,vy)||1; return [p.door[0]+vx/d*dist, p.door[1]+vy/d*dist]; }
+  const EDDIE_LINES=['yo dawg, $25. yo dawg, you know the deal.','yo dawg, let’s get this money.','yo dawg, cash is king out here.','yo dawg, every day is payday if you hustle right.','yo dawg, I don’t do broke. I do business.','yo dawg, money first, feelings later.'];
   function rtEddie(){ const a=rtAway('factory',26); return [a[0]+46,a[1]]; }
   function rtCar(){ if(!S.car){ const a=rtAway('home',40); S.car={x:a[0],y:a[1]+18,a:0}; } return S.car; }
   // building footprints (roof outlines from the map, dropped to the ground) block walking and hide you behind tall ones
@@ -829,9 +967,15 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
     for(const k in RTP){ if(!SCENES[k]||k==='town') continue; const p=RTP[k];
       if(Math.hypot(P.i-p.door[0],(P.j-p.door[1])*1.4)<20){ const at=ENTRY[k]||[2,2]; switchScene(k,at[0],at[1]); return; } }
   }
+  const EDGE_LINES=['🧊 ICE WALL. The maps lied to you.','The firmament is right there. Brandino can feel it humming.','Penguins guard this border. Allegedly.','NASA won’t let Brandino past this point. Ask yourself why.','Brandino hit the dome. It hums in B-flat.','Flat Youngstown confirmed. Wake up, sheeple.','The edge of the world is guarded. By whom? Exactly.','Brandino found the end of the simulation. It’s in Ohio.'];
+  let edgeCool=0, edgeIdx=0;
   function rtMove(ux,uy,inLen,dt){
     const car=rtCar(), spd=(RT.driving?42:(RT.skate?34:9))*Math.min(1,inLen);
     const nx=P.i+ux*spd*6.4*dt, ny=P.j+uy*spd*4.53*dt, stuck=rtBlocked(P.i,P.j);
+    if((nx<70&&ux<0)||(nx>RT_W-70&&ux>0)||(ny<70&&uy<0)||(ny>RT_H-70&&uy>0)){
+      const now=performance.now();
+      if(now>edgeCool){ edgeCool=now+7000; toast=EDGE_LINES[edgeIdx++%EDGE_LINES.length]; toastT=3; }
+    }
     if(stuck||!rtBlocked(nx,P.j)) P.i=nx;
     if(stuck||!rtBlocked(P.i,ny)) P.j=ny;
     if(Math.abs(ux)>0.25) P.face=ux<0?-1:1;
@@ -902,7 +1046,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
       else { const dx=sx-240, dy=sy-160, s=Math.min(218/Math.abs(dx||1e-6),138/Math.abs(dy||1e-6)), ax=240+dx*s, ay=160+dy*s;
         ctx.fillStyle='rgba(14,26,22,.7)'; ctx.beginPath(); ctx.arc(ax,ay,10,0,Math.PI*2); ctx.fill();
         ctx.font='11px sans-serif'; ctx.fillText(RT_EMOJI[key]||'📍',ax,ay+4); ctx.font='bold 10px ui-monospace,monospace'; } }
-    if(!RT.driving&&Math.hypot(P.i-e[0],P.j-e[1])<70){ bubble(240+(e[0]-camX)*k,160+(e[1]-camY)*k-26,'psst… $25. you know the deal.'); }
+    if(!RT.driving&&Math.hypot(P.i-e[0],P.j-e[1])<70){ bubble(240+(e[0]-camX)*k,160+(e[1]-camY)*k-26,EDDIE_LINES[Math.floor(performance.now()/4000)%EDDIE_LINES.length]); }
     if(!RT.grid){ ctx.fillStyle='rgba(0,0,0,.5)'; ctx.fillRect(0,300,480,20); ctx.fillStyle='#fff'; ctx.fillText('loading Youngstown…',240,314); }
     if(toastT>0){ ctx.font='bold 13px ui-monospace,monospace'; const w=ctx.measureText(toast).width+18;
       ctx.fillStyle='rgba(14,26,22,.88)'; ctx.beginPath(); ctx.roundRect(240-w/2,8,w,24,8); ctx.fill();
@@ -1719,7 +1863,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
       starters:["Leftover Meatloaf","Grape Jelly","Pierogies","Brier Hill Pizza Slice","Wedding Soup","Kolbassi","Sauerkraut","Hot Peppers in Oil","Ranch Dressing","Bologna","American Cheese","Wonder Bread","Tater Tots","Green Bean Casserole","Jell-O Salad","Cool Whip","Pickle Juice","Ketchup","Mustard","Mayonnaise","Cold Spaghetti","Meatballs","Mashed Potatoes","Gravy","Corn on the Cob","Watermelon","Deviled Eggs","Potato Salad","Chicken Wings","Hot Sauce","Peanut Butter","Marshmallow Fluff"]},
     shotz:{title:"🧪 Shotz Bar — Combo Lab", sub:"Mix two drinks. The bartender allows it. The bartender allows everything.",
       starters:["Fireball","Pickle Juice","Vodka","Tequila","Jagermeister","Rumple Minze","Malibu Rum","Blue Curacao","Peach Schnapps","Butterscotch Schnapps","Irish Cream","Kahlua","Grenadine","Lime Juice","Tabasco","Worcestershire","Tomato Juice","Clam Juice","Energy Drink","Cola","Root Beer","Cream Soda","Orange Juice","Pineapple Juice","Cranberry Juice","Sweet Tea","Coffee","Whipped Cream","Cinnamon","Salt Rim","Maraschino Cherry","Olive Brine"]},
-    strain:{title:"🧪 Strain Cross — Combo Lab", sub:"Eddie's breeding program. Cross two strains, name the baby. Purely cartoon science.",
+    strain:{title:"🧪 Strain Cross — Combo Lab", sub:"Eddie: “yo dawg, cross two strains. yo dawg, name the baby. yo dawg, this is how we get the money.” Purely cartoon science.",
       starters:["Youngstown Diesel","Mahoning Mist","Steel Mill Kush","Brier Hill Bud","Wedgewood Wonder","Mill Creek Mint","Penguin Purple","Boardman Berry","Austintown Amber","Girard Grape","Niles Nightcap","Struthers Skunk","Campbell Cookies","Poland Pine","Canfield Cake","Hubbard Haze","Liberty Lemon","Warren Watermelon","Salem Sage","Sharon Sherbet","Hermitage Honey","Greenville Green","Mercer Mango","Trumbull Truffle","Ashtabula Apple","Lake Erie Lemonade","Rust Belt Runtz","Valley Vanilla","Cookie Table Kush","Pierogi Punch","Wedding Soup Weed","Shotz Special"]}
   };
   let comboInv=null, comboStation='fridge', comboSel=[], comboBusy=false;
