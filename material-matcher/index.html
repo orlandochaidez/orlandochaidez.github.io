@@ -15,7 +15,15 @@
   .upload-btn { display: block; width: 100%; padding: 16px; font-size: 17px; font-weight: 600; background: #005A9C; color: #fff; border: none; border-radius: 12px; cursor: pointer; text-align: center; }
   .tip { font-size: 13px; color: #5a5f6a; margin-top: 10px; line-height: 1.45; }
   #photo-wrap { display: none; margin-top: 14px; }
+  #photo-stage { position: relative; }
   #photo { width: 100%; border-radius: 10px; display: block; touch-action: manipulation; }
+  #loupe { position: absolute; width: 140px; height: 140px; border-radius: 50%; border: 3px solid #fff;
+           box-shadow: 0 4px 16px rgba(0,0,0,.35); pointer-events: none; display: none; z-index: 5; background: #fff; }
+  .mag-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  #mag-btn { padding: 10px 16px; border-radius: 999px; border: 1.5px solid #c9ccd4; background: #fff;
+             font-size: 15px; font-weight: 600; cursor: pointer; }
+  #mag-btn.on { background: #005A9C; color: #fff; border-color: #005A9C; }
+  #mag-hint { font-size: 13px; color: #5a5f6a; }
   .picked { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 14px; }
   #picked-swatch { width: 38px; height: 38px; border-radius: 9px; border: 1px solid rgba(0,0,0,.15); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
@@ -47,7 +55,14 @@
     <input id="file" type="file" accept="image/*" hidden>
     <p class="tip">Best results: daylight, material flat and filling the frame, white paper next to it. After uploading, <b>tap the exact spot</b> you want to match.</p>
     <div id="photo-wrap">
-      <canvas id="photo"></canvas>
+      <div id="photo-stage">
+        <canvas id="photo"></canvas>
+        <canvas id="loupe" width="280" height="280"></canvas>
+      </div>
+      <div class="mag-row">
+        <button id="mag-btn" type="button">🔍 Magnifier</button>
+        <span id="mag-hint">Tap the photo to pick a color — or turn on the magnifier to pick the exact shade.</span>
+      </div>
       <div class="picked">
         <div id="picked-swatch"></div>
         <div>Matching this color<br><span id="picked-hex" style="color:#5a5f6a"></span></div>
@@ -172,26 +187,103 @@ document.getElementById("chips").addEventListener("click", e => {
 const canvas = document.getElementById("photo");
 const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
-function sampleAt(clientX, clientY) {
+function sampleColor(clientX, clientY, radiusFrac) {
   const rect = canvas.getBoundingClientRect();
   const x = Math.round((clientX - rect.left) / rect.width * canvas.width);
   const y = Math.round((clientY - rect.top) / rect.height * canvas.height);
-  const R = Math.max(8, Math.round(canvas.width * 0.03));
+  const R = Math.max(3, Math.round(canvas.width * radiusFrac));
   const x0 = Math.max(0, x - R), y0 = Math.max(0, y - R);
   const w = Math.min(canvas.width - x0, R * 2), h = Math.min(canvas.height - y0, R * 2);
   const data = ctx.getImageData(x0, y0, w, h).data;
   const rs = [], gs = [], bs = [];
   for (let i = 0; i < data.length; i += 16) { rs.push(data[i]); gs.push(data[i+1]); bs.push(data[i+2]); }
   const med = a => a.sort((m, n) => m - n)[Math.floor(a.length / 2)];
-  const [r, g, b] = [med(rs), med(gs), med(bs)];
+  return [med(rs), med(gs), med(bs)];
+}
+
+function setPicked(rgb, doRender) {
+  const [r, g, b] = rgb;
   pickedLab = rgbToLab(r, g, b);
   const hex = "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
   document.getElementById("picked-swatch").style.background = hex;
   document.getElementById("picked-hex").textContent = hex;
-  render();
+  if (doRender) render();
 }
 
-canvas.addEventListener("click", e => sampleAt(e.clientX, e.clientY));
+function sampleAt(clientX, clientY) {
+  setPicked(sampleColor(clientX, clientY, 0.03), true);
+}
+
+// --- Magnifier loupe: drag to zoom in and pick the exact pixel/shade ---
+const loupe = document.getElementById("loupe");
+const lctx = loupe.getContext("2d");
+const magBtn = document.getElementById("mag-btn");
+const magHint = document.getElementById("mag-hint");
+let magOn = false, magDragging = false, suppressClick = false;
+
+magBtn.addEventListener("click", () => {
+  magOn = !magOn;
+  magBtn.classList.toggle("on", magOn);
+  canvas.style.touchAction = magOn ? "none" : "manipulation";
+  magHint.textContent = magOn
+    ? "Drag on the photo — lift your finger to match that exact shade."
+    : "Tap the photo to pick a color — or turn on the magnifier to pick the exact shade.";
+  if (!magOn) loupe.style.display = "none";
+});
+
+function drawLoupe(clientX, clientY) {
+  const stage = document.getElementById("photo-stage");
+  const srect = stage.getBoundingClientRect();
+  const rect = canvas.getBoundingClientRect();
+  const px = (clientX - rect.left) / rect.width * canvas.width;
+  const py = (clientY - rect.top) / rect.height * canvas.height;
+  const src = Math.max(40, canvas.width / 7); // zoomed region size in photo pixels
+  lctx.imageSmoothingEnabled = false;
+  lctx.clearRect(0, 0, 280, 280);
+  lctx.drawImage(canvas, px - src / 2, py - src / 2, src, src, 0, 0, 280, 280);
+  // crosshair on the exact center pixel
+  lctx.strokeStyle = "rgba(255,255,255,.9)"; lctx.lineWidth = 3;
+  lctx.beginPath();
+  lctx.moveTo(140, 108); lctx.lineTo(140, 132); lctx.moveTo(140, 148); lctx.lineTo(140, 172);
+  lctx.moveTo(108, 140); lctx.lineTo(132, 140); lctx.moveTo(148, 140); lctx.lineTo(172, 140);
+  lctx.stroke();
+  lctx.strokeStyle = "rgba(0,0,0,.55)"; lctx.lineWidth = 1.5;
+  lctx.strokeRect(134, 134, 12, 12);
+  // position: above the finger, flip below near the top edge, clamp sideways
+  const lx = Math.min(Math.max(clientX - srect.left - 70, 0), srect.width - 140);
+  let ly = clientY - srect.top - 170;
+  if (ly < 0) ly = clientY - srect.top + 30;
+  loupe.style.left = lx + "px";
+  loupe.style.top = ly + "px";
+  loupe.style.display = "block";
+}
+
+canvas.addEventListener("pointerdown", e => {
+  if (!magOn) return;
+  magDragging = true;
+  suppressClick = true;
+  canvas.setPointerCapture(e.pointerId);
+  drawLoupe(e.clientX, e.clientY);
+  setPicked(sampleColor(e.clientX, e.clientY, 0.008), false);
+});
+canvas.addEventListener("pointermove", e => {
+  if (!magOn || !magDragging) return;
+  drawLoupe(e.clientX, e.clientY);
+  setPicked(sampleColor(e.clientX, e.clientY, 0.008), false);
+});
+function endMag() {
+  if (!magDragging) return;
+  magDragging = false;
+  loupe.style.display = "none";
+  render();
+}
+canvas.addEventListener("pointerup", endMag);
+canvas.addEventListener("pointercancel", endMag);
+
+canvas.addEventListener("click", e => {
+  if (suppressClick) { suppressClick = false; return; }
+  sampleAt(e.clientX, e.clientY);
+});
 
 document.getElementById("file").addEventListener("change", e => {
   const file = e.target.files[0];
