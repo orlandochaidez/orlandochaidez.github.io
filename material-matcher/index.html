@@ -10,7 +10,13 @@
   header { background: #101215; color: #fff; padding: 18px 16px 14px; }
   header h1 { font-size: 22px; letter-spacing: .2px; }
   header p { color: #b9bdc7; font-size: 13px; margin-top: 4px; }
-  main { max-width: 880px; margin: 0 auto; padding: 16px; }
+  main { max-width: 880px; margin: 0 auto; padding: 16px;
+         -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #search { -webkit-user-select: text; user-select: text; }
+  img { -webkit-user-drag: none; }
+  #search { width: 100%; padding: 14px 16px; font-size: 16px; border: 1.5px solid #c9ccd4;
+            border-radius: 12px; margin-bottom: 14px; background: #fff; }
+  .item { cursor: pointer; }
   .card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 16px; }
   .upload-btn { display: block; width: 100%; padding: 16px; font-size: 17px; font-weight: 600; background: #005A9C; color: #fff; border: none; border-radius: 12px; cursor: pointer; text-align: center; }
   .tip { font-size: 13px; color: #5a5f6a; margin-top: 10px; line-height: 1.45; }
@@ -70,6 +76,8 @@
     </div>
   </div>
 
+  <input id="search" type="search" placeholder="🔎 Search colors by name — try &quot;mahogany&quot;, &quot;wine&quot;, &quot;marine blue&quot;…" autocomplete="off">
+
   <div class="chips" id="chips">
     <button class="chip on" data-f="all">All materials</button>
     <button class="chip" data-f="vinyl">Vinyl</button>
@@ -93,7 +101,7 @@ let catalog = [], pickedLab = null, filter = "all";
 fetch("catalog.json").then(r => r.json()).then(data => {
   catalog = data;
   document.getElementById("status").textContent =
-    catalog.length.toLocaleString() + " materials loaded. Upload a photo to match.";
+    catalog.length.toLocaleString() + " materials loaded. Upload a photo to match, or search by name.";
 }).catch(() => {
   document.getElementById("status").textContent = "Catalog failed to load.";
 });
@@ -152,28 +160,69 @@ function matchLabel(de) {
 }
 
 function render() {
-  if (!pickedLab || !catalog.length) return;
-  const pool = filter === "all" ? catalog : catalog.filter(c => c.tags.includes(filter));
-  const scored = pool.map(c => ({ c, de: deltaE(pickedLab, c.lab) }))
-                     .sort((x, y) => x.de - y.de).slice(0, 24);
-  document.getElementById("status").textContent =
-    "Closest matches from " + pool.length.toLocaleString() + " materials:";
-  document.getElementById("results").innerHTML = scored.map(({ c, de }) => {
-    const [label, color] = matchLabel(de);
+  if (!catalog.length) return;
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  let pool = filter === "all" ? catalog : catalog.filter(c => c.tags.includes(filter));
+  if (q) {
+    const terms = q.split(/\s+/);
+    pool = pool.filter(c => {
+      const hay = (c.title + " " + c.supplier + " " + c.tags.join(" ")).toLowerCase();
+      return terms.every(term => hay.includes(term));
+    });
+  }
+  const status = document.getElementById("status");
+  const results = document.getElementById("results");
+  if (!pickedLab && !q) { results.innerHTML = ""; return; }
+  let scored;
+  if (pickedLab) {
+    scored = pool.map(c => ({ c, de: deltaE(pickedLab, c.lab) }))
+                 .sort((x, y) => x.de - y.de).slice(0, 24);
+    status.textContent = q
+      ? pool.length.toLocaleString() + " materials match \"" + q + "\" — closest to your color first:"
+      : "Closest matches from " + pool.length.toLocaleString() + " materials:";
+  } else {
+    scored = pool.slice().sort((a, b) => a.title.localeCompare(b.title))
+                 .slice(0, 48).map(c => ({ c, de: null }));
+    status.textContent = pool.length.toLocaleString() + " materials match \"" + q +
+      "\" — tap one to match its color:";
+  }
+  if (!scored.length) {
+    status.textContent = "No materials match \"" + q + "\". Try a shorter word.";
+    results.innerHTML = "";
+    return;
+  }
+  results.innerHTML = scored.map(({ c, de }) => {
     const hex = "#" + c.rgb.map(v => v.toString(16).padStart(2, "0")).join("");
-    return `<div class="item">
+    const matchRow = de === null ? "" : (() => {
+      const [label, color] = matchLabel(de);
+      return `<span class="match" style="color:${color}">${label} · ΔE ${de.toFixed(1)}</span>`;
+    })();
+    return `<div class="item" data-rgb="${c.rgb.join(",")}">
       <img loading="lazy" src="${c.thumb}" alt="">
       <div class="body">
         <div class="title">${c.title}</div>
         <div class="meta">${c.supplier}</div>
-        <div class="row"><div class="dot" style="background:${hex}"></div>
-        <span class="match" style="color:${color}">${label} · ΔE ${de.toFixed(1)}</span></div>
+        <div class="row"><div class="dot" style="background:${hex}"></div>${matchRow}</div>
         <div class="price">$${c.price.toFixed(2)}</div>
       </div>
       <a class="buy" href="${c.url}" target="_blank" rel="noopener">View / buy</a>
     </div>`;
   }).join("");
 }
+
+document.getElementById("search").addEventListener("input", render);
+
+// Tap a result card to match against that material's color (buy link still buys)
+document.getElementById("results").addEventListener("click", e => {
+  if (e.target.closest("a.buy")) return;
+  const card = e.target.closest(".item");
+  if (!card || !card.dataset.rgb) return;
+  setPicked(card.dataset.rgb.split(",").map(Number), true);
+  document.getElementById("photo-wrap").scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+// No long-press save/copy callout on the photo
+document.getElementById("photo-stage").addEventListener("contextmenu", e => e.preventDefault());
 
 document.getElementById("chips").addEventListener("click", e => {
   const btn = e.target.closest(".chip");
