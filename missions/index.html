@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Missions</title>
+<meta name="theme-color" content="#e9d5a8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Missions">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
@@ -796,6 +804,14 @@
   if (startNight) setView(true);
   window.__night = {cards:function(){ return cards; }, addCard:addCard, render:render, setView:setView};
 })();
+</script>
+<button id="pwa-install" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9999;background:#2e1d0e;color:#fff8e2;border:2px solid #e8a33d;border-radius:999px;padding:12px 22px;font:700 15px system-ui,sans-serif;box-shadow:0 10px 30px rgba(46,29,14,.35);cursor:pointer">⬇ Install Missions</button>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+var deferredInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;document.getElementById('pwa-install').style.display='block';});
+document.getElementById('pwa-install').addEventListener('click',function(){if(!deferredInstall)return;deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null;document.getElementById('pwa-install').style.display='none';});});
+window.addEventListener('appinstalled',function(){document.getElementById('pwa-install').style.display='none';});
 </script>
 </body>
 </html>

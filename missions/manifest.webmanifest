@@ -1,0 +1,25 @@
+{
+  "name": "Missions",
+  "short_name": "Missions",
+  "description": "Missions and Night Board \u2014 pass missions, keep tonight's fire for tomorrow morning.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e9d5a8",
+  "theme_color": "#e9d5a8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
