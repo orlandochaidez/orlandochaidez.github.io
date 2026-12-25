@@ -222,18 +222,18 @@ async function start(){
         if(mot){
           const tipIdx=mot==='J'?20:8;
           const tip={x:mirrored?1-lm[tipIdx].x:lm[tipIdx].x,y:lm[tipIdx].y};
-          if(match>0.62){
+          if(match>0.5){
             trail.push(tip);if(trail.length>90)trail.shift();
             if(!motionStart)motionStart={...tip};
             const dx=tip.x-motionStart.x,dy=tip.y-motionStart.y;
             if(mot==='J'){
-              if(motionStage===0&&dy>0.16){motionStage=1;$('status').textContent='⬇️ Good — now hook left and up';}
-              else if(motionStage===1&&dx<-0.10&&dy<0.22){celebrate();}
+              if(motionStage===0&&dy>0.11){motionStage=1;$('status').textContent='⬇️ Good — now hook left and up';}
+              else if(motionStage===1&&dx<-0.06){celebrate();}
               else if(motionStage===0)$('status').textContent='✏️ Draw the J: pinky down…';
             }else{
-              if(motionStage===0&&dx>0.14){motionStage=1;motionStart={...tip};$('status').textContent='↙️ Now diagonal down-left';}
-              else if(motionStage===1&&dx<-0.14&&dy>0.10){motionStage=2;motionStart={...tip};$('status').textContent='➡️ Finish across';}
-              else if(motionStage===2&&dx>0.14){celebrate();}
+              if(motionStage===0&&dx>0.09){motionStage=1;motionStart={...tip};$('status').textContent='↙️ Now diagonal down-left';}
+              else if(motionStage===1&&dx<-0.08&&dy>0.06){motionStage=2;motionStart={...tip};$('status').textContent='➡️ Finish across';}
+              else if(motionStage===2&&dx>0.09){celebrate();}
               else if(motionStage===0)$('status').textContent='✏️ Draw the Z: across first ➡️';
             }
           }else{$('status').textContent=mot==='J'?'Pinky up like I first':'Index up first';trail=[];motionStage=0;motionStart=null;}
