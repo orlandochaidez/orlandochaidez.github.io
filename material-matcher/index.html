@@ -3,7 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Material Matcher — prototype</title>
+<title>Material Matcher</title>
+<meta name="description" content="Photo your fabric, vinyl, or leather — find the closest match for sale.">
+<meta name="theme-color" content="#101215">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Matcher">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f4f6; color: #16181d; }
@@ -47,19 +56,35 @@
   .item .match { font-size: 12px; font-weight: 700; }
   .item .price { font-size: 15px; font-weight: 700; margin-top: auto; padding-top: 6px; }
   .item a.buy { display: block; text-align: center; background: #005A9C; color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px; }
+  .head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .lang-pill { display: flex; border: 1.5px solid #3a3f4a; border-radius: 999px; overflow: hidden; flex: none; }
+  .lang-pill button { background: transparent; color: #b9bdc7; border: none; padding: 7px 13px;
+                      font-size: 13px; font-weight: 700; cursor: pointer; }
+  .lang-pill button.on { background: #fff; color: #101215; }
+  #install-btn { display: none; margin-top: 12px; padding: 10px 18px; border-radius: 999px; border: none;
+                 background: #F7C948; color: #101215; font-size: 14px; font-weight: 700; cursor: pointer; }
   footer { text-align: center; font-size: 12px; color: #8a8f9a; padding: 8px 16px 28px; line-height: 1.5; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Material Matcher</h1>
-  <p>Photo your fabric, vinyl, or leather — find the closest match for sale. Prototype. · <a href="/" style="color:#8ab6dd">orlandochaidez.com</a></p>
+  <div class="head-row">
+    <div>
+      <h1>Material Matcher</h1>
+      <p><span id="tagline">Photo your fabric, vinyl, or leather — find the closest match for sale.</span> · <a href="/" style="color:#8ab6dd">orlandochaidez.com</a></p>
+    </div>
+    <div class="lang-pill" id="lang-pill">
+      <button type="button" data-lang="en" class="on">EN</button>
+      <button type="button" data-lang="es">ES</button>
+    </div>
+  </div>
+  <button id="install-btn" type="button">⬇ Install app</button>
 </header>
 <main>
   <div class="card">
-    <label class="upload-btn" for="file">📷 Take / upload a photo</label>
+    <label class="upload-btn" for="file" id="upload-label">📷 Take / upload a photo</label>
     <input id="file" type="file" accept="image/*" hidden>
-    <p class="tip">Best results: daylight, material flat and filling the frame, white paper next to it. After uploading, <b>tap the exact spot</b> you want to match.</p>
+    <p class="tip" id="tip">Best results: daylight, material flat and filling the frame, white paper next to it. After uploading, <b>tap the exact spot</b> you want to match.</p>
     <div id="photo-wrap">
       <div id="photo-stage">
         <canvas id="photo"></canvas>
@@ -71,7 +96,7 @@
       </div>
       <div class="picked">
         <div id="picked-swatch"></div>
-        <div>Matching this color<br><span id="picked-hex" style="color:#5a5f6a"></span></div>
+        <div><span id="matching-label">Matching this color</span><br><span id="picked-hex" style="color:#5a5f6a"></span></div>
       </div>
     </div>
   </div>
@@ -91,19 +116,100 @@
   <div class="grid" id="results"></div>
 </main>
 <footer>
-  Prototype — matches are closest-available, not identical. Always order a swatch before buying yardage.<br>
+  <span id="footer-note">Matches are closest-available, not identical. Always order a swatch before buying yardage.</span><br>
   Catalog: DLT Upholstery · Mood Fabrics · Sailrite · Fabric Wholesale Direct · Rochford Supply · Enduratex · Naugahyde · Ultrafabrics · Crypton · Spradling · Alcantara + more
 </footer>
 
 <script>
 let catalog = [], pickedLab = null, filter = "all";
 
+const I18N = {
+  en: {
+    tagline: "Photo your fabric, vinyl, or leather — find the closest match for sale.",
+    install: "⬇ Install app",
+    upload: "📷 Take / upload a photo",
+    tip: "Best results: daylight, material flat and filling the frame, white paper next to it. After uploading, <b>tap the exact spot</b> you want to match.",
+    magnifier: "🔍 Magnifier",
+    hintOff: "Tap the photo to pick a color — or turn on the magnifier to pick the exact shade.",
+    hintOn: "Drag on the photo — lift your finger to match that exact shade.",
+    matching: "Matching this color",
+    searchPh: '🔎 Search colors by name — try "mahogany", "wine", "marine blue"…',
+    chips: { all: "All materials", vinyl: "Vinyl", leather: "Leather", fabric: "Fabric", marine: "Marine", auto: "Auto" },
+    loading: "Loading catalog…",
+    loaded: n => n + " materials loaded. Upload a photo to match, or search by name.",
+    failed: "Catalog failed to load.",
+    closest: n => "Closest matches from " + n + " materials:",
+    searchColor: (n, q) => n + ' materials match "' + q + '" — closest to your color first:',
+    searchOnly: (n, q) => n + ' materials match "' + q + '" — tap one to match its color:',
+    none: q => 'No materials match "' + q + '". Try a shorter word.',
+    labels: ["Near-exact", "Very close", "Close", "Similar", "In the family"],
+    buy: "View / buy",
+    checkPrice: "Check price",
+    footer: "Matches are closest-available, not identical. Always order a swatch before buying yardage."
+  },
+  es: {
+    tagline: "Fotografíe su tela, vinil o piel — encuentre el material más parecido a la venta.",
+    install: "⬇ Instalar app",
+    upload: "📷 Tomar / subir una foto",
+    tip: "Mejores resultados: luz del día, material plano llenando la foto, una hoja blanca al lado. Después de subirla, <b>toque el punto exacto</b> que quiere igualar.",
+    magnifier: "🔍 Lupa",
+    hintOff: "Toque la foto para elegir un color — o active la lupa para elegir el tono exacto.",
+    hintOn: "Arrastre sobre la foto — levante el dedo para buscar ese tono exacto.",
+    matching: "Buscando este color",
+    searchPh: '🔎 Busque colores por nombre — pruebe "mahogany", "wine", "marine blue"…',
+    chips: { all: "Todos", vinyl: "Vinil", leather: "Piel", fabric: "Tela", marine: "Marino", auto: "Auto" },
+    loading: "Cargando catálogo…",
+    loaded: n => n + " materiales cargados. Suba una foto para igualar, o busque por nombre.",
+    failed: "No se pudo cargar el catálogo.",
+    closest: n => "Los más parecidos de " + n + " materiales:",
+    searchColor: (n, q) => n + ' materiales coinciden con "' + q + '" — los más parecidos a su color primero:',
+    searchOnly: (n, q) => n + ' materiales coinciden con "' + q + '" — toque uno para igualar su color:',
+    none: q => 'Ningún material coincide con "' + q + '". Pruebe una palabra más corta.',
+    labels: ["Casi exacto", "Muy parecido", "Parecido", "Similar", "De la familia"],
+    buy: "Ver / comprar",
+    checkPrice: "Ver precio",
+    footer: "Las coincidencias son lo más parecido disponible, no idéntico. Siempre pida una muestra antes de comprar yardas."
+  }
+};
+let lang = localStorage.getItem("mm-lang") ||
+  ((navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en");
+const T = () => I18N[lang];
+
+function applyLang() {
+  const t = T();
+  document.documentElement.lang = lang;
+  document.getElementById("tagline").textContent = t.tagline;
+  document.getElementById("install-btn").textContent = t.install;
+  document.getElementById("upload-label").textContent = t.upload;
+  document.getElementById("tip").innerHTML = t.tip;
+  document.getElementById("mag-btn").textContent = t.magnifier;
+  document.getElementById("mag-hint").textContent = magOn ? t.hintOn : t.hintOff;
+  document.getElementById("matching-label").textContent = t.matching;
+  document.getElementById("search").placeholder = t.searchPh;
+  document.querySelectorAll(".chip").forEach(c => c.textContent = t.chips[c.dataset.f]);
+  document.getElementById("footer-note").textContent = t.footer;
+  document.querySelectorAll("#lang-pill button").forEach(b =>
+    b.classList.toggle("on", b.dataset.lang === lang));
+  if (!catalog.length)
+    document.getElementById("status").textContent = t.loading;
+  else if (!pickedLab && !document.getElementById("search").value.trim())
+    document.getElementById("status").textContent = t.loaded(catalog.length.toLocaleString());
+  render();
+}
+document.getElementById("lang-pill").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-lang]");
+  if (!btn) return;
+  lang = btn.dataset.lang;
+  localStorage.setItem("mm-lang", lang);
+  applyLang();
+});
+
 fetch("catalog.json").then(r => r.json()).then(data => {
   catalog = data;
   document.getElementById("status").textContent =
-    catalog.length.toLocaleString() + " materials loaded. Upload a photo to match, or search by name.";
+    T().loaded(catalog.length.toLocaleString());
 }).catch(() => {
-  document.getElementById("status").textContent = "Catalog failed to load.";
+  document.getElementById("status").textContent = T().failed;
 });
 
 function rgbToLab(r, g, b) {
@@ -152,11 +258,12 @@ function deltaE(lab1, lab2) {
 }
 
 function matchLabel(de) {
-  if (de < 2) return ["Near-exact", "#137333"];
-  if (de < 4) return ["Very close", "#1e7d32"];
-  if (de < 7) return ["Close", "#b26a00"];
-  if (de < 12) return ["Similar", "#8a5a00"];
-  return ["In the family", "#5a5f6a"];
+  const labels = T().labels;
+  if (de < 2) return [labels[0], "#137333"];
+  if (de < 4) return [labels[1], "#1e7d32"];
+  if (de < 7) return [labels[2], "#b26a00"];
+  if (de < 12) return [labels[3], "#8a5a00"];
+  return [labels[4], "#5a5f6a"];
 }
 
 function render() {
@@ -178,16 +285,15 @@ function render() {
     scored = pool.map(c => ({ c, de: deltaE(pickedLab, c.lab) }))
                  .sort((x, y) => x.de - y.de).slice(0, 24);
     status.textContent = q
-      ? pool.length.toLocaleString() + " materials match \"" + q + "\" — closest to your color first:"
-      : "Closest matches from " + pool.length.toLocaleString() + " materials:";
+      ? T().searchColor(pool.length.toLocaleString(), q)
+      : T().closest(pool.length.toLocaleString());
   } else {
     scored = pool.slice().sort((a, b) => a.title.localeCompare(b.title))
                  .slice(0, 48).map(c => ({ c, de: null }));
-    status.textContent = pool.length.toLocaleString() + " materials match \"" + q +
-      "\" — tap one to match its color:";
+    status.textContent = T().searchOnly(pool.length.toLocaleString(), q);
   }
   if (!scored.length) {
-    status.textContent = "No materials match \"" + q + "\". Try a shorter word.";
+    status.textContent = T().none(q);
     results.innerHTML = "";
     return;
   }
@@ -203,9 +309,9 @@ function render() {
         <div class="title">${c.title}</div>
         <div class="meta">${c.supplier}</div>
         <div class="row"><div class="dot" style="background:${hex}"></div>${matchRow}</div>
-        <div class="price">${c.price != null ? "$" + c.price.toFixed(2) : "Check price"}</div>
+        <div class="price">${c.price != null ? "$" + c.price.toFixed(2) : T().checkPrice}</div>
       </div>
-      <a class="buy" href="${c.url}" target="_blank" rel="noopener">View / buy</a>
+      <a class="buy" href="${c.url}" target="_blank" rel="noopener">${T().buy}</a>
     </div>`;
   }).join("");
 }
@@ -274,9 +380,7 @@ magBtn.addEventListener("click", () => {
   magOn = !magOn;
   magBtn.classList.toggle("on", magOn);
   canvas.style.touchAction = magOn ? "none" : "manipulation";
-  magHint.textContent = magOn
-    ? "Drag on the photo — lift your finger to match that exact shade."
-    : "Tap the photo to pick a color — or turn on the magnifier to pick the exact shade.";
+  magHint.textContent = magOn ? T().hintOn : T().hintOff;
   if (!magOn) loupe.style.display = "none";
 });
 
@@ -349,6 +453,26 @@ document.getElementById("file").addEventListener("change", e => {
     URL.revokeObjectURL(img.src);
   };
   img.src = URL.createObjectURL(file);
+});
+
+applyLang();
+
+// --- PWA: offline shell + install button ---
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  installPrompt = e;
+  document.getElementById("install-btn").style.display = "inline-block";
+});
+document.getElementById("install-btn").addEventListener("click", async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  document.getElementById("install-btn").style.display = "none";
 });
 </script>
 </body>
