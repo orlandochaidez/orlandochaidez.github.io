@@ -1,4 +1,4 @@
-var CACHE='bigyear-v1';
+var CACHE='bigyear-v2';
 var ASSETS=['./','index.html','manifest.webmanifest','icon.svg'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS)}).then(function(){return self.skipWaiting()}));
