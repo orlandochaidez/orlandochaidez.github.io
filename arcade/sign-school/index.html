@@ -111,7 +111,7 @@ let landmarker=null,running=false,holdStart=0,celebrating=false,mirrored=true,tr
 const $=id=>document.getElementById(id);
 const video=$('cam'),cv=$('cv'),ctx=cv.getContext('2d');
 function renderMeta(){
-  const L=ORDER[idx];$('letter').textContent=L;$('letter').style.fontSize=L.length>2?'24px':'32px';$('how').textContent=LETTERS[L].how;const ri=$('refImg'),re=$('refEmoji');
+  const L=ORDER[idx];$('letter').textContent=L;$('letter').style.fontSize=L.length>2?'24px':'32px';$('how').textContent=curSet()[L].how;const ri=$('refImg'),re=$('refEmoji');
   if(REF_IMG[L]){ri.src=REF_IMG[L];ri.style.display='block';re.style.display='none';}
   else{ri.style.display='none';re.style.display='flex';re.textContent=curSet()[L].emoji||'🤟';}
   $('xp').textContent=xp;$('streak').textContent=streak;$('doneCount').textContent=ORDER.filter(l=>done.has(l)).length;$('doneCount').nextSibling.textContent='/'+ORDER.length;
