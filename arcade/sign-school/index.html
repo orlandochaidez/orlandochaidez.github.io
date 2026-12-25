@@ -26,7 +26,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 .row{display:flex;gap:8px;margin-top:12px}
 .row{flex-wrap:wrap}.row button{flex:1 1 22%;padding:11px 6px;border-radius:18px;font-size:14px;border:2px solid #0f766e;background:#fff;color:#0f766e;font-weight:1000;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:14px}
-.tile{padding:11px 0;text-align:center;background:#fff;border-radius:14px;font-weight:1000;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.07);border:2px solid transparent}
+.tile{padding:11px 2px;text-align:center;font-size:15px;overflow:hidden;word-break:break-word;background:#fff;border-radius:14px;font-weight:1000;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.07);border:2px solid transparent}
 .tile.done{background:#dcfce7;border-color:#22c55e}
 .tile.cur{border-color:#f59e0b;background:#fef3c7}
 .tile small{display:block;font-size:10px;color:#5b7a76}
@@ -45,7 +45,7 @@ small.note{color:#5b7a76;display:block;margin-top:10px;text-align:center}
 <li>✋ Hold your hand up and copy the ghost outline</li>
 <li>🟢 Match 80%+ and hold it — PING! Next letter</li></ol>
 <button class="big" id="startBtn">📸 Start camera</button>
-<small class="note">Video stays on your phone — hand tracking runs locally. J & Z are motion letters — draw them in the air. Hand illustrations: WPClipart via Wikimedia Commons, public domain.</small>
+<small class="note">Video stays on your phone — hand tracking runs locally. J & Z are motion letters — draw them in the air. Hand illustrations: WPClipart via Wikimedia Commons, public domain. Word photos: Wikimedia Commons CC BY-SA.</small>
 </div>
 <div class="stage" id="stage" style="display:none">
 <video id="cam" playsinline muted></video><canvas id="cv"></canvas>
@@ -96,13 +96,17 @@ const WORDS={
 'LOVE':{f:[1,1,0,0,1],how:'Thumb + index + pinky up — I love you',emoji:'🤟'},
 'YES':{f:[0,0,0,0,0],how:'Fist nods up and down like a head',emoji:'✊',motion:'nod'},
 'NO':{f:[.5,1,1,0,0],how:'Index + middle tap down to thumb twice',emoji:'✌️',motion:'nod'},
-'PLEASE':{f:[1,1,1,1,1],how:'Flat hand circles on your chest',emoji:'🙏',motion:'circle'},
+'PLEASE':{f:[1,1,1,1,1],how:'Flat hand circles on your chest',emoji:'✋',motion:'circle'},
 'THANK YOU':{f:[1,1,1,1,1],how:'Fingertips at chin, move hand forward/down',emoji:'💋',motion:'forward'},
 'HELLO':{f:[1,1,1,1,1],how:'Salute from forehead, wave outward',emoji:'👋',motion:'wave'},
-'EAT':{f:[.5,.5,.5,.5,.5],how:'Fingertips together, tap toward mouth twice',emoji:'🍽️',motion:'nod'},
+'EAT':{f:[.5,.5,.5,.5,.5],how:'Fingertips together, tap toward mouth twice',emoji:'🤌',motion:'nod'},
 'DRINK':{f:[.5,.5,.5,.5,.5],how:'C hand tips back like drinking',emoji:'🥤',motion:'nod'},
-'SORRY':{f:[0,0,0,0,0],how:'Fist circles on your chest',emoji:'😔',motion:'circle'},
-'MORE':{f:[.5,.5,.5,.5,.5],how:'Fingertips bunched, tap together twice',emoji:'➕',motion:'nod'}};
+'SORRY':{f:[0,0,0,0,0],how:'Fist circles on your chest',emoji:'✊',motion:'circle'},
+'MORE':{f:[.5,.5,.5,.5,.5],how:'Fingertips bunched, tap together twice',emoji:'🤏',motion:'nod'}};
+Object.assign(REF_IMG,{'THANK YOU':'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/ASL_OpenB%40Chin-PalmBack.jpg/330px-ASL_OpenB%40Chin-PalmBack.jpg',
+'HELLO':'https://upload.wikimedia.org/wikipedia/commons/1/14/ASL_FlatB%40SideNeckhigh-PalmForward.jpg',
+'DRINK':'https://upload.wikimedia.org/wikipedia/commons/2/2d/ASL_C%40NearMouth-TipForward.jpg',
+'LOVE':'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/ASL_ILY%40Side-PalmForward.jpg/330px-ASL_ILY%40Side-PalmForward.jpg'});
 let mode='alpha';let ORDER='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 function curSet(){return mode==='alpha'?LETTERS:mode==='num'?NUMBERS:WORDS;}
 let idx=0,xp=+localStorage.getItem('sign-school-xp')||0,streak=0;
@@ -116,6 +120,7 @@ function renderMeta(){
   else{ri.style.display='none';re.style.display='flex';re.textContent=curSet()[L].emoji||'🤟';}
   $('xp').textContent=xp;$('streak').textContent=streak;$('doneCount').textContent=ORDER.filter(l=>done.has(l)).length;$('doneCount').nextSibling.textContent='/'+ORDER.length;
   $('grid').innerHTML=ORDER.map((l,i)=>`<div class="tile ${done.has(l)?'done':''} ${i===idx?'cur':''}" data-i="${i}">${l}<small>${done.has(l)?'⭐':'·'}</small></div>`).join('');
+  document.querySelectorAll('.tile').forEach(t=>{if(t.textContent.length>4)t.style.fontSize='12px';});
   document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{idx=+t.dataset.i;holdStart=0;renderMeta();});
 }
 renderMeta();
