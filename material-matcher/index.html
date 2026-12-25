@@ -72,10 +72,10 @@
   .fam-all { width: auto; height: 34px; border-radius: 999px; padding: 0 14px; background: #fff;
              font-size: 13px; font-weight: 600; }
   .fam-all.on { background: #101215; color: #fff; }
-  .sort-row { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+  .sort-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; }
   .sort-row label { font-size: 13px; font-weight: 600; color: #5a5f6a; }
-  #sort { padding: 9px 12px; border-radius: 10px; border: 1.5px solid #c9ccd4; background: #fff;
-          font-size: 14px; font-weight: 600; }
+  #sort, #brand, #price { padding: 9px 12px; border-radius: 10px; border: 1.5px solid #c9ccd4;
+          background: #fff; font-size: 14px; font-weight: 600; max-width: 100%; }
   #more-btn { display: none; width: 100%; padding: 14px; margin-top: 14px; border-radius: 12px;
               border: 1.5px solid #c9ccd4; background: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
   footer { text-align: center; font-size: 12px; color: #8a8f9a; padding: 8px 16px 28px; line-height: 1.5; }
@@ -130,6 +130,18 @@
   <div class="families" id="families"></div>
 
   <div class="sort-row">
+    <label for="brand" id="brand-label">Brand</label>
+    <select id="brand"><option value="all">All brands</option></select>
+    <label for="price" id="price-label">Price</label>
+    <select id="price">
+      <option value="all">Any price</option>
+      <option value="0-15">Under $15</option>
+      <option value="15-25">$15 – $25</option>
+      <option value="25-40">$25 – $40</option>
+      <option value="40-60">$40 – $60</option>
+      <option value="60-100">$60 – $100</option>
+      <option value="100-">$100+</option>
+    </select>
     <label for="sort" id="sort-label">Sort</label>
     <select id="sort">
       <option value="closest">Closest match</option>
@@ -149,7 +161,8 @@
 </footer>
 
 <script>
-let catalog = [], pickedLab = null, filter = "all", family = "all", sortMode = "name", shown = 48;
+let catalog = [], pickedLab = null, filter = "all", family = "all", sortMode = "name", shown = 48,
+    brand = "all", priceRange = "all";
 
 const I18N = {
   en: {
@@ -183,7 +196,12 @@ const I18N = {
     sortOpts: { closest: "Closest match", "price-asc": "Price: low to high",
                 "price-desc": "Price: high to low", name: "Name A–Z" },
     browsing: n => "Browsing " + n + " materials:",
-    showMore: "Show more"
+    showMore: "Show more",
+    brandLabel: "Brand",
+    allBrands: "All brands",
+    priceLabel: "Price",
+    priceOpts: { all: "Any price", "0-15": "Under $15", "15-25": "$15 – $25",
+                 "25-40": "$25 – $40", "40-60": "$40 – $60", "60-100": "$60 – $100", "100-": "$100+" }
   },
   es: {
     tagline: "Fotografíe su tela, vinil o piel — encuentre el material más parecido a la venta.",
@@ -216,7 +234,12 @@ const I18N = {
     sortOpts: { closest: "Más parecido", "price-asc": "Precio: menor a mayor",
                 "price-desc": "Precio: mayor a menor", name: "Nombre A–Z" },
     browsing: n => "Viendo " + n + " materiales:",
-    showMore: "Ver más"
+    showMore: "Ver más",
+    brandLabel: "Marca",
+    allBrands: "Todas las marcas",
+    priceLabel: "Precio",
+    priceOpts: { all: "Cualquier precio", "0-15": "Menos de $15", "15-25": "$15 – $25",
+                 "25-40": "$25 – $40", "40-60": "$40 – $60", "60-100": "$60 – $100", "100-": "$100+" }
   }
 };
 let lang = localStorage.getItem("mm-lang") ||
@@ -238,6 +261,11 @@ function applyLang() {
   document.getElementById("footer-note").textContent = t.footer;
   document.querySelectorAll("#lang-pill button").forEach(b =>
     b.classList.toggle("on", b.dataset.lang === lang));
+  document.getElementById("brand-label").textContent = t.brandLabel;
+  document.getElementById("price-label").textContent = t.priceLabel;
+  document.querySelectorAll("#price option").forEach(o => o.textContent = t.priceOpts[o.value]);
+  const brandSel = document.getElementById("brand");
+  if (brandSel.options.length) brandSel.options[0].textContent = t.allBrands;
   document.getElementById("sort-label").textContent = t.sortLabel;
   document.querySelectorAll("#sort option").forEach(o => o.textContent = t.sortOpts[o.value]);
   document.getElementById("more-btn").textContent = t.showMore;
@@ -257,6 +285,16 @@ document.getElementById("lang-pill").addEventListener("click", e => {
 fetch("catalog.json").then(r => r.json()).then(data => {
   catalog = data;
   catalog.forEach(c => c.family = colorFamily(c.rgb));
+  const counts = {};
+  catalog.forEach(c => counts[c.supplier] = (counts[c.supplier] || 0) + 1);
+  const brandSel = document.getElementById("brand");
+  Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([name, n]) => {
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name + " (" + n.toLocaleString() + ")";
+    brandSel.appendChild(opt);
+  });
+  brandSel.options[0].textContent = T().allBrands;
   render();
 }).catch(() => {
   document.getElementById("status").textContent = T().failed;
@@ -365,6 +403,11 @@ function render() {
   const q = document.getElementById("search").value.trim().toLowerCase();
   let pool = filter === "all" ? catalog : catalog.filter(c => c.tags.includes(filter));
   if (family !== "all") pool = pool.filter(c => c.family === family);
+  if (brand !== "all") pool = pool.filter(c => c.supplier === brand);
+  if (priceRange !== "all") {
+    const [lo, hi] = priceRange.split("-").map(v => v === "" ? Infinity : Number(v));
+    pool = pool.filter(c => c.price != null && c.price >= lo && c.price < hi);
+  }
   if (q) {
     const terms = q.split(/\s+/);
     pool = pool.filter(c => {
@@ -444,6 +487,18 @@ document.getElementById("families").addEventListener("click", e => {
   render();
 });
 
+document.getElementById("brand").addEventListener("change", e => {
+  brand = e.target.value;
+  shown = 48;
+  render();
+});
+
+document.getElementById("price").addEventListener("change", e => {
+  priceRange = e.target.value;
+  shown = 48;
+  render();
+});
+
 document.getElementById("sort").addEventListener("change", e => {
   sortMode = e.target.value;
   shown = 48;
@@ -459,6 +514,9 @@ document.getElementById("more-btn").addEventListener("click", () => {
 document.getElementById("home-title").addEventListener("click", () => {
   document.getElementById("search").value = "";
   filter = "all"; family = "all"; pickedLab = null; shown = 48;
+  brand = "all"; priceRange = "all";
+  document.getElementById("brand").value = "all";
+  document.getElementById("price").value = "all";
   sortMode = "name";
   document.getElementById("sort").value = "name";
   document.querySelectorAll(".chip").forEach(x =>

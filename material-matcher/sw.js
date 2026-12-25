@@ -1,4 +1,4 @@
-const CACHE = "material-matcher-v2";
+const CACHE = "material-matcher-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", e => {
