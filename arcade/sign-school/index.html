@@ -146,12 +146,41 @@ function draw(lm,match){
   const r=cv.getBoundingClientRect();cv.width=r.width*2;cv.height=r.height*2;
   ctx.clearRect(0,0,cv.width,cv.height);
   const X=x=>x*cv.width,Y=y=>y*cv.height;
-  // ghost target
+  // ghost target: illustrated dotted hand outline
   const g=ghostPose();
-  ctx.strokeStyle=match>=0.8?'rgba(34,197,94,.95)':'rgba(245,158,11,.9)';
-  ctx.lineWidth=9;ctx.lineCap='round';ctx.setLineDash([16,12]);
-  for(let f=1;f<6;f++){ctx.beginPath();g[f].forEach((p,i)=>i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y)));ctx.stroke();}
-  ctx.setLineDash([]);
+  const rot={G:-1.35,H:-1.35,P:2.6,Q:2.9,T:-1.5}[ORDER[idx]]||0;
+  const cx=X(0.5),cy=Y(0.58);
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.translate(-cx,-cy);
+  const outline=match>=0.8?'rgba(34,197,94,.98)':'rgba(217,119,6,.98)';
+  const fill=match>=0.8?'rgba(34,197,94,.16)':'rgba(245,158,11,.14)';
+  // palm
+  ctx.beginPath();
+  ctx.ellipse(X(0.5),Y(0.66),cv.width*0.115,cv.height*0.105,0,0,7);
+  ctx.fillStyle=fill;ctx.fill();
+  ctx.strokeStyle=outline;ctx.lineWidth=7;ctx.setLineDash([14,10]);ctx.stroke();
+  // fingers as thick illustrated capsules
+  for(let f=1;f<6;f++){
+    const chain=g[f];
+    ctx.setLineDash([]);
+    ctx.strokeStyle=fill;ctx.lineWidth=f===1?52:44;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.beginPath();chain.forEach((p,i)=>i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y)));ctx.stroke();
+    ctx.strokeStyle=outline;ctx.lineWidth=7;ctx.setLineDash([14,10]);
+    // outline both sides of finger
+    [-1,1].forEach(side=>{
+      ctx.beginPath();
+      chain.forEach((p,i)=>{
+        const q=chain[Math.min(i+1,chain.length-1)],pr=chain[Math.max(i-1,0)];
+        let dx=q.x-pr.x,dy=q.y-pr.y;const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
+        const off=(f===1?0.032:0.027)*side;
+        const px=p.x-dy*off,py=p.y+dx*off;
+        i?ctx.lineTo(X(px),Y(py)):ctx.moveTo(X(px),Y(py));
+      });ctx.stroke();
+    });
+    // fingertip cap
+    const tip=chain[chain.length-1];
+    ctx.beginPath();ctx.arc(X(tip.x),Y(tip.y),f===1?26:22,Math.PI,0);ctx.stroke();
+  }
+  ctx.setLineDash([]);ctx.restore();
   if(lm){
     const conns=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
     ctx.strokeStyle=match>=0.8?'#22c55e':'#14b8a6';ctx.lineWidth=6;
