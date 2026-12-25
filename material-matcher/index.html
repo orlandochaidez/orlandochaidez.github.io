@@ -92,7 +92,7 @@
 </main>
 <footer>
   Prototype — matches are closest-available, not identical. Always order a swatch before buying yardage.<br>
-  Catalog: DLT Upholstery · Mood Fabrics · Sailrite · Fabric Wholesale Direct · Rochford Supply
+  Catalog: DLT Upholstery · Mood Fabrics · Sailrite · Fabric Wholesale Direct · Rochford Supply · Enduratex · Naugahyde · Ultrafabrics · Crypton · Spradling · Alcantara + more
 </footer>
 
 <script>
@@ -203,7 +203,7 @@ function render() {
         <div class="title">${c.title}</div>
         <div class="meta">${c.supplier}</div>
         <div class="row"><div class="dot" style="background:${hex}"></div>${matchRow}</div>
-        <div class="price">$${c.price.toFixed(2)}</div>
+        <div class="price">${c.price != null ? "$" + c.price.toFixed(2) : "Check price"}</div>
       </div>
       <a class="buy" href="${c.url}" target="_blank" rel="noopener">View / buy</a>
     </div>`;
