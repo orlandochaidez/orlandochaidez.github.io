@@ -11,12 +11,12 @@ h1{margin:14px 0 2px;font-size:32px}.sub{color:#5b7a76;font-weight:700;margin:0 
 .stage{position:relative;border-radius:26px;overflow:hidden;background:#0b2b2b;aspect-ratio:3/3.4;box-shadow:0 8px 0 rgba(0,0,0,.1)}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 canvas{position:absolute;inset:0;width:100%;height:100%}
-.letterCard{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.95);border-radius:20px;padding:10px 16px;z-index:3}
-.letterCard b{font-size:44px;line-height:1;color:#0f766e}
-.letterCard span{display:block;font-size:12px;font-weight:800;color:#5b7a76;max-width:190px}
-.match{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(255,255,255,.95);border-radius:18px;padding:10px 14px;z-index:3}
+.letterCard{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.88);border-radius:16px;padding:7px 12px;z-index:3}
+.letterCard b{font-size:32px;line-height:1;color:#0f766e}
+.letterCard span{display:block;font-size:11px;font-weight:800;color:#5b7a76;max-width:150px}
+.match{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(255,255,255,.88);border-radius:16px;padding:8px 12px;z-index:3}
 .matchRow{display:flex;justify-content:space-between;font-weight:1000}
-.bar{height:16px;background:#e2ecea;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar{height:12px;background:#e2ecea;border-radius:99px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#14b8a6,#22c55e);transition:width .15s}
 #status{font-size:13px;color:#5b7a76;font-weight:700;margin-top:5px}
 .setup{background:#fff;border-radius:24px;padding:18px;box-shadow:0 6px 0 rgba(0,0,0,.08);margin-bottom:12px}
@@ -24,7 +24,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 .big{width:100%;padding:16px;border:0;border-radius:999px;background:#0f766e;color:#fff;font-size:18px;font-weight:1000;box-shadow:0 5px 0 #084c47;cursor:pointer}
 .big:disabled{opacity:.6}
 .row{display:flex;gap:8px;margin-top:12px}
-.row button{flex:1;padding:13px;border-radius:999px;border:2px solid #0f766e;background:#fff;color:#0f766e;font-weight:1000;cursor:pointer}
+.row{flex-wrap:wrap}.row button{flex:1 1 22%;padding:13px;border-radius:999px;border:2px solid #0f766e;background:#fff;color:#0f766e;font-weight:1000;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:14px}
 .tile{padding:11px 0;text-align:center;background:#fff;border-radius:14px;font-weight:1000;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.07);border:2px solid transparent}
 .tile.done{background:#dcfce7;border-color:#22c55e}
@@ -50,7 +50,7 @@ small.note{color:#5b7a76;display:block;margin-top:10px;text-align:center}
 <div class="match"><div class="matchRow"><span>Match</span><span id="pct">0%</span></div>
 <div class="bar"><i id="barFill"></i></div><div id="status">Show your hand to the camera…</div></div>
 </div>
-<div class="row"><button id="prevBtn">← Prev</button><button id="skipBtn">Skip →</button><button id="quizBtn">🎲 Quiz me</button></div>
+<div class="row"><button id="prevBtn">← Prev</button><button id="skipBtn">Skip →</button><button id="quizBtn">🎲 Quiz me</button><button id="handBtn">🔄 Switch hand</button></div>
 <div class="grid" id="grid"></div>
 </div>
 <div class="celebrate" id="celebrate"><b>🟢 PING!</b><span id="celebrateText"></span></div>
@@ -59,7 +59,7 @@ import {FilesetResolver,HandLandmarker} from 'https://cdn.jsdelivr.net/npm/@medi
 // fingers: [thumb,index,middle,ring,pinky] 0=curled .5=half 1=extended; spread=index-middle gap
 const LETTERS={
 A:{f:[1,0,0,0,0],how:'Fist, thumb up along the side'},
-B:{f:[0,1,1,1,1],how:'Four fingers up together, thumb tucked'},
+B:{f:[0,1,1,1,1],how:'Four fingers up together, thumb tucked across palm (relaxed, dont force it)'},
 C:{f:[.5,.5,.5,.5,.5],how:'Curve your whole hand like a C'},
 D:{f:[.5,1,0,0,0],how:'Index up, other fingertips touch thumb'},
 E:{f:[0,0,0,0,0],how:'Tight fist, fingertips curled down'},
@@ -85,7 +85,7 @@ Y:{f:[1,0,0,0,1],how:'Thumb + pinky out — hang loose 🤙'}};
 const ORDER=Object.keys(LETTERS);
 let idx=0,xp=+localStorage.getItem('sign-school-xp')||0,streak=0;
 let done=new Set(JSON.parse(localStorage.getItem('sign-school-done')||'[]'));
-let landmarker=null,running=false,holdStart=0,celebrating=false;
+let landmarker=null,running=false,holdStart=0,celebrating=false,mirrored=true;
 const $=id=>document.getElementById(id);
 const video=$('cam'),cv=$('cv'),ctx=cv.getContext('2d');
 function renderMeta(){
@@ -97,6 +97,9 @@ function renderMeta(){
 renderMeta();
 $('prevBtn').onclick=()=>{idx=(idx-1+ORDER.length)%ORDER.length;renderMeta();};
 $('skipBtn').onclick=()=>{idx=(idx+1)%ORDER.length;streak=0;renderMeta();};
+$('handBtn').onclick=()=>{mirrored=!mirrored;
+  video.style.transform=mirrored?'scaleX(-1)':'none';
+  $('status').textContent=mirrored?'Right-hand view (mirrored)':'Left-hand view (flipped)';};
 $('quizBtn').onclick=()=>{idx=Math.floor(Math.random()*ORDER.length);renderMeta();};
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
 function fingerState(lm,tip,pip,mcp){
@@ -114,21 +117,21 @@ function readHand(lm){
 }
 function score(lm){
   const t=LETTERS[ORDER[idx]],h=readHand(lm);
-  let err=0;for(let i=0;i<5;i++)err+=Math.abs(h.f[i]-t.f[i]);
-  let s=1-err/3.2;
+  let err=0;for(let i=0;i<5;i++){const d=Math.max(0,Math.abs(h.f[i]-t.f[i])-0.18);err+=d*(i===0?0.45:1);}
+  let s=1-err/2.4;
   if(t.spread!==undefined)s-=Math.abs(h.spread-(t.spread?0.55:0.12))*0.35;
   return Math.max(0,Math.min(1,s));
 }
 function ghostPose(){
   // schematic target skeleton from template
   const t=LETTERS[ORDER[idx]],pts=[];
-  const wrist={x:0.5,y:0.92};pts.push(wrist);
-  const bases=[{x:0.36,y:0.78},{x:0.43,y:0.62},{x:0.5,y:0.6},{x:0.57,y:0.62},{x:0.64,y:0.66}];
+  const wrist={x:0.5,y:0.8};pts.push(wrist);
+  const bases=[{x:0.38,y:0.68},{x:0.44,y:0.55},{x:0.5,y:0.53},{x:0.56,y:0.55},{x:0.62,y:0.58}];
   const dirs=[{x:-0.55,y:-0.8},{x:-0.18,y:-1},{x:0,y:-1},{x:0.18,y:-1},{x:0.34,y:-0.95}];
   const spreadAdj=t.spread?0.1:0;
   for(let f=0;f<5;f++){
     let p={...bases[f]};const chain=[p];
-    const ext=t.f[f],segLen=0.085;
+    const ext=t.f[f],segLen=0.07;
     let ang=Math.atan2(dirs[f].y,dirs[f].x)+(f===1?-spreadAdj:f===2?spreadAdj:0);
     for(let s=0;s<3;s++){
       ang+=(1-ext)*0.85; // curl bends joints
@@ -152,9 +155,9 @@ function draw(lm,match){
   if(lm){
     const conns=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
     ctx.strokeStyle=match>=0.8?'#22c55e':'#14b8a6';ctx.lineWidth=6;
-    conns.forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(X(1-lm[a].x),Y(lm[a].y));ctx.lineTo(X(1-lm[b].x),Y(lm[b].y));ctx.stroke();});
+    conns.forEach(([a,b])=>{ctx.beginPath();const mx=p=>mirrored?1-p.x:p.x;ctx.moveTo(X(mx(lm[a])),Y(lm[a].y));ctx.lineTo(X(mx(lm[b])),Y(lm[b].y));ctx.stroke();});
     ctx.fillStyle='#f59e0b';
-    lm.forEach(p=>{ctx.beginPath();ctx.arc(X(1-p.x),Y(p.y),7,0,7);ctx.fill();});
+    lm.forEach(p=>{ctx.beginPath();ctx.arc(X(mirrored?1-p.x:p.x),Y(p.y),7,0,7);ctx.fill();});
   }
 }
 function ping(){
