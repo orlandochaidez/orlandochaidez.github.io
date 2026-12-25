@@ -63,6 +63,21 @@
   .lang-pill button.on { background: #fff; color: #101215; }
   #install-btn { display: none; margin-top: 12px; padding: 10px 18px; border-radius: 999px; border: none;
                  background: #F7C948; color: #101215; font-size: 14px; font-weight: 700; cursor: pointer; }
+  header h1 { cursor: pointer; }
+  .families { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
+  .families .fam-label { font-size: 13px; font-weight: 600; color: #5a5f6a; margin-right: 2px; }
+  .fam { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(0,0,0,.18);
+         cursor: pointer; padding: 0; }
+  .fam.on { border-color: #101215; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #101215; }
+  .fam-all { width: auto; height: 34px; border-radius: 999px; padding: 0 14px; background: #fff;
+             font-size: 13px; font-weight: 600; }
+  .fam-all.on { background: #101215; color: #fff; }
+  .sort-row { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+  .sort-row label { font-size: 13px; font-weight: 600; color: #5a5f6a; }
+  #sort { padding: 9px 12px; border-radius: 10px; border: 1.5px solid #c9ccd4; background: #fff;
+          font-size: 14px; font-weight: 600; }
+  #more-btn { display: none; width: 100%; padding: 14px; margin-top: 14px; border-radius: 12px;
+              border: 1.5px solid #c9ccd4; background: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
   footer { text-align: center; font-size: 12px; color: #8a8f9a; padding: 8px 16px 28px; line-height: 1.5; }
 </style>
 </head>
@@ -70,7 +85,7 @@
 <header>
   <div class="head-row">
     <div>
-      <h1>Material Matcher</h1>
+      <h1 id="home-title" title="Material Matcher">Material Matcher</h1>
       <p><span id="tagline">Photo your fabric, vinyl, or leather — find the closest match for sale.</span> · <a href="/" style="color:#8ab6dd">orlandochaidez.com</a></p>
     </div>
     <div class="lang-pill" id="lang-pill">
@@ -112,8 +127,21 @@
     <button class="chip" data-f="auto">Auto</button>
   </div>
 
+  <div class="families" id="families"></div>
+
+  <div class="sort-row">
+    <label for="sort" id="sort-label">Sort</label>
+    <select id="sort">
+      <option value="closest">Closest match</option>
+      <option value="price-asc">Price: low to high</option>
+      <option value="price-desc">Price: high to low</option>
+      <option value="name" selected>Name A–Z</option>
+    </select>
+  </div>
+
   <div id="status">Loading catalog…</div>
   <div class="grid" id="results"></div>
+  <button id="more-btn" type="button">Show more</button>
 </main>
 <footer>
   <span id="footer-note">Matches are closest-available, not identical. Always order a swatch before buying yardage.</span><br>
@@ -121,7 +149,7 @@
 </footer>
 
 <script>
-let catalog = [], pickedLab = null, filter = "all";
+let catalog = [], pickedLab = null, filter = "all", family = "all", sortMode = "name", shown = 48;
 
 const I18N = {
   en: {
@@ -145,7 +173,17 @@ const I18N = {
     labels: ["Near-exact", "Very close", "Close", "Similar", "In the family"],
     buy: "View / buy",
     checkPrice: "Check price",
-    footer: "Matches are closest-available, not identical. Always order a swatch before buying yardage."
+    footer: "Matches are closest-available, not identical. Always order a swatch before buying yardage.",
+    colorLabel: "Color:",
+    allColors: "All",
+    families: { black: "Black", white: "White", gray: "Gray", brown: "Brown", tan: "Tan",
+                red: "Red", orange: "Orange", yellow: "Yellow", green: "Green", blue: "Blue",
+                purple: "Purple", pink: "Pink" },
+    sortLabel: "Sort",
+    sortOpts: { closest: "Closest match", "price-asc": "Price: low to high",
+                "price-desc": "Price: high to low", name: "Name A–Z" },
+    browsing: n => "Browsing " + n + " materials:",
+    showMore: "Show more"
   },
   es: {
     tagline: "Fotografíe su tela, vinil o piel — encuentre el material más parecido a la venta.",
@@ -168,7 +206,17 @@ const I18N = {
     labels: ["Casi exacto", "Muy parecido", "Parecido", "Similar", "De la familia"],
     buy: "Ver / comprar",
     checkPrice: "Ver precio",
-    footer: "Las coincidencias son lo más parecido disponible, no idéntico. Siempre pida una muestra antes de comprar yardas."
+    footer: "Las coincidencias son lo más parecido disponible, no idéntico. Siempre pida una muestra antes de comprar yardas.",
+    colorLabel: "Color:",
+    allColors: "Todos",
+    families: { black: "Negro", white: "Blanco", gray: "Gris", brown: "Café", tan: "Beige",
+                red: "Rojo", orange: "Naranja", yellow: "Amarillo", green: "Verde", blue: "Azul",
+                purple: "Morado", pink: "Rosa" },
+    sortLabel: "Ordenar",
+    sortOpts: { closest: "Más parecido", "price-asc": "Precio: menor a mayor",
+                "price-desc": "Precio: mayor a menor", name: "Nombre A–Z" },
+    browsing: n => "Viendo " + n + " materiales:",
+    showMore: "Ver más"
   }
 };
 let lang = localStorage.getItem("mm-lang") ||
@@ -190,10 +238,12 @@ function applyLang() {
   document.getElementById("footer-note").textContent = t.footer;
   document.querySelectorAll("#lang-pill button").forEach(b =>
     b.classList.toggle("on", b.dataset.lang === lang));
+  document.getElementById("sort-label").textContent = t.sortLabel;
+  document.querySelectorAll("#sort option").forEach(o => o.textContent = t.sortOpts[o.value]);
+  document.getElementById("more-btn").textContent = t.showMore;
+  buildFamilies();
   if (!catalog.length)
     document.getElementById("status").textContent = t.loading;
-  else if (!pickedLab && !document.getElementById("search").value.trim())
-    document.getElementById("status").textContent = t.loaded(catalog.length.toLocaleString());
   render();
 }
 document.getElementById("lang-pill").addEventListener("click", e => {
@@ -206,8 +256,8 @@ document.getElementById("lang-pill").addEventListener("click", e => {
 
 fetch("catalog.json").then(r => r.json()).then(data => {
   catalog = data;
-  document.getElementById("status").textContent =
-    T().loaded(catalog.length.toLocaleString());
+  catalog.forEach(c => c.family = colorFamily(c.rgb));
+  render();
 }).catch(() => {
   document.getElementById("status").textContent = T().failed;
 });
@@ -266,10 +316,55 @@ function matchLabel(de) {
   return [labels[4], "#5a5f6a"];
 }
 
+const FAMILY_SWATCHES = [
+  ["black", "#1a1a1a"], ["white", "#ffffff"], ["gray", "#8a8f9a"], ["brown", "#6b4226"],
+  ["tan", "#c8a87e"], ["red", "#b02a2a"], ["orange", "#e07b2a"], ["yellow", "#e3c02e"],
+  ["green", "#3d7d44"], ["blue", "#2a5fa8"], ["purple", "#6d3fa0"], ["pink", "#e58bb1"]
+];
+
+function colorFamily(rgb) {
+  const [r, g, b] = rgb.map(v => v / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (d !== 0) {
+    if (max === r) h = 60 * (((g - b) / d) % 6);
+    else if (max === g) h = 60 * ((b - r) / d + 2);
+    else h = 60 * ((r - g) / d + 4);
+  }
+  if (h < 0) h += 360;
+  if (l < 0.08) return "black";
+  if (l > 0.93 && sat < 0.25) return "white";
+  if (sat < 0.12) return "gray";
+  if (h < 15 || h >= 345) return (l < 0.35 && sat < 0.55) ? "brown" : "red";
+  if (h < 45) return l < 0.45 ? "brown" : (sat > 0.65 ? "orange" : "tan");
+  if (h < 70) return "yellow";
+  if (h < 165) return "green";
+  if (h < 255) return "blue";
+  if (h < 290) return "purple";
+  return "pink";
+}
+
+function buildFamilies() {
+  const t = T();
+  const row = document.getElementById("families");
+  row.innerHTML = '<span class="fam-label">' + t.colorLabel + "</span>" +
+    '<button type="button" class="fam fam-all' + (family === "all" ? " on" : "") +
+    '" data-family="all">' + t.allColors + "</button>" +
+    FAMILY_SWATCHES.map(([name, hex]) =>
+      '<button type="button" class="fam' + (family === name ? " on" : "") +
+      '" data-family="' + name + '" title="' + t.families[name] +
+      '" aria-label="' + t.families[name] + '" style="background:' + hex + '"></button>'
+    ).join("");
+}
+
 function render() {
   if (!catalog.length) return;
   const q = document.getElementById("search").value.trim().toLowerCase();
   let pool = filter === "all" ? catalog : catalog.filter(c => c.tags.includes(filter));
+  if (family !== "all") pool = pool.filter(c => c.family === family);
   if (q) {
     const terms = q.split(/\s+/);
     pool = pool.filter(c => {
@@ -279,25 +374,37 @@ function render() {
   }
   const status = document.getElementById("status");
   const results = document.getElementById("results");
-  if (!pickedLab && !q) { results.innerHTML = ""; return; }
-  let scored;
-  if (pickedLab) {
-    scored = pool.map(c => ({ c, de: deltaE(pickedLab, c.lab) }))
-                 .sort((x, y) => x.de - y.de).slice(0, 24);
+  const moreBtn = document.getElementById("more-btn");
+
+  let scored = pool.map(c => ({ c, de: pickedLab ? deltaE(pickedLab, c.lab) : null }));
+  if (sortMode === "closest" && pickedLab) {
+    scored.sort((x, y) => x.de - y.de);
+  } else if (sortMode === "price-asc") {
+    scored.sort((x, y) => (x.c.price ?? Infinity) - (y.c.price ?? Infinity));
+  } else if (sortMode === "price-desc") {
+    scored.sort((x, y) => (y.c.price ?? -1) - (x.c.price ?? -1));
+  } else {
+    scored.sort((x, y) => x.c.title.localeCompare(y.c.title));
+  }
+
+  if (!scored.length) {
+    status.textContent = q ? T().none(q) : T().browsing("0");
+    results.innerHTML = "";
+    moreBtn.style.display = "none";
+    return;
+  }
+  if (pickedLab && sortMode === "closest") {
     status.textContent = q
       ? T().searchColor(pool.length.toLocaleString(), q)
       : T().closest(pool.length.toLocaleString());
-  } else {
-    scored = pool.slice().sort((a, b) => a.title.localeCompare(b.title))
-                 .slice(0, 48).map(c => ({ c, de: null }));
+  } else if (q) {
     status.textContent = T().searchOnly(pool.length.toLocaleString(), q);
+  } else {
+    status.textContent = T().browsing(pool.length.toLocaleString());
   }
-  if (!scored.length) {
-    status.textContent = T().none(q);
-    results.innerHTML = "";
-    return;
-  }
-  results.innerHTML = scored.map(({ c, de }) => {
+
+  const page = scored.slice(0, shown);
+  results.innerHTML = page.map(({ c, de }) => {
     const hex = "#" + c.rgb.map(v => v.toString(16).padStart(2, "0")).join("");
     const matchRow = de === null ? "" : (() => {
       const [label, color] = matchLabel(de);
@@ -314,9 +421,10 @@ function render() {
       <a class="buy" href="${c.url}" target="_blank" rel="noopener">${T().buy}</a>
     </div>`;
   }).join("");
+  moreBtn.style.display = scored.length > shown ? "block" : "none";
 }
 
-document.getElementById("search").addEventListener("input", render);
+document.getElementById("search").addEventListener("input", () => { shown = 48; render(); });
 
 // Tap a result card to match against that material's color (buy link still buys)
 document.getElementById("results").addEventListener("click", e => {
@@ -325,6 +433,39 @@ document.getElementById("results").addEventListener("click", e => {
   if (!card || !card.dataset.rgb) return;
   setPicked(card.dataset.rgb.split(",").map(Number), true);
   document.getElementById("photo-wrap").scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+document.getElementById("families").addEventListener("click", e => {
+  const btn = e.target.closest("[data-family]");
+  if (!btn) return;
+  family = btn.dataset.family;
+  shown = 48;
+  buildFamilies();
+  render();
+});
+
+document.getElementById("sort").addEventListener("change", e => {
+  sortMode = e.target.value;
+  shown = 48;
+  render();
+});
+
+document.getElementById("more-btn").addEventListener("click", () => {
+  shown += 48;
+  render();
+});
+
+// Title = home: clear search, filters, family, and picked color
+document.getElementById("home-title").addEventListener("click", () => {
+  document.getElementById("search").value = "";
+  filter = "all"; family = "all"; pickedLab = null; shown = 48;
+  sortMode = "name";
+  document.getElementById("sort").value = "name";
+  document.querySelectorAll(".chip").forEach(x =>
+    x.classList.toggle("on", x.dataset.f === "all"));
+  buildFamilies();
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
 // No long-press save/copy callout on the photo
@@ -336,6 +477,7 @@ document.getElementById("chips").addEventListener("click", e => {
   document.querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
   btn.classList.add("on");
   filter = btn.dataset.f;
+  shown = 48;
   render();
 });
 
@@ -359,6 +501,11 @@ function sampleColor(clientX, clientY, radiusFrac) {
 function setPicked(rgb, doRender) {
   const [r, g, b] = rgb;
   pickedLab = rgbToLab(r, g, b);
+  if (sortMode !== "closest") {
+    sortMode = "closest";
+    document.getElementById("sort").value = "closest";
+  }
+  shown = 48;
   const hex = "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
   document.getElementById("picked-swatch").style.background = hex;
   document.getElementById("picked-hex").textContent = hex;
