@@ -37,14 +37,14 @@ small.note{color:#5b7a76;display:block;margin-top:10px;text-align:center}
 #refImg{position:absolute;top:10px;right:10px;width:30%;max-width:150px;background:rgba(255,255,255,.96);border:3px solid #0f766e;border-radius:18px;padding:6px;z-index:3}
 </style></head><body>
 <div class="wrap">
-<div class="top"><a href="../index.html">← games</a><span class="pill">⭐ <span id="xp">0</span> XP</span><span class="pill">🔥 <span id="streak">0</span></span><span class="pill">🤟 <span id="doneCount">0</span>/24</span></div>
+<div class="top"><a href="../index.html">← games</a><span class="pill">⭐ <span id="xp">0</span> XP</span><span class="pill">🔥 <span id="streak">0</span></span><span class="pill">🤟 <span id="doneCount">0</span>/26</span></div>
 <h1>🤟 Sign School</h1><p class="sub">Learn the ASL alphabet with your real hand. Match the ghost hand — green ping means you nailed it.</p>
 <div class="setup" id="setup">
 <ol><li>📱 Prop your phone up, camera facing you, good light</li>
 <li>✋ Hold your hand up and copy the ghost outline</li>
 <li>🟢 Match 80%+ and hold it — PING! Next letter</li></ol>
 <button class="big" id="startBtn">📸 Start camera</button>
-<small class="note">Video stays on your phone — hand tracking runs locally. J & Z need motion, coming in phase 2. Hand illustrations: WPClipart via Wikimedia Commons, public domain.</small>
+<small class="note">Video stays on your phone — hand tracking runs locally. J & Z are motion letters — draw them in the air. Hand illustrations: WPClipart via Wikimedia Commons, public domain.</small>
 </div>
 <div class="stage" id="stage" style="display:none">
 <video id="cam" playsinline muted></video><canvas id="cv"></canvas>
@@ -70,6 +70,7 @@ F:{f:[.5,0,1,1,1],how:'Index + thumb touch, three fingers up'},
 G:{f:[.5,1,0,0,0],how:'Index pointing sideways'},
 H:{f:[0,1,1,0,0],how:'Index + middle sideways together',spread:0},
 I:{f:[0,0,0,0,1],how:'Pinky up, fist closed'},
+J:{f:[0,0,0,0,1],how:'Pinky up, then draw a J: down and hook left',motion:'J'},
 K:{f:[1,1,1,0,0],how:'V sign with thumb up between',spread:1},
 L:{f:[1,1,0,0,0],how:'Thumb + index make an L'},
 M:{f:[0,0,0,0,0],how:'Three fingers folded over thumb'},
@@ -84,12 +85,13 @@ U:{f:[0,1,1,0,0],how:'Index + middle up together',spread:0},
 V:{f:[0,1,1,0,0],how:'Index + middle up in a V',spread:1},
 W:{f:[0,1,1,1,0],how:'Three fingers up spread'},
 X:{f:[0,.5,0,0,0],how:'Index bent like a hook'},
-Y:{f:[1,0,0,0,1],how:'Thumb + pinky out — hang loose 🤙'}};
+Y:{f:[1,0,0,0,1],how:'Thumb + pinky out — hang loose 🤙'},
+Z:{f:[0,1,0,0,0],how:'Index up, draw a Z: across, diagonal down, across',motion:'Z'}};
 const REF_IMG={A:'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Sign_language_A.svg/330px-Sign_language_A.svg.png',B:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Sign_language_B.svg/330px-Sign_language_B.svg.png',C:'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Sign_language_C.svg/330px-Sign_language_C.svg.png',D:'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Sign_language_D.svg/330px-Sign_language_D.svg.png',E:'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Sign_language_E.svg/330px-Sign_language_E.svg.png',F:'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Sign_language_F.svg/330px-Sign_language_F.svg.png',G:'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Sign_language_G.svg/330px-Sign_language_G.svg.png',H:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Sign_language_H.svg/330px-Sign_language_H.svg.png',I:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Sign_language_I.svg/330px-Sign_language_I.svg.png',J:'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Sign_language_J.svg/330px-Sign_language_J.svg.png',K:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Sign_language_K.svg/330px-Sign_language_K.svg.png',L:'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Sign_language_L.svg/330px-Sign_language_L.svg.png',M:'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Sign_language_M.svg/330px-Sign_language_M.svg.png',N:'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Sign_language_N.svg/330px-Sign_language_N.svg.png',O:'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Sign_language_O.svg/330px-Sign_language_O.svg.png',P:'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Sign_language_P.svg/330px-Sign_language_P.svg.png',Q:'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Sign_language_Q.svg/330px-Sign_language_Q.svg.png',R:'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Sign_language_R.svg/330px-Sign_language_R.svg.png',S:'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Sign_language_S.svg/330px-Sign_language_S.svg.png',T:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Sign_language_T.svg/330px-Sign_language_T.svg.png',U:'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Sign_language_U.svg/330px-Sign_language_U.svg.png',V:'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Sign_language_V.svg/330px-Sign_language_V.svg.png',W:'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Sign_language_W.svg/330px-Sign_language_W.svg.png',X:'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Sign_language_X.svg/330px-Sign_language_X.svg.png',Y:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Sign_language_Y.svg/330px-Sign_language_Y.svg.png',Z:'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Sign_language_Z.svg/330px-Sign_language_Z.svg.png'};
-const ORDER=Object.keys(LETTERS);
+const ORDER='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 let idx=0,xp=+localStorage.getItem('sign-school-xp')||0,streak=0;
 let done=new Set(JSON.parse(localStorage.getItem('sign-school-done')||'[]'));
-let landmarker=null,running=false,holdStart=0,celebrating=false,mirrored=true;
+let landmarker=null,running=false,holdStart=0,celebrating=false,mirrored=true,trail=[],motionStage=0,motionStart=null;
 const $=id=>document.getElementById(id);
 const video=$('cam'),cv=$('cv'),ctx=cv.getContext('2d');
 function renderMeta(){
@@ -159,6 +161,17 @@ function draw(lm,match){
   ctx.lineWidth=9;ctx.lineCap='round';ctx.setLineDash([16,12]);
   for(let f=1;f<6;f++){ctx.beginPath();g[f].forEach((p,i)=>i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y)));ctx.stroke();}
   ctx.setLineDash([]);ctx.restore();
+  // motion guide + trail
+  const motL=LETTERS[ORDER[idx]].motion;
+  if(motL){
+    ctx.strokeStyle='rgba(20,184,166,.85)';ctx.lineWidth=8;ctx.setLineDash([4,14]);ctx.lineCap='round';
+    ctx.beginPath();
+    if(motL==='J'){ctx.moveTo(X(0.58),Y(0.3));ctx.lineTo(X(0.58),Y(0.62));ctx.quadraticCurveTo(X(0.58),Y(0.78),X(0.4),Y(0.72));}
+    else{ctx.moveTo(X(0.35),Y(0.32));ctx.lineTo(X(0.65),Y(0.32));ctx.lineTo(X(0.35),Y(0.62));ctx.lineTo(X(0.65),Y(0.62));}
+    ctx.stroke();ctx.setLineDash([]);
+    if(trail.length>1){ctx.strokeStyle='#f59e0b';ctx.lineWidth=10;ctx.beginPath();
+      trail.forEach((p,i)=>i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y)));ctx.stroke();}
+  }
   if(lm){
     const conns=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
     ctx.strokeStyle=match>=0.8?'#22c55e':'#14b8a6';ctx.lineWidth=6;
@@ -183,7 +196,7 @@ function celebrate(){
   $('celebrateText').textContent=`${L} — ${LETTERS[L].how} · +${first?20:10} XP`;
   $('celebrate').style.display='flex';
   setTimeout(()=>{$('celebrate').style.display='none';celebrating=false;
-    idx=(idx+1)%ORDER.length;holdStart=0;renderMeta();},1600);
+    idx=(idx+1)%ORDER.length;holdStart=0;trail=[];motionStage=0;motionStart=null;renderMeta();},1600);
   renderMeta();
 }
 async function start(){
@@ -205,7 +218,27 @@ async function start(){
       lm=res.landmarks?.[0]||null;
       if(lm&&!celebrating){
         match=score(lm);
-        if(match>=0.8){if(!holdStart)holdStart=performance.now();
+        const mot=LETTERS[ORDER[idx]].motion;
+        if(mot){
+          const tipIdx=mot==='J'?20:8;
+          const tip={x:mirrored?1-lm[tipIdx].x:lm[tipIdx].x,y:lm[tipIdx].y};
+          if(match>0.62){
+            trail.push(tip);if(trail.length>90)trail.shift();
+            if(!motionStart)motionStart={...tip};
+            const dx=tip.x-motionStart.x,dy=tip.y-motionStart.y;
+            if(mot==='J'){
+              if(motionStage===0&&dy>0.16){motionStage=1;$('status').textContent='⬇️ Good — now hook left and up';}
+              else if(motionStage===1&&dx<-0.10&&dy<0.22){celebrate();}
+              else if(motionStage===0)$('status').textContent='✏️ Draw the J: pinky down…';
+            }else{
+              if(motionStage===0&&dx>0.14){motionStage=1;motionStart={...tip};$('status').textContent='↙️ Now diagonal down-left';}
+              else if(motionStage===1&&dx<-0.14&&dy>0.10){motionStage=2;motionStart={...tip};$('status').textContent='➡️ Finish across';}
+              else if(motionStage===2&&dx>0.14){celebrate();}
+              else if(motionStage===0)$('status').textContent='✏️ Draw the Z: across first ➡️';
+            }
+          }else{$('status').textContent=mot==='J'?'Pinky up like I first':'Index up first';trail=[];motionStage=0;motionStart=null;}
+        }
+        else if(match>=0.8){if(!holdStart)holdStart=performance.now();
           $('status').textContent='🟢 Hold it… hold it…';
           if(performance.now()-holdStart>650)celebrate();
         }else{holdStart=0;$('status').textContent=match>0.55?'Close! Adjust your fingers…':'Copy the dashed ghost hand';}
