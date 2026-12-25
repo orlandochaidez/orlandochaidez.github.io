@@ -43,7 +43,7 @@ small.note{color:#5b7a76;display:block;margin-top:10px;text-align:center}
 <div class="setup" id="setup">
 <ol><li>📱 Prop your phone up, camera facing you, good light</li>
 <li>✋ Hold your hand up and copy the ghost outline</li>
-<li>🟢 Match 80%+ and hold it — PING! Next letter</li></ol>
+<li>🟢 Match 88%+ and hold it steady — PING! Next letter</li></ol>
 <button class="big" id="startBtn">📸 Start camera</button>
 <small class="note">Video stays on your phone — hand tracking runs locally. J & Z are motion letters — draw them in the air. Hand illustrations: WPClipart via Wikimedia Commons, public domain. Word photos: Wikimedia Commons CC BY-SA.</small>
 </div>
@@ -108,10 +108,11 @@ let mode='alpha';let ORDER='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 function curSet(){return mode==='alpha'?LETTERS:mode==='num'?NUMBERS:WORDS;}
 let idx=0,xp=+localStorage.getItem('sign-school-xp')||0,streak=0;
 let done=new Set(JSON.parse(localStorage.getItem('sign-school-done')||'[]'));
-let landmarker=null,running=false,holdStart=0,celebrating=false,mirrored=true,trail=[],motionStage=0,motionStart=null;
+let landmarker=null,running=false,holdStart=0,letterStart=Date.now(),celebrating=false,mirrored=true,trail=[],motionStage=0,motionStart=null;
 const $=id=>document.getElementById(id);
 const video=$('cam'),cv=$('cv'),ctx=cv.getContext('2d');
 function renderMeta(){
+  letterStart=Date.now();holdStart=0;
   const L=ORDER[idx];$('letter').textContent=L;$('letter').style.fontSize=L.length>2?'24px':'32px';$('how').textContent=curSet()[L].how;const ri=$('refImg'),re=$('refEmoji');
   if(REF_IMG[L]){ri.src=REF_IMG[L];ri.style.display='block';re.style.display='none';}
   else{ri.style.display='none';re.style.display='flex';re.textContent=curSet()[L].emoji||'🤟';}
@@ -182,7 +183,7 @@ function draw(lm,match){
   const rot={G:-1.35,H:-1.35,P:2.6,Q:2.9,T:-1.5}[ORDER[idx]]||0;
   const cx=X(0.5),cy=Y(0.58);
   ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.translate(-cx,-cy);
-  ctx.strokeStyle=match>=0.8?'rgba(34,197,94,.95)':'rgba(245,158,11,.92)';
+  ctx.strokeStyle=match>=0.88?'rgba(34,197,94,.95)':'rgba(245,158,11,.92)';
   ctx.lineWidth=9;ctx.lineCap='round';ctx.setLineDash([16,12]);
   for(let f=1;f<6;f++){ctx.beginPath();g[f].forEach((p,i)=>i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y)));ctx.stroke();}
   ctx.setLineDash([]);ctx.restore();
@@ -199,7 +200,7 @@ function draw(lm,match){
   }
   if(lm){
     const conns=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
-    ctx.strokeStyle=match>=0.8?'#22c55e':'#14b8a6';ctx.lineWidth=6;
+    ctx.strokeStyle=match>=0.88?'#22c55e':'#14b8a6';ctx.lineWidth=6;
     conns.forEach(([a,b])=>{ctx.beginPath();const mx=p=>mirrored?1-p.x:p.x;ctx.moveTo(X(mx(lm[a])),Y(lm[a].y));ctx.lineTo(X(mx(lm[b])),Y(lm[b].y));ctx.stroke();});
     ctx.fillStyle='#f59e0b';
     lm.forEach(p=>{ctx.beginPath();ctx.arc(X(mirrored?1-p.x:p.x),Y(p.y),7,0,7);ctx.fill();});
@@ -283,9 +284,9 @@ async function start(){
             }
           }else{$('status').textContent='Make the hand shape first: '+curSet()[ORDER[idx]].how;trail=[];motionStage=0;motionStart=null;}
         }
-        else if(match>=0.8){if(!holdStart)holdStart=performance.now();
-          $('status').textContent='🟢 Hold it… hold it…';
-          if(performance.now()-holdStart>650)celebrate();
+        else if(match>=0.88&&Date.now()-letterStart>900){if(!holdStart)holdStart=performance.now();
+          $('status').textContent='🟢 Hold it steady… '+Math.max(0,Math.ceil((1200-(performance.now()-holdStart))/400))+'…';
+          if(performance.now()-holdStart>1200)celebrate();
         }else{holdStart=0;$('status').textContent=match>0.55?'Close! Adjust your fingers…':'Copy the dashed ghost hand';}
       }else if(!lm)$('status').textContent='Show your hand to the camera…';
     }
