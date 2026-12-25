@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Sign School — Learn ASL with your camera</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui;background:#fdf6e9;color:#173a3a;overflow-x:hidden}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.top a{color:#0f766e;font-weight:900;text-decoration:none;background:#fff;padding:8px 12px;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.pill{background:#fff;padding:8px 12px;border-radius:999px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+h1{margin:14px 0 2px;font-size:32px}.sub{color:#5b7a76;font-weight:700;margin:0 0 12px}
+.stage{position:relative;border-radius:26px;overflow:hidden;background:#0b2b2b;aspect-ratio:3/3.4;box-shadow:0 8px 0 rgba(0,0,0,.1)}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.letterCard{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.95);border-radius:20px;padding:10px 16px;z-index:3}
+.letterCard b{font-size:44px;line-height:1;color:#0f766e}
+.letterCard span{display:block;font-size:12px;font-weight:800;color:#5b7a76;max-width:190px}
+.match{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(255,255,255,.95);border-radius:18px;padding:10px 14px;z-index:3}
+.matchRow{display:flex;justify-content:space-between;font-weight:1000}
+.bar{height:16px;background:#e2ecea;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#14b8a6,#22c55e);transition:width .15s}
+#status{font-size:13px;color:#5b7a76;font-weight:700;margin-top:5px}
+.setup{background:#fff;border-radius:24px;padding:18px;box-shadow:0 6px 0 rgba(0,0,0,.08);margin-bottom:12px}
+.setup ol{line-height:1.55;padding-left:22px}
+.big{width:100%;padding:16px;border:0;border-radius:999px;background:#0f766e;color:#fff;font-size:18px;font-weight:1000;box-shadow:0 5px 0 #084c47;cursor:pointer}
+.big:disabled{opacity:.6}
+.row{display:flex;gap:8px;margin-top:12px}
+.row button{flex:1;padding:13px;border-radius:999px;border:2px solid #0f766e;background:#fff;color:#0f766e;font-weight:1000;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:14px}
+.tile{padding:11px 0;text-align:center;background:#fff;border-radius:14px;font-weight:1000;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.07);border:2px solid transparent}
+.tile.done{background:#dcfce7;border-color:#22c55e}
+.tile.cur{border-color:#f59e0b;background:#fef3c7}
+.tile small{display:block;font-size:10px;color:#5b7a76}
+.celebrate{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(34,197,94,.88);color:#fff;z-index:9;text-align:center}
+.celebrate b{font-size:64px}.celebrate span{font-size:22px;font-weight:900}
+small.note{color:#5b7a76;display:block;margin-top:10px;text-align:center}
+</style></head><body>
+<div class="wrap">
+<div class="top"><a href="../index.html">← games</a><span class="pill">⭐ <span id="xp">0</span> XP</span><span class="pill">🔥 <span id="streak">0</span></span><span class="pill">🤟 <span id="doneCount">0</span>/24</span></div>
+<h1>🤟 Sign School</h1><p class="sub">Learn the ASL alphabet with your real hand. Match the ghost hand — green ping means you nailed it.</p>
+<div class="setup" id="setup">
+<ol><li>📱 Prop your phone up, camera facing you, good light</li>
+<li>✋ Hold your hand up and copy the ghost outline</li>
+<li>🟢 Match 80%+ and hold it — PING! Next letter</li></ol>
+<button class="big" id="startBtn">📸 Start camera</button>
+<small class="note">Video stays on your phone — hand tracking runs locally. J & Z need motion, coming in phase 2.</small>
+</div>
+<div class="stage" id="stage" style="display:none">
+<video id="cam" playsinline muted></video><canvas id="cv"></canvas>
+<div class="letterCard"><b id="letter">A</b><span id="how"></span></div>
+<div class="match"><div class="matchRow"><span>Match</span><span id="pct">0%</span></div>
+<div class="bar"><i id="barFill"></i></div><div id="status">Show your hand to the camera…</div></div>
+</div>
+<div class="row"><button id="prevBtn">← Prev</button><button id="skipBtn">Skip →</button><button id="quizBtn">🎲 Quiz me</button></div>
+<div class="grid" id="grid"></div>
+</div>
+<div class="celebrate" id="celebrate"><b>🟢 PING!</b><span id="celebrateText"></span></div>
+<script type="module">
+import {FilesetResolver,HandLandmarker} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+// fingers: [thumb,index,middle,ring,pinky] 0=curled .5=half 1=extended; spread=index-middle gap
+const LETTERS={
+A:{f:[1,0,0,0,0],how:'Fist, thumb up along the side'},
+B:{f:[0,1,1,1,1],how:'Four fingers up together, thumb tucked'},
+C:{f:[.5,.5,.5,.5,.5],how:'Curve your whole hand like a C'},
+D:{f:[.5,1,0,0,0],how:'Index up, other fingertips touch thumb'},
+E:{f:[0,0,0,0,0],how:'Tight fist, fingertips curled down'},
+F:{f:[.5,0,1,1,1],how:'Index + thumb touch, three fingers up'},
+G:{f:[.5,1,0,0,0],how:'Index pointing sideways'},
+H:{f:[0,1,1,0,0],how:'Index + middle sideways together',spread:0},
+I:{f:[0,0,0,0,1],how:'Pinky up, fist closed'},
+K:{f:[1,1,1,0,0],how:'V sign with thumb up between',spread:1},
+L:{f:[1,1,0,0,0],how:'Thumb + index make an L'},
+M:{f:[0,0,0,0,0],how:'Three fingers folded over thumb'},
+N:{f:[0,0,0,0,0],how:'Two fingers folded over thumb'},
+O:{f:[.5,.5,.5,.5,.5],how:'Fingertips touch thumb — make an O'},
+P:{f:[1,1,1,0,0],how:'K shape pointing down',spread:1},
+Q:{f:[.5,1,0,0,0],how:'G shape pointing down'},
+R:{f:[0,1,1,0,0],how:'Index + middle crossed',spread:0},
+S:{f:[0,0,0,0,0],how:'Fist, thumb across the front'},
+T:{f:[.5,0,0,0,0],how:'Fist, thumb poking between index + middle'},
+U:{f:[0,1,1,0,0],how:'Index + middle up together',spread:0},
+V:{f:[0,1,1,0,0],how:'Index + middle up in a V',spread:1},
+W:{f:[0,1,1,1,0],how:'Three fingers up spread'},
+X:{f:[0,.5,0,0,0],how:'Index bent like a hook'},
+Y:{f:[1,0,0,0,1],how:'Thumb + pinky out — hang loose 🤙'}};
+const ORDER=Object.keys(LETTERS);
+let idx=0,xp=+localStorage.getItem('sign-school-xp')||0,streak=0;
+let done=new Set(JSON.parse(localStorage.getItem('sign-school-done')||'[]'));
+let landmarker=null,running=false,holdStart=0,celebrating=false;
+const $=id=>document.getElementById(id);
+const video=$('cam'),cv=$('cv'),ctx=cv.getContext('2d');
+function renderMeta(){
+  const L=ORDER[idx];$('letter').textContent=L;$('how').textContent=LETTERS[L].how;
+  $('xp').textContent=xp;$('streak').textContent=streak;$('doneCount').textContent=done.size;
+  $('grid').innerHTML=ORDER.map((l,i)=>`<div class="tile ${done.has(l)?'done':''} ${i===idx?'cur':''}" data-i="${i}">${l}<small>${done.has(l)?'⭐':'·'}</small></div>`).join('');
+  document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{idx=+t.dataset.i;holdStart=0;renderMeta();});
+}
+renderMeta();
+$('prevBtn').onclick=()=>{idx=(idx-1+ORDER.length)%ORDER.length;renderMeta();};
+$('skipBtn').onclick=()=>{idx=(idx+1)%ORDER.length;streak=0;renderMeta();};
+$('quizBtn').onclick=()=>{idx=Math.floor(Math.random()*ORDER.length);renderMeta();};
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function fingerState(lm,tip,pip,mcp){
+  const straight=dist(lm[tip],lm[mcp])/(dist(lm[tip],lm[pip])+dist(lm[pip],lm[mcp])+1e-6);
+  return Math.max(0,Math.min(1,(straight-0.55)/0.4));
+}
+function readHand(lm){
+  const f=[
+    fingerState(lm,4,3,2),
+    fingerState(lm,8,6,5),fingerState(lm,12,10,9),
+    fingerState(lm,16,14,13),fingerState(lm,20,18,17)];
+  const palm=dist(lm[0],lm[9])||0.2;
+  const spread=Math.min(1,dist(lm[8],lm[12])/palm);
+  return{f,spread};
+}
+function score(lm){
+  const t=LETTERS[ORDER[idx]],h=readHand(lm);
+  let err=0;for(let i=0;i<5;i++)err+=Math.abs(h.f[i]-t.f[i]);
+  let s=1-err/3.2;
+  if(t.spread!==undefined)s-=Math.abs(h.spread-(t.spread?0.55:0.12))*0.35;
+  return Math.max(0,Math.min(1,s));
+}
+function ghostPose(){
+  // schematic target skeleton from template
+  const t=LETTERS[ORDER[idx]],pts=[];
+  const wrist={x:0.5,y:0.92};pts.push(wrist);
+  const bases=[{x:0.36,y:0.78},{x:0.43,y:0.62},{x:0.5,y:0.6},{x:0.57,y:0.62},{x:0.64,y:0.66}];
+  const dirs=[{x:-0.55,y:-0.8},{x:-0.18,y:-1},{x:0,y:-1},{x:0.18,y:-1},{x:0.34,y:-0.95}];
+  const spreadAdj=t.spread?0.1:0;
+  for(let f=0;f<5;f++){
+    let p={...bases[f]};const chain=[p];
+    const ext=t.f[f],segLen=0.085;
+    let ang=Math.atan2(dirs[f].y,dirs[f].x)+(f===1?-spreadAdj:f===2?spreadAdj:0);
+    for(let s=0;s<3;s++){
+      ang+=(1-ext)*0.85; // curl bends joints
+      p={x:p.x+Math.cos(ang)*segLen,y:p.y+Math.sin(ang)*segLen};
+      chain.push({...p});
+    }
+    pts.push(chain);
+  }
+  return pts;
+}
+function draw(lm,match){
+  const r=cv.getBoundingClientRect();cv.width=r.width*2;cv.height=r.height*2;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const X=x=>x*cv.width,Y=y=>y*cv.height;
+  // ghost target
+  const g=ghostPose();
+  ctx.strokeStyle=match>=0.8?'rgba(34,197,94,.95)':'rgba(245,158,11,.9)';
+  ctx.lineWidth=9;ctx.lineCap='round';ctx.setLineDash([16,12]);
+  for(let f=1;f<6;f++){ctx.beginPath();g[f].forEach((p,i)=>i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y)));ctx.stroke();}
+  ctx.setLineDash([]);
+  if(lm){
+    const conns=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+    ctx.strokeStyle=match>=0.8?'#22c55e':'#14b8a6';ctx.lineWidth=6;
+    conns.forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(X(1-lm[a].x),Y(lm[a].y));ctx.lineTo(X(1-lm[b].x),Y(lm[b].y));ctx.stroke();});
+    ctx.fillStyle='#f59e0b';
+    lm.forEach(p=>{ctx.beginPath();ctx.arc(X(1-p.x),Y(p.y),7,0,7);ctx.fill();});
+  }
+}
+function ping(){
+  try{const ac=new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1180;o.type='sine';
+    g.gain.setValueAtTime(0.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.5);
+    o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+0.5);}catch(e){}
+  if(navigator.vibrate)navigator.vibrate(70);
+}
+function celebrate(){
+  celebrating=true;const L=ORDER[idx];
+  const first=!done.has(L);done.add(L);xp+=first?20:10;streak++;
+  localStorage.setItem('sign-school-xp',xp);
+  localStorage.setItem('sign-school-done',JSON.stringify([...done]));
+  ping();
+  $('celebrateText').textContent=`${L} — ${LETTERS[L].how} · +${first?20:10} XP`;
+  $('celebrate').style.display='flex';
+  setTimeout(()=>{$('celebrate').style.display='none';celebrating=false;
+    idx=(idx+1)%ORDER.length;holdStart=0;renderMeta();},1600);
+  renderMeta();
+}
+async function start(){
+  const btn=$('startBtn');btn.disabled=true;btn.textContent='Loading hand tracking…';
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:800},audio:false});
+    video.srcObject=stream;await video.play();
+    const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    landmarker=await HandLandmarker.createFromOptions(vision,{
+      baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},
+      runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:0.5,minTrackingConfidence:0.5});
+  }catch(e){btn.disabled=false;btn.textContent='📸 Camera blocked — tap to retry';return;}
+  $('setup').style.display='none';$('stage').style.display='block';running=true;
+  const loop=()=>{
+    if(!running)return;
+    let lm=null,match=0;
+    if(video.readyState>=2){
+      const res=landmarker.detectForVideo(video,performance.now());
+      lm=res.landmarks?.[0]||null;
+      if(lm&&!celebrating){
+        match=score(lm);
+        if(match>=0.8){if(!holdStart)holdStart=performance.now();
+          $('status').textContent='🟢 Hold it… hold it…';
+          if(performance.now()-holdStart>650)celebrate();
+        }else{holdStart=0;$('status').textContent=match>0.55?'Close! Adjust your fingers…':'Copy the dashed ghost hand';}
+      }else if(!lm)$('status').textContent='Show your hand to the camera…';
+    }
+    $('pct').textContent=Math.round(match*100)+'%';
+    $('barFill').style.width=(match*100)+'%';
+    draw(lm,match);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+$('startBtn').onclick=start;
+</script></body></html>
