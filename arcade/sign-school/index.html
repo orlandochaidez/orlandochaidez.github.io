@@ -180,7 +180,7 @@ function draw(lm,match){
   const X=x=>x*cv.width,Y=y=>y*cv.height;
   // ghost target: simple dashed lines to match
   const g=ghostPose();
-  const rot={G:-1.35,H:-1.35,P:2.6,Q:2.9,T:-1.5}[ORDER[idx]]||0;
+  const rot={G:-1.57,H:-1.57,P:2.75,Q:3.14,T:0}[ORDER[idx]]||0;
   const cx=X(0.5),cy=Y(0.58);
   ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.translate(-cx,-cy);
   ctx.strokeStyle=match>=0.88?'rgba(34,197,94,.95)':'rgba(245,158,11,.92)';
