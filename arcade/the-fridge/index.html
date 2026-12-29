@@ -63,7 +63,7 @@ function stock(kind){
   slots.forEach(function(s,i){
     var it=pool[i%pool.length],img=document.createElement('img');
     img.src=it.src;img.className='item';img.alt=it.name;
-    img.style.left=s.x+'%';img.style.top=s.y+'%';img.style.width=s.w+'%';
+    img.style.left=s.x+'%';img.style.top=s.y+'%';img.style.height=(kind==='freezer'?7.5:9.2)+'%';img.style.maxWidth=(s.w+6)+'%';img.style.objectFit='contain';
     img.style.animationDelay=(i*45)+'ms';
     img.onclick=function(ev){ev.stopPropagation();showToast(LINES[it.name]||it.name)};
     itemsEl.appendChild(img);
