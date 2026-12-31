@@ -12,7 +12,7 @@ header{text-align:center;padding:calc(14px + env(safe-area-inset-top)) 16px 4px}
 header p{margin:2px 0 0;font-size:13px;letter-spacing:3px;text-transform:uppercase;opacity:.55}
 #crumb{height:34px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700}
 #back{display:none;border:1.5px solid #1c1917;background:transparent;border-radius:999px;padding:5px 16px;font:700 14px system-ui;cursor:pointer}
-#shelf{touch-action:pan-x;flex:1;display:flex;align-items:stretch;gap:7px;overflow-x:auto;overflow-y:hidden;padding:10px 42vw 12px;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+#shelf{touch-action:pan-x pan-y;flex:1;display:flex;align-items:stretch;gap:7px;overflow-x:auto;overflow-y:hidden;padding:10px 42vw 12px;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 #shelf::-webkit-scrollbar{display:none}
 .spine{position:relative;flex:0 0 auto;width:52px;border-radius:14px;cursor:pointer;overflow:hidden;scroll-snap-align:center;
   box-shadow:0 14px 28px rgba(60,45,25,.28),inset 0 0 0 1px rgba(0,0,0,.12);
@@ -29,6 +29,7 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%}
 
 @media (orientation:landscape) and (max-height:600px){
   #wrap{position:absolute;top:0;left:100vw;width:100vh;height:100vw;max-width:none;transform:rotate(90deg);transform-origin:top left}
+  #shelf{padding-left:42vh;padding-right:42vh}
 }
 </style></head><body>
 <div id="wrap">
@@ -272,8 +273,17 @@ function drawGame(c,kind,w,h,t){
     c.beginPath();c.moveTo(cx2,neck);c.lineTo(cx2,h*0.62);c.stroke();
     c.beginPath();c.moveTo(cx2,h*0.34);c.lineTo(cx2-w*0.32,h*0.5);c.stroke();
     c.beginPath();c.moveTo(cx2,h*0.34);c.lineTo(cx2+w*0.32,h*0.5);c.stroke();
-    c.beginPath();c.moveTo(cx2,h*0.62);c.lineTo(cx2-w*0.3,h*0.93);c.stroke();
-    c.beginPath();c.moveTo(cx2,h*0.62);c.lineTo(cx2+w*0.3,h*0.93);c.stroke();
+    c.beginPath();c.moveTo(cx2,h*0.62);c.lineTo(cx2-w*0.3,h*0.86);c.stroke();
+    c.beginPath();c.moveTo(cx2,h*0.62);c.lineTo(cx2+w*0.3,h*0.86);c.stroke();
+    function badge(y,label,sub,icon){
+      c.fillStyle="#000";c.beginPath();c.roundRect(w*0.07,y,w*0.86,34,7);c.fill();
+      c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=1;c.stroke();
+      c.font="19px system-ui";c.textAlign="left";c.fillText(icon,w*0.13,y+24);
+      c.fillStyle="#fff";c.font="600 8px system-ui";c.fillText(sub,w*0.36,y+13);
+      c.font="800 12px system-ui";c.fillText(label,w*0.36,y+27);
+    }
+    badge(h-86,"App Store","Download on the","\uF8FF");
+    badge(h-46,"Google Play","GET IT ON","▶");
   }else if(kind==="bible"){
     var bg2=c.createLinearGradient(0,0,w,0);bg2.addColorStop(0,"#292524");bg2.addColorStop(0.16,"#44403c");bg2.addColorStop(0.5,"#3a3532");bg2.addColorStop(1,"#1c1917");
     c.fillStyle=bg2;c.fillRect(0,0,w,h);
