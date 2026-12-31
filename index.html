@@ -428,7 +428,7 @@ function render(list,isFolder){
     var real=REAL[it.name];
     el.style.backgroundImage='url('+(real?DATA.mats[real]:DATA.tex[i%DATA.tex.length])+')';el.style.backgroundSize=real?'cover':'190px auto';el.style.backgroundRepeat=real?'no-repeat':'repeat-y';el.style.backgroundPosition='center top';
     el.innerHTML=(CUSTOM[it.name]?'<canvas class="game" data-kind="'+CUSTOM[it.name]+'"></canvas>':'')+(it.children?'<span class="cnt">'+it.children.length+'</span>':'')+((CUSTOM[it.name]==='book'||CUSTOM[it.name]==='bible')?'':'<span class="nm">'+it.name+'</span>');
-    el.onmouseenter=function(){if(window.matchMedia('(hover:hover)').matches){selIdx=i;for(var j=0;j<shelf.children.length;j++)shelf.children[j].classList.toggle('sel',j===i);selName.textContent=current[i].name+(current[i].children?' — tap to open':' — tap to go')}};
+    el.onmouseenter=function(){if(window.matchMedia('(hover:hover)').matches){hovering=true;selIdx=i;for(var j=0;j<shelf.children.length;j++)shelf.children[j].classList.toggle('sel',j===i);selName.textContent=current[i].name+(current[i].children?' — tap to open':' — tap to go')}};
     el.onclick=function(){
       if(selIdx!==i&&!window.matchMedia('(hover:hover)').matches){scrollToIdx(i);return}
       if(it.children){parent=list;render(it.children,true);backBtn.style.display='inline-block';crumbTxt.textContent=it.name}
@@ -444,7 +444,8 @@ function scrollToIdx(i,instant){
   if(land())shelf.scrollTo({top:el.offsetTop-shelf.clientHeight/2+el.offsetHeight/2,behavior:instant?'auto':'smooth'});
   else shelf.scrollTo({left:el.offsetLeft-shelf.clientWidth/2+el.offsetWidth/2,behavior:instant?'auto':'smooth'});
 }
-function updateSel(){
+var hovering=false;
+function updateSel(){if(hovering)return;
   var L=land(),mid=L?shelf.scrollTop+shelf.clientHeight/2:shelf.scrollLeft+shelf.clientWidth/2,best=0,bd=1e9;
   for(var i=0;i<shelf.children.length;i++){var el=shelf.children[i],c=L?el.offsetTop+el.offsetHeight/2:el.offsetLeft+el.offsetWidth/2,d=Math.abs(c-mid);if(d<bd){bd=d;best=i}}
   if(best!==selIdx||!shelf.children[best].classList.contains('sel')){
@@ -454,6 +455,7 @@ function updateSel(){
   }
 }
 var ticking=false;
+shelf.addEventListener('mouseleave',function(){hovering=false;updateSel()});
 shelf.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(function(){updateSel();ticking=false})}});
 backBtn.onclick=function(){parent=null;backBtn.style.display='none';crumbTxt.textContent='swipe · tap a folder to open it · tap again to go';render(DATA.top,false)};
 (function(){
