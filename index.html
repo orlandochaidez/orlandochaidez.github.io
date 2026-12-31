@@ -428,7 +428,7 @@ function render(list,isFolder){
     var real=REAL[it.name];
     el.style.backgroundImage='url('+(real?DATA.mats[real]:DATA.tex[i%DATA.tex.length])+')';el.style.backgroundSize=real?'cover':'190px auto';el.style.backgroundRepeat=real?'no-repeat':'repeat-y';el.style.backgroundPosition='center top';
     el.innerHTML=(CUSTOM[it.name]?'<canvas class="game" data-kind="'+CUSTOM[it.name]+'"></canvas>':'')+(it.children?'<span class="cnt">'+it.children.length+'</span>':'')+((CUSTOM[it.name]==='book'||CUSTOM[it.name]==='bible')?'':'<span class="nm">'+it.name+'</span>');
-    el.onmouseenter=function(){if(window.matchMedia('(hover:hover)').matches&&selIdx!==i)scrollToIdx(i)};
+    el.onmouseenter=function(){if(window.matchMedia('(hover:hover)').matches){selIdx=i;for(var j=0;j<shelf.children.length;j++)shelf.children[j].classList.toggle('sel',j===i);selName.textContent=current[i].name+(current[i].children?' — tap to open':' — tap to go')}};
     el.onclick=function(){
       if(selIdx!==i&&!window.matchMedia('(hover:hover)').matches){scrollToIdx(i);return}
       if(it.children){parent=list;render(it.children,true);backBtn.style.display='inline-block';crumbTxt.textContent=it.name}
