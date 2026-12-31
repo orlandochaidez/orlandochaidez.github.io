@@ -40,7 +40,7 @@ const engine=Engine.create();engine.gravity.y=1.1;
 const world=engine.world;
 let money=+localStorage.getItem('buddy-money')||0;
 let owned=new Set(JSON.parse(localStorage.getItem('buddy-owned')||'["hand","bat"]'));
-let tool='hand',mode='normal',pain=0,shattered=false,particles=[],projectiles=[],burnUntil=0,burnt=0,zapUntil=0,beesUntil=0,flaming=false;
+let tool='hand',mode='normal',prevMode='normal',lasering=false,laserPt=null,pain=0,shattered=false,particles=[],projectiles=[],burnUntil=0,burnt=0,zapUntil=0,beesUntil=0,flaming=false;
 const TOOLS=[
  {id:'hand',icon:'✋',name:'Grab',cost:0},{id:'bat',icon:'🏏',name:'Bat',cost:0},
  {id:'grenade',icon:'💣',name:'Grenade',cost:150},{id:'rocket',icon:'🚀',name:'Rocket',cost:400},
@@ -48,8 +48,8 @@ const TOOLS=[
  {id:'hose',icon:'💦',name:'Hose',cost:200},
  {id:'feather',icon:'🪶',name:'Tickle',cost:75},{id:'bowling',icon:'🎳',name:'Bowling',cost:150},
  {id:'glove',icon:'🥊',name:'Glove',cost:300},{id:'lightning',icon:'⚡',name:'Lightning',cost:500},
- {id:'flame',icon:'🔥',name:'Flamethrower',cost:650},{id:'bees',icon:'🐝',name:'Bees',cost:800}];
-const MODES=[['normal','🧸 Normal'],['stretch','🪢 Stretchy'],['jelly','🍮 Jelly'],['ice','🧊 Ice']];
+ {id:'flame',icon:'🔥',name:'Flamethrower',cost:650},{id:'bees',icon:'🐝',name:'Bees',cost:800},{id:'freeze',icon:'🧊',name:'Ice Bomb',cost:350},{id:'laser',icon:'🔫',name:'Laser',cost:900}];
+const MODES=[['normal','🧸 Normal'],['stretch','🪢 Stretchy']];
 let parts={},joints=[];
 function clay(x,y,w,h,r,color,label){
   const b=Bodies.rectangle(x,y,w,h,{chamfer:{radius:r},restitution:.35,friction:.6,density:.0012,label});
@@ -132,7 +132,7 @@ function shatter(){
     Composite.remove(world,b);
   });
   joints.forEach(j=>Composite.remove(world,j));joints=[];
-  earn(60);msg('🧊💥 SHATTERED! Tap ↺ Reset Buddy to bring him back');
+  earn(60);mode=prevMode;msg('🧊💥 SHATTERED! Tap ↺ Reset Buddy — he comes back '+prevMode);
   document.getElementById('face').textContent='🥶 Buddy is in pieces';
 }
 // tools UI
@@ -156,12 +156,12 @@ function renderTools(){
       rocket:'🚀 Tap to launch a rocket',anvil:'⚒️ Tap above Buddy…',tramp:'🤸 Tap floor to place trampoline',
       hose:'💦 Hold to spray him',feather:'🪶 Tap Buddy to tickle him',bowling:'🎳 Tap to drop a bowling ball',
       glove:'🥊 Tap near Buddy — BOING',lightning:'⚡ Tap Buddy to zap him',flame:'🔥 HOLD to roast him',
-      bees:'🐝 Tap to release the bees'}[tool]);
+      bees:'🐝 Tap to release the bees',freeze:'🧊 Tap to drop an ice bomb — freezes him solid',laser:'🔫 HOLD to zap him with the laser'}[tool]);
   });
 }
 document.getElementById('modes').innerHTML=MODES.map(m=>`<button class="mode" data-m="${m[0]}">${m[1]}</button>`).join('');
 document.querySelectorAll('.mode').forEach(el=>el.onclick=()=>{
-  mode=el.dataset.m;
+  mode=el.dataset.m;prevMode=mode;
   if(shattered)buildBuddy();else applyMode();
 });
 // pointer interaction: multi-touch grab + stretch
@@ -192,11 +192,12 @@ cv.addEventListener('pointermove',e=>{
   if(g){g.c.pointA=p;g.last=p;g.lastT=performance.now();}
   if(tool==='hose'&&hosing)spray(p);
   if(tool==='flame'&&flaming)flameSpray(p);
+  if(tool==='laser'&&lasering){laserPt=p;laserZap(p);}
 });
 function release(e){
   const g=grabs.get(e.pointerId);
   if(g){Composite.remove(world,g.c);grabs.delete(e.pointerId);}
-  hosing=false;flaming=false;
+  hosing=false;flaming=false;lasering=false;
 }
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
 let hosing=false;
@@ -223,7 +224,7 @@ function useTool(p,e){
     const g=Bodies.circle(p.x,p.y,15,{restitution:.55,label:'grenade'});
     g.plugin.color='#365314';g.plugin.r=15;g.plugin.emoji='💣';
     Composite.add(world,g);projectiles.push(g);
-    setTimeout(()=>{explode(g.position.x,g.position.y,.16,260);Composite.remove(world,g);},1100);
+    setTimeout(()=>{explode(g.position.x,g.position.y,.16,260);Composite.remove(world,g);projectiles=projectiles.filter(x=>x!==g);},1100);
   }else if(tool==='rocket'){
     const dir=p.x<W/2?1:-1;
     const r=Bodies.rectangle(p.x,p.y,54,18,{label:'rocket',frictionAir:.005});
@@ -231,12 +232,12 @@ function useTool(p,e){
     Body.setVelocity(r,{x:dir*16,y:-3});Body.setAngle(r,dir>0?-.15:Math.PI+.15);
     Composite.add(world,r);projectiles.push(r);
     const iv=setInterval(()=>particles.push({x:r.position.x-dir*28,y:r.position.y,vx:-dir*3,vy:1,r:5,color:'#f97316',life:22,shape:'dot'}),40);
-    setTimeout(()=>{clearInterval(iv);explode(r.position.x,r.position.y,.2,300);Composite.remove(world,r);},1300);
+    setTimeout(()=>{clearInterval(iv);explode(r.position.x,r.position.y,.2,300);Composite.remove(world,r);projectiles=projectiles.filter(x=>x!==r);},1300);
   }else if(tool==='anvil'){
     const a=Bodies.rectangle(p.x,40,74,44,{density:.01,label:'anvil'});
     a.plugin.color='#475569';a.plugin.w=74;a.plugin.h=44;a.plugin.emoji='⚒️';
     Composite.add(world,a);projectiles.push(a);
-    setTimeout(()=>Composite.remove(world,a),5000);
+    setTimeout(()=>{Composite.remove(world,a);projectiles=projectiles.filter(x=>x!==a);},5000);
   }else if(tool==='tramp'){
     const t=Bodies.rectangle(p.x,H-18,170,16,{isStatic:true,restitution:1.6,label:'tramp'});
     t.plugin.color='#ec4899';t.plugin.w=170;t.plugin.h=16;
@@ -267,6 +268,17 @@ function useTool(p,e){
   }else if(tool==='bees'){
     beesUntil=performance.now()+6000;earn(20);
     msg('🐝🐝🐝 BEES! He is NOT happy');
+  }else if(tool==='freeze'){
+    const g=Bodies.circle(p.x,p.y,16,{restitution:.5,label:'freeze'});
+    g.plugin.color='#7dd3fc';g.plugin.r=16;g.plugin.emoji='🧊';
+    Composite.add(world,g);projectiles.push(g);
+    setTimeout(()=>{
+      for(let i=0;i<36;i++)particles.push({x:g.position.x,y:g.position.y,vx:(Math.random()-.5)*12,vy:(Math.random()-.5)*12,r:3+Math.random()*5,color:'#bae6fd',life:40,shape:'shard'});
+      Composite.remove(world,g);projectiles=projectiles.filter(x=>x!==g);
+      if(!shattered){prevMode=mode;mode='ice';applyMode();earn(25);
+        msg('🧊 FROZEN SOLID — now blow him up or slam him to shatter!');}
+    },900);
+  }else if(tool==='laser'){lasering=true;laserPt=p;laserZap(p);
   }else if(tool==='hose'){hosing=true;spray(p);if(burnUntil>performance.now()){burnUntil=0;msg('💦 Fire out! Still a little crispy');}}
 }
 function spray(p){
@@ -284,6 +296,16 @@ function flameSpray(p){
     const d=Math.hypot(b.position.x-p.x,b.position.y-p.y);
     if(d<180){burnUntil=performance.now()+4500;burnt=Math.min(1,burnt+.02);}
   });
+}
+let laserCd=0;
+function laserZap(p){
+  if(performance.now()-laserCd<90)return;laserCd=performance.now();
+  Object.values(parts).forEach(b=>{
+    const d=Math.hypot(b.position.x-p.x,b.position.y-p.y);
+    if(d<120){Body.applyForce(b,b.position,{x:(b.position.x-p.x)/Math.max(20,d)*.02*b.mass,y:-.012*b.mass});
+      particles.push({x:b.position.x,y:b.position.y,vx:(Math.random()-.5)*6,vy:-Math.random()*4,r:4,color:'#f472b6',life:20,shape:'dot'});}
+  });
+  if(Math.random()<.4)earn(4);
 }
 // drawing
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,r);}
@@ -346,6 +368,13 @@ function frame(){
     ctx.globalAlpha=1;
   });
   const now=performance.now();
+  if(lasering&&laserPt&&parts.torso){
+    ctx.strokeStyle='rgba(244,114,182,.95)';ctx.lineWidth=5;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(laserPt.x,laserPt.y);ctx.lineTo(parts.torso.position.x,parts.torso.position.y);ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(laserPt.x,laserPt.y);ctx.lineTo(parts.torso.position.x,parts.torso.position.y);ctx.stroke();
+    ctx.font='30px system-ui';ctx.fillText('🔫',laserPt.x-15,laserPt.y+10);
+  }
   if(!shattered&&parts.torso){
     if(now<burnUntil){
       Object.values(parts).forEach(b=>{
@@ -373,7 +402,7 @@ function frame(){
   requestAnimationFrame(frame);
 }
 document.getElementById('clearBtn').onclick=()=>{projectiles.forEach(b=>Composite.remove(world,b));projectiles=[];msg('🧹 Room cleared — Buddy stays');};
-document.getElementById('resetBtn').onclick=()=>{burnt=0;burnUntil=0;beesUntil=0;buildBuddy();msg('↺ Buddy is back!');document.getElementById('face').textContent='🙂 Buddy is chilling';};
+document.getElementById('resetBtn').onclick=()=>{burnt=0;burnUntil=0;beesUntil=0;if(mode==='ice')mode=prevMode;buildBuddy();msg('↺ Buddy is back!');document.getElementById('face').textContent='🙂 Buddy is chilling';};
 resize();buildBuddy();renderTools();
 document.getElementById('money').textContent=money;
 window.addEventListener('resize',()=>{resize();});
