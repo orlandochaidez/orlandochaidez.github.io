@@ -27,7 +27,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 <div class="wrap">
 <div class="top"><a href="../index.html">← games</a><span class="pill">💰 $<span id="money">0</span></span><span class="pill">😵 <span id="pain">0</span></span></div>
 <h1>🧸 Buddy Lab</h1><p class="sub">Grab him. Stretch him with two fingers. Earn cash, unlock chaos.</p>
-<div id="stage"><div id="face">🙂 Buddy is chilling</div><button id="resetBtn" style="position:absolute;top:10px;right:12px;z-index:3;border:0;border-radius:999px;padding:9px 14px;font-weight:1000;background:#3b1d5e;color:#fff;cursor:pointer">↺ Reset Buddy</button><canvas id="cv"></canvas></div>
+<div id="stage"><div id="face">🙂 Buddy is chilling</div><button id="clearBtn" style="position:absolute;top:52px;right:12px;z-index:3;border:0;border-radius:999px;padding:8px 12px;font-weight:1000;background:rgba(59,29,94,.75);color:#fff;cursor:pointer">🧹 Clear items</button><button id="resetBtn" style="position:absolute;top:10px;right:12px;z-index:3;border:0;border-radius:999px;padding:9px 14px;font-weight:1000;background:#3b1d5e;color:#fff;cursor:pointer">↺ Reset Buddy</button><canvas id="cv"></canvas></div>
 <div class="tools" id="tools"></div>
 <div class="modes" id="modes"></div>
 <div id="msg">Drag Buddy around — two fingers = Stretch Armstrong mode</div>
@@ -49,7 +49,7 @@ const TOOLS=[
  {id:'feather',icon:'🪶',name:'Tickle',cost:75},{id:'bowling',icon:'🎳',name:'Bowling',cost:150},
  {id:'glove',icon:'🥊',name:'Glove',cost:300},{id:'lightning',icon:'⚡',name:'Lightning',cost:500},
  {id:'flame',icon:'🔥',name:'Flamethrower',cost:650},{id:'bees',icon:'🐝',name:'Bees',cost:800}];
-const MODES=[['normal','🧸 Normal'],['stretch','🪢 Stretchy'],['jelly','🍮 Jelly'],['ice','🧊 Ice'],['liquid','🫠 Liquid']];
+const MODES=[['normal','🧸 Normal'],['stretch','🪢 Stretchy'],['jelly','🍮 Jelly'],['ice','🧊 Ice']];
 let parts={},joints=[];
 function clay(x,y,w,h,r,color,label){
   const b=Bodies.rectangle(x,y,w,h,{chamfer:{radius:r},restitution:.35,friction:.6,density:.0012,label});
@@ -91,17 +91,16 @@ function resize(){
   buildWalls();
 }
 function applyMode(){
-  const stiff={normal:.75,stretch:.045,jelly:.16,ice:.95,liquid:.05}[mode];
-  joints.forEach(j=>{j.stiffness=stiff;j.damping=mode==='jelly'?.02:.08;});
+  const stiff={normal:.75,stretch:.05,jelly:.22,ice:.95}[mode];
+  joints.forEach(j=>{j.stiffness=stiff;j.damping=mode==='jelly'?.12:.08;});
   Object.values(parts).forEach(b=>{
-    b.restitution=mode==='jelly'?.85:mode==='ice'?.1:.35;
-    b.friction=mode==='liquid'?.05:.6;
+    b.restitution=mode==='jelly'?.45:mode==='ice'?.1:.35;
+    b.friction=mode==='stretch'?.05:.6;
     if(mode==='ice')Body.setVelocity(b,{x:b.velocity.x*.2,y:b.velocity.y*.2});
   });
   document.querySelectorAll('.mode').forEach(el=>el.classList.toggle('on',el.dataset.m===mode));
-  msg({normal:'Normal buddy physics',stretch:'🪢 STRETCHY — grab with two fingers and pull him apart!',
-    jelly:'🍮 Jelly buddy — poke him, he jiggles',ice:'🧊 Ice buddy — slam him and he shatters!',
-    liquid:'🫠 Liquid buddy — he melts and puddles'}[mode]);
+  msg({normal:'Normal buddy physics',stretch:'🪢 STRETCHY — two fingers, pull him apart, he puddles and snaps back!',
+    jelly:'🍮 Jelly buddy — poke him, he jiggles',ice:'🧊 Ice buddy — slam him and he shatters!'}[mode]);
 }
 function msg(t){document.getElementById('msg').textContent=t;}
 function earn(n,why){
@@ -117,8 +116,8 @@ function earn(n,why){
 Events.on(engine,'collisionStart',e=>{
   e.pairs.forEach(p=>{
     const speed=Math.hypot(p.bodyA.velocity.x-p.bodyB.velocity.x,p.bodyA.velocity.y-p.bodyB.velocity.y);
-    const buddy=p.bodyA.plugin.isBuddy||p.bodyB.plugin.isBuddy;
-    if(buddy&&speed>7){
+    const buddy=(p.bodyA.plugin.isBuddy||p.bodyB.plugin.isBuddy)&&!(p.bodyA.plugin.isBuddy&&p.bodyB.plugin.isBuddy);
+    if(buddy&&speed>8.5&&performance.now()-(window._earnCd||0)>450){window._earnCd=performance.now();
       earn(Math.min(40,Math.round(speed*2)));
       if(mode==='ice'&&speed>11&&!shattered)shatter();
     }
@@ -176,7 +175,7 @@ function nearestPart(p){
 cv.addEventListener('pointerdown',e=>{
   cv.setPointerCapture(e.pointerId);
   const p=pos(e);
-  if(tool==='hand'||mode==='stretch'||mode==='jelly'||mode==='liquid'){
+  if(tool==='hand'||mode==='stretch'||mode==='jelly'){
     const b=nearestPart(p);
     if(b&&!shattered){
       const c=Constraint.create({pointA:p,bodyB:b,pointB:{x:p.x-b.position.x,y:p.y-b.position.y},
@@ -250,7 +249,7 @@ function useTool(p,e){
     const b=Bodies.circle(p.x,40,34,{density:.008,restitution:.25,label:'bowling'});
     b.plugin.color='#1e293b';b.plugin.r=34;b.plugin.emoji='🎳';
     Composite.add(world,b);projectiles.push(b);
-    setTimeout(()=>Composite.remove(world,b),6000);
+    if(projectiles.length>70){Composite.remove(world,projectiles[0]);projectiles.shift();}
   }else if(tool==='glove'){
     const dir=parts.torso&&parts.torso.position.x<p.x?-1:1;
     particles.push({x:p.x,y:p.y,vx:0,vy:0,r:40,color:'rgba(239,68,68,.55)',life:14,shape:'ring'});
@@ -291,10 +290,10 @@ function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,r);}
 function drawBody(b){
   ctx.save();ctx.translate(b.position.x,b.position.y);ctx.rotate(b.angle);
   let sx=1,sy=1;
-  if(mode==='jelly'){const t=performance.now()/90;sx=1+Math.sin(t+b.id)*.07;sy=1-Math.cos(t+b.id)*.07;}
-  if(mode==='liquid'){sy=.72;sx=1.25;}
+  if(mode==='jelly'&&b.plugin.isBuddy){const t=performance.now()/160;sx=1+Math.sin(t+b.id)*.035;sy=1-Math.cos(t+b.id)*.035;}
+  if(mode==='stretch'&&b.plugin.isBuddy){sy=.78;sx=1.18;}
   ctx.scale(sx,sy);
-  ctx.fillStyle=performance.now()<zapUntil&&b.plugin.isBuddy?'#111827':mode==='ice'?'#bae6fd':(burnt>0.25&&b.plugin.isBuddy?'#44403c':b.plugin.color||'#999');
+  ctx.fillStyle=performance.now()<zapUntil&&b.plugin.isBuddy?'#111827':mode==='ice'&&b.plugin.isBuddy?'#bae6fd':(burnt>0.25&&b.plugin.isBuddy?'#44403c':b.plugin.color||'#999');
   ctx.strokeStyle='rgba(59,29,94,.55)';ctx.lineWidth=3;
   if(b.plugin.r){ctx.beginPath();ctx.arc(0,0,b.plugin.r,0,7);ctx.fill();ctx.stroke();}
   else if(b.plugin.w){roundRect(0,0,b.plugin.w,b.plugin.h,Math.min(16,b.plugin.h/2));ctx.fill();ctx.stroke();}
@@ -351,7 +350,7 @@ function frame(){
     if(now<burnUntil){
       Object.values(parts).forEach(b=>{
         particles.push({x:b.position.x+(Math.random()-.5)*30,y:b.position.y-10,vx:(Math.random()-.5)*2,vy:-3-Math.random()*2,r:5,color:'#f97316',life:26,shape:'dot'});
-        if(Math.random()<.3)Body.applyForce(b,b.position,{x:(Math.random()-.5)*.03*b.mass,y:-.02*b.mass});
+        if(Math.random()<.15)Body.applyForce(b,b.position,{x:(Math.random()-.5)*.01*b.mass,y:-.006*b.mass});
       });
       if(Math.random()<.05)document.getElementById('face').textContent='🔥😱 IM ON FIRE';
     }
@@ -360,7 +359,7 @@ function frame(){
         const a=now/140+i*0.9,bx=parts.torso.position.x+Math.cos(a)*85,by=parts.torso.position.y+Math.sin(a*1.3)*70;
         ctx.font='20px system-ui';ctx.fillText('🐝',bx,by);
       }
-      if(Math.random()<.25)Object.values(parts).forEach(b=>Body.applyForce(b,b.position,{x:(Math.random()-.5)*.025*b.mass,y:-.012*b.mass}));
+      if(Math.random()<.12)Object.values(parts).forEach(b=>Body.applyForce(b,b.position,{x:(Math.random()-.5)*.008*b.mass,y:-.004*b.mass}));
     }
     if(now<zapUntil){
       ctx.strokeStyle='rgba(250,204,21,.9)';ctx.lineWidth=4;
@@ -373,6 +372,7 @@ function frame(){
   }
   requestAnimationFrame(frame);
 }
+document.getElementById('clearBtn').onclick=()=>{projectiles.forEach(b=>Composite.remove(world,b));projectiles=[];msg('🧹 Room cleared — Buddy stays');};
 document.getElementById('resetBtn').onclick=()=>{burnt=0;burnUntil=0;beesUntil=0;buildBuddy();msg('↺ Buddy is back!');document.getElementById('face').textContent='🙂 Buddy is chilling';};
 resize();buildBuddy();renderTools();
 document.getElementById('money').textContent=money;
