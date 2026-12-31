@@ -55,8 +55,8 @@ function stock(kind){
   itemsEl.innerHTML='';
   var pool=shuffle(kind==='freezer'?FREEZER:ITEMS),slots=[];
   if(kind==='fridge'){
-    var shelves=[36.5,47,57.5,68],xs=[29,50,71];
-    shelves.forEach(function(y){xs.forEach(function(x){if(Math.random()<0.88)slots.push({x:x+(Math.random()*4-2),y:y,w:21+Math.random()*5})})});
+    var shelves=[28.3,41.8,52.8,59.3],xs=[29,50,71];
+    shelves.forEach(function(y){xs.forEach(function(x){if(Math.random()<0.88)slots.push({x:x+(Math.random()*2-1),y:y,w:22+Math.random()*3})})});
   }else{
     [{y:23.8,xs:[46,59]},{y:28.6,xs:[43,54,65]}].forEach(function(s){s.xs.forEach(function(x){if(Math.random()<0.9)slots.push({x:x,y:s.y,w:13+Math.random()*3})})});
   }
