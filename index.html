@@ -366,12 +366,12 @@ function drawGame(c,kind,w,h,t){
     c.strokeStyle="rgba(226,232,240,.9)";c.beginPath();c.arc(0,20,9,Math.PI*0.15,Math.PI*0.85);c.stroke();
     c.restore();
   }
+  else if(kind==="buddy"){bg("#fef3c7");c.strokeStyle="#92400e";c.lineWidth=7;c.lineCap="round";c.beginPath();c.moveTo(w*0.5,h*0.42);c.lineTo(w*0.5,h*0.62);c.moveTo(w*0.5,h*0.48);c.lineTo(w*0.22,h*0.58);c.moveTo(w*0.5,h*0.48);c.lineTo(w*0.78,h*0.38);c.moveTo(w*0.5,h*0.62);c.lineTo(w*0.3,h*0.8);c.moveTo(w*0.5,h*0.62);c.lineTo(w*0.7,h*0.8);c.stroke();c.fillStyle="#fde68a";c.beginPath();c.arc(w*0.5,h*0.32,w*0.3,0,7);c.fill();c.strokeStyle="#92400e";c.lineWidth=4;c.stroke();c.fillStyle="#111";c.beginPath();c.arc(w*0.4,h*0.3,4,0,7);c.arc(w*0.6,h*0.3,4,0,7);c.fill();c.strokeStyle="#111";c.lineWidth=3.5;c.beginPath();c.arc(w*0.5,h*0.35,w*0.14,0.3,Math.PI-0.3);c.stroke();txt("🧪",h*0.9,34)}}
   else if(kind.indexOf("brain:")===0){
     var g=kind.slice(6);
     function bg(col){c.fillStyle=col;c.fillRect(0,0,w,h)}
     function txt(s,y,size,col,font){c.fillStyle=col||"#fff";c.font=(font||"900")+" "+size+"px system-ui";c.textAlign="center";c.fillText(s,w/2,y)}
-    if(g==="buddy"){bg("#fef3c7");c.strokeStyle="#92400e";c.lineWidth=7;c.lineCap="round";c.beginPath();c.moveTo(w*0.5,h*0.42);c.lineTo(w*0.5,h*0.62);c.moveTo(w*0.5,h*0.48);c.lineTo(w*0.22,h*0.58);c.moveTo(w*0.5,h*0.48);c.lineTo(w*0.78,h*0.38);c.moveTo(w*0.5,h*0.62);c.lineTo(w*0.3,h*0.8);c.moveTo(w*0.5,h*0.62);c.lineTo(w*0.7,h*0.8);c.stroke();c.fillStyle="#fde68a";c.beginPath();c.arc(w*0.5,h*0.32,w*0.3,0,7);c.fill();c.strokeStyle="#92400e";c.lineWidth=4;c.stroke();c.fillStyle="#111";c.beginPath();c.arc(w*0.4,h*0.3,4,0,7);c.arc(w*0.6,h*0.3,4,0,7);c.fill();c.strokeStyle="#111";c.lineWidth=3.5;c.beginPath();c.arc(w*0.5,h*0.35,w*0.14,0.3,Math.PI-0.3);c.stroke();txt("🧪",h*0.9,34)}
-    else if(g==="sign"){bg("#fef3c7");txt("🤟",h*0.3,64);txt("✋",h*0.55,54);txt("🤙",h*0.8,64)}
+    if(g==="sign"){bg("#fef3c7");txt("🤟",h*0.3,64);txt("✋",h*0.55,54);txt("🤙",h*0.8,64)}
     else if(g==="dots"){var dg=c.createLinearGradient(0,0,0,h);dg.addColorStop(0,"#0b1026");dg.addColorStop(1,"#172554");c.fillStyle=dg;c.fillRect(0,0,w,h);
       var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
       for(var di=0;di<46;di++){var dx=w*(0.12+rnd()*0.76),dy=h*(0.05+rnd()*0.9),dr=4+rnd()*15,yel=rnd()>0.55;
