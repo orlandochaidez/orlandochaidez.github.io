@@ -40,12 +40,15 @@ const engine=Engine.create();engine.gravity.y=1.1;
 const world=engine.world;
 let money=+localStorage.getItem('buddy-money')||0;
 let owned=new Set(JSON.parse(localStorage.getItem('buddy-owned')||'["hand","bat"]'));
-let tool='hand',mode='normal',pain=0,shattered=false,particles=[],projectiles=[];
+let tool='hand',mode='normal',pain=0,shattered=false,particles=[],projectiles=[],burnUntil=0,burnt=0,zapUntil=0,beesUntil=0,flaming=false;
 const TOOLS=[
  {id:'hand',icon:'✋',name:'Grab',cost:0},{id:'bat',icon:'🏏',name:'Bat',cost:0},
  {id:'grenade',icon:'💣',name:'Grenade',cost:150},{id:'rocket',icon:'🚀',name:'Rocket',cost:400},
  {id:'anvil',icon:'⚒️',name:'Anvil',cost:250},{id:'tramp',icon:'🤸',name:'Trampoline',cost:100},
- {id:'hose',icon:'💦',name:'Hose',cost:200}];
+ {id:'hose',icon:'💦',name:'Hose',cost:200},
+ {id:'feather',icon:'🪶',name:'Tickle',cost:75},{id:'bowling',icon:'🎳',name:'Bowling',cost:150},
+ {id:'glove',icon:'🥊',name:'Glove',cost:300},{id:'lightning',icon:'⚡',name:'Lightning',cost:500},
+ {id:'flame',icon:'🔥',name:'Flamethrower',cost:650},{id:'bees',icon:'🐝',name:'Bees',cost:800}];
 const MODES=[['normal','🧸 Normal'],['stretch','🪢 Stretchy'],['jelly','🍮 Jelly'],['ice','🧊 Ice'],['liquid','🫠 Liquid']];
 let parts={},joints=[];
 function clay(x,y,w,h,r,color,label){
@@ -152,7 +155,9 @@ function renderTools(){
     tool=t.id;renderTools();
     msg({hand:'✋ Grab and fling him',bat:'🏏 Tap near Buddy to swing',grenade:'💣 Tap to drop a grenade',
       rocket:'🚀 Tap to launch a rocket',anvil:'⚒️ Tap above Buddy…',tramp:'🤸 Tap floor to place trampoline',
-      hose:'💦 Hold to spray him'}[tool]);
+      hose:'💦 Hold to spray him',feather:'🪶 Tap Buddy to tickle him',bowling:'🎳 Tap to drop a bowling ball',
+      glove:'🥊 Tap near Buddy — BOING',lightning:'⚡ Tap Buddy to zap him',flame:'🔥 HOLD to roast him',
+      bees:'🐝 Tap to release the bees'}[tool]);
   });
 }
 document.getElementById('modes').innerHTML=MODES.map(m=>`<button class="mode" data-m="${m[0]}">${m[1]}</button>`).join('');
@@ -187,11 +192,12 @@ cv.addEventListener('pointermove',e=>{
   const g=grabs.get(e.pointerId);const p=pos(e);
   if(g){g.c.pointA=p;g.last=p;g.lastT=performance.now();}
   if(tool==='hose'&&hosing)spray(p);
+  if(tool==='flame'&&flaming)flameSpray(p);
 });
 function release(e){
   const g=grabs.get(e.pointerId);
   if(g){Composite.remove(world,g.c);grabs.delete(e.pointerId);}
-  hosing=false;
+  hosing=false;flaming=false;
 }
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
 let hosing=false;
@@ -236,13 +242,48 @@ function useTool(p,e){
     const t=Bodies.rectangle(p.x,H-18,170,16,{isStatic:true,restitution:1.6,label:'tramp'});
     t.plugin.color='#ec4899';t.plugin.w=170;t.plugin.h=16;
     Composite.add(world,t);projectiles.push(t);msg('🤸 Trampoline placed — drop him on it');
-  }else if(tool==='hose'){hosing=true;spray(p);}
+  }else if(tool==='feather'){
+    earn(12);document.getElementById('face').textContent='🤣 HAHAHA stoppp +$12';
+    for(let i=0;i<16;i++)particles.push({x:p.x+(Math.random()-.5)*90,y:p.y+(Math.random()-.5)*90,vx:(Math.random()-.5)*2,vy:-2,r:4,color:'#f9a8d4',life:40,shape:'dot'});
+    Object.values(parts).forEach(b=>Body.applyForce(b,b.position,{x:(Math.random()-.5)*.02*b.mass,y:-.015*b.mass}));
+  }else if(tool==='bowling'){
+    const b=Bodies.circle(p.x,40,34,{density:.008,restitution:.25,label:'bowling'});
+    b.plugin.color='#1e293b';b.plugin.r=34;b.plugin.emoji='🎳';
+    Composite.add(world,b);projectiles.push(b);
+    setTimeout(()=>Composite.remove(world,b),6000);
+  }else if(tool==='glove'){
+    const dir=parts.torso&&parts.torso.position.x<p.x?-1:1;
+    particles.push({x:p.x,y:p.y,vx:0,vy:0,r:40,color:'rgba(239,68,68,.55)',life:14,shape:'ring'});
+    Object.values(parts).forEach(part=>{
+      const d=Math.hypot(part.position.x-p.x,part.position.y-p.y);
+      if(d<190)Body.applyForce(part,part.position,{x:dir*.16*part.mass,y:-.1*part.mass});
+    });
+    earn(25);if(navigator.vibrate)navigator.vibrate(60);
+  }else if(tool==='lightning'){
+    zapUntil=performance.now()+900;earn(30);
+    document.getElementById('face').textContent='⚡😱 BZZZZT +$30';
+    Object.values(parts).forEach(b=>Body.applyForce(b,b.position,{x:(Math.random()-.5)*.08*b.mass,y:-.06*b.mass}));
+    if(navigator.vibrate)navigator.vibrate([40,40,80]);
+  }else if(tool==='flame'){flaming=true;flameSpray(p);
+  }else if(tool==='bees'){
+    beesUntil=performance.now()+6000;earn(20);
+    msg('🐝🐝🐝 BEES! He is NOT happy');
+  }else if(tool==='hose'){hosing=true;spray(p);if(burnUntil>performance.now()){burnUntil=0;msg('💦 Fire out! Still a little crispy');}}
 }
 function spray(p){
   for(let i=0;i<8;i++)particles.push({x:p.x,y:p.y,vx:(Math.random()-.5)*4,vy:2+Math.random()*3,r:3,color:'#38bdf8',life:30,shape:'dot'});
   Object.values(parts).forEach(b=>{
     const d=Math.hypot(b.position.x-p.x,b.position.y-p.y);
     if(d<170)Body.applyForce(b,b.position,{x:(b.position.x-p.x)/d*.012*b.mass,y:.004*b.mass});
+  });
+}
+function flameSpray(p){
+  for(let i=0;i<14;i++)particles.push({x:p.x+(Math.random()-.5)*36,y:p.y+(Math.random()-.5)*36,
+    vx:(Math.random()-.5)*5,vy:-2-Math.random()*3,r:4+Math.random()*7,
+    color:['#f97316','#ef4444','#facc15'][i%3],life:34,shape:'dot'});
+  Object.values(parts).forEach(b=>{
+    const d=Math.hypot(b.position.x-p.x,b.position.y-p.y);
+    if(d<180){burnUntil=performance.now()+4500;burnt=Math.min(1,burnt+.02);}
   });
 }
 // drawing
@@ -253,7 +294,7 @@ function drawBody(b){
   if(mode==='jelly'){const t=performance.now()/90;sx=1+Math.sin(t+b.id)*.07;sy=1-Math.cos(t+b.id)*.07;}
   if(mode==='liquid'){sy=.72;sx=1.25;}
   ctx.scale(sx,sy);
-  ctx.fillStyle=mode==='ice'?'#bae6fd':b.plugin.color||'#999';
+  ctx.fillStyle=performance.now()<zapUntil&&b.plugin.isBuddy?'#111827':mode==='ice'?'#bae6fd':(burnt>0.25&&b.plugin.isBuddy?'#44403c':b.plugin.color||'#999');
   ctx.strokeStyle='rgba(59,29,94,.55)';ctx.lineWidth=3;
   if(b.plugin.r){ctx.beginPath();ctx.arc(0,0,b.plugin.r,0,7);ctx.fill();ctx.stroke();}
   else if(b.plugin.w){roundRect(0,0,b.plugin.w,b.plugin.h,Math.min(16,b.plugin.h/2));ctx.fill();ctx.stroke();}
@@ -305,9 +346,34 @@ function frame(){
     else{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();}
     ctx.globalAlpha=1;
   });
+  const now=performance.now();
+  if(!shattered&&parts.torso){
+    if(now<burnUntil){
+      Object.values(parts).forEach(b=>{
+        particles.push({x:b.position.x+(Math.random()-.5)*30,y:b.position.y-10,vx:(Math.random()-.5)*2,vy:-3-Math.random()*2,r:5,color:'#f97316',life:26,shape:'dot'});
+        if(Math.random()<.3)Body.applyForce(b,b.position,{x:(Math.random()-.5)*.03*b.mass,y:-.02*b.mass});
+      });
+      if(Math.random()<.05)document.getElementById('face').textContent='🔥😱 IM ON FIRE';
+    }
+    if(now<beesUntil){
+      for(let i=0;i<7;i++){
+        const a=now/140+i*0.9,bx=parts.torso.position.x+Math.cos(a)*85,by=parts.torso.position.y+Math.sin(a*1.3)*70;
+        ctx.font='20px system-ui';ctx.fillText('🐝',bx,by);
+      }
+      if(Math.random()<.25)Object.values(parts).forEach(b=>Body.applyForce(b,b.position,{x:(Math.random()-.5)*.025*b.mass,y:-.012*b.mass}));
+    }
+    if(now<zapUntil){
+      ctx.strokeStyle='rgba(250,204,21,.9)';ctx.lineWidth=4;
+      Object.values(parts).forEach(b=>{
+        ctx.beginPath();ctx.moveTo(b.position.x,b.position.y-70);
+        ctx.lineTo(b.position.x+(Math.random()-.5)*36,b.position.y-30);
+        ctx.lineTo(b.position.x+(Math.random()-.5)*36,b.position.y+10);ctx.stroke();
+      });
+    }
+  }
   requestAnimationFrame(frame);
 }
-document.getElementById('resetBtn').onclick=()=>{buildBuddy();msg('↺ Buddy is back!');document.getElementById('face').textContent='🙂 Buddy is chilling';};
+document.getElementById('resetBtn').onclick=()=>{burnt=0;burnUntil=0;beesUntil=0;buildBuddy();msg('↺ Buddy is back!');document.getElementById('face').textContent='🙂 Buddy is chilling';};
 resize();buildBuddy();renderTools();
 document.getElementById('money').textContent=money;
 window.addEventListener('resize',()=>{resize();});
