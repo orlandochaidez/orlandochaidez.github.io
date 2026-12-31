@@ -27,7 +27,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 <div class="wrap">
 <div class="top"><a href="../index.html">← games</a><span class="pill">💰 $<span id="money">0</span></span><span class="pill">😵 <span id="pain">0</span></span></div>
 <h1>🧸 Buddy Lab</h1><p class="sub">Grab him. Stretch him with two fingers. Earn cash, unlock chaos.</p>
-<div id="stage"><div id="face">🙂 Buddy is chilling</div><canvas id="cv"></canvas></div>
+<div id="stage"><div id="face">🙂 Buddy is chilling</div><button id="resetBtn" style="position:absolute;top:10px;right:12px;z-index:3;border:0;border-radius:999px;padding:9px 14px;font-weight:1000;background:#3b1d5e;color:#fff;cursor:pointer">↺ Reset Buddy</button><canvas id="cv"></canvas></div>
 <div class="tools" id="tools"></div>
 <div class="modes" id="modes"></div>
 <div id="msg">Drag Buddy around — two fingers = Stretch Armstrong mode</div>
@@ -130,7 +130,7 @@ function shatter(){
     Composite.remove(world,b);
   });
   joints.forEach(j=>Composite.remove(world,j));joints=[];
-  earn(60);msg('🧊💥 SHATTERED! Tap Normal to respawn him');
+  earn(60);msg('🧊💥 SHATTERED! Tap ↺ Reset Buddy to bring him back');
   document.getElementById('face').textContent='🥶 Buddy is in pieces';
 }
 // tools UI
@@ -275,6 +275,13 @@ function drawFace(){
 }
 function frame(){
   Engine.update(engine,1000/60);
+  if(!shattered&&parts.torso){
+    const t=parts.torso.position;
+    if(t.x<-80||t.x>W+80||t.y<-160||t.y>H+80){
+      Object.values(parts).forEach(b=>{Body.setPosition(b,{x:W/2+(b.position.x-t.x)*.3,y:H*.35+(b.position.y-t.y)*.3});Body.setVelocity(b,{x:0,y:0});});
+      msg('🛟 Buddy flew off — rescued him back');
+    }
+  }
   ctx.clearRect(0,0,W,H);
   // room
   ctx.fillStyle='rgba(255,255,255,.35)';
@@ -300,6 +307,7 @@ function frame(){
   });
   requestAnimationFrame(frame);
 }
+document.getElementById('resetBtn').onclick=()=>{buildBuddy();msg('↺ Buddy is back!');document.getElementById('face').textContent='🙂 Buddy is chilling';};
 resize();buildBuddy();renderTools();
 document.getElementById('money').textContent=money;
 window.addEventListener('resize',()=>{resize();});
