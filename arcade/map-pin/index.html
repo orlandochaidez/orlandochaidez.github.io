@@ -116,12 +116,13 @@ function rating(score){
 function draw(pin,truth){
   const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
   ctx.clearRect(0,0,cv.width,cv.height);
-  ctx.fillStyle='#2c4a35';ctx.strokeStyle='#8fd0a0';ctx.lineWidth=2;ctx.lineJoin='round';
+  ctx.fillStyle='#2c4a35';ctx.strokeStyle='#2c4a35';ctx.lineWidth=3;ctx.lineJoin='round';ctx.shadowColor='#8fd0a0';ctx.shadowBlur=6;
   POLYS.forEach(ring=>{
     ctx.beginPath();
     ring.forEach((p,i)=>{const xy=proj(p[0],p[1]);if(i===0)ctx.moveTo(xy[0],xy[1]);else ctx.lineTo(xy[0],xy[1]);});
     ctx.closePath();ctx.fill();ctx.stroke();
   });
+  ctx.shadowBlur=0;
   if(pin&&truth){
     ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.setLineDash([8,7]);
     ctx.beginPath();ctx.moveTo(pin[0],pin[1]);ctx.lineTo(truth[0],truth[1]);ctx.stroke();
