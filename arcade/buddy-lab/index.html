@@ -40,7 +40,7 @@ const engine=Engine.create();engine.gravity.y=1.1;
 const world=engine.world;
 let money=+localStorage.getItem('buddy-money')||0;
 let owned=new Set(JSON.parse(localStorage.getItem('buddy-owned')||'["hand","bat"]'));
-let tool='hand',mode='normal',prevMode='normal',lasering=false,laserPt=null,pain=0,shattered=false,particles=[],projectiles=[],burnUntil=0,burnt=0,zapUntil=0,beesUntil=0,flaming=false;
+let tool='hand',mode='normal',prevMode='normal',lasering=false,laserPt=null,magneting=false,magnetPt=null,balloonUntil=0,tornadoUntil=0,cheeseUntil=0,pain=0,shattered=false,particles=[],projectiles=[],burnUntil=0,burnt=0,zapUntil=0,beesUntil=0,flaming=false;
 const TOOLS=[
  {id:'hand',icon:'✋',name:'Grab',cost:0},{id:'bat',icon:'🏏',name:'Bat',cost:0},
  {id:'grenade',icon:'💣',name:'Grenade',cost:150},{id:'rocket',icon:'🚀',name:'Rocket',cost:400},
@@ -48,7 +48,10 @@ const TOOLS=[
  {id:'hose',icon:'💦',name:'Hose',cost:200},
  {id:'feather',icon:'🪶',name:'Tickle',cost:75},{id:'bowling',icon:'🎳',name:'Bowling',cost:150},
  {id:'glove',icon:'🥊',name:'Glove',cost:300},{id:'lightning',icon:'⚡',name:'Lightning',cost:500},
- {id:'flame',icon:'🔥',name:'Flamethrower',cost:650},{id:'bees',icon:'🐝',name:'Bees',cost:800},{id:'freeze',icon:'🧊',name:'Ice Bomb',cost:350},{id:'laser',icon:'🔫',name:'Laser',cost:900}];
+ {id:'flame',icon:'🔥',name:'Flamethrower',cost:650},{id:'bees',icon:'🐝',name:'Bees',cost:800},{id:'freeze',icon:'🧊',name:'Ice Bomb',cost:350},{id:'laser',icon:'🔫',name:'Laser',cost:900},
+ {id:'banana',icon:'🍌',name:'Banana',cost:100},{id:'pizza',icon:'🍕',name:'Pizza Slap',cost:200},
+ {id:'plunger',icon:'🪠',name:'Plunger',cost:300},{id:'magnet',icon:'🧲',name:'Magnet',cost:450},
+ {id:'balloon',icon:'🎈',name:'Balloon',cost:550},{id:'tornado',icon:'🌀',name:'Tornado',cost:1000}];
 const MODES=[['normal','🧸 Normal'],['stretch','🪢 Stretchy']];
 let parts={},joints=[];
 function clay(x,y,w,h,r,color,label){
@@ -156,7 +159,10 @@ function renderTools(){
       rocket:'🚀 Tap to launch a rocket',anvil:'⚒️ Tap above Buddy…',tramp:'🤸 Tap floor to place trampoline',
       hose:'💦 Hold to spray him',feather:'🪶 Tap Buddy to tickle him',bowling:'🎳 Tap to drop a bowling ball',
       glove:'🥊 Tap near Buddy — BOING',lightning:'⚡ Tap Buddy to zap him',flame:'🔥 HOLD to roast him',
-      bees:'🐝 Tap to release the bees',freeze:'🧊 Tap to drop an ice bomb — freezes him solid',laser:'🔫 HOLD to zap him with the laser'}[tool]);
+      bees:'🐝 Tap to release the bees',freeze:'🧊 Tap to drop an ice bomb — freezes him solid',laser:'🔫 HOLD to zap him with the laser',banana:'🍌 Tap floor — he slips on it',
+      pizza:'🍕 Tap his face. Cheese sticks.',plunger:'🪠 Tap his head, then drag him by it',
+      magnet:'🧲 HOLD and move — he gets pulled',balloon:'🎈 Tap Buddy to inflate him… tap again to POP',
+      tornado:'🌀 Tap to unleash a tornado'}[tool]);
   });
 }
 document.getElementById('modes').innerHTML=MODES.map(m=>`<button class="mode" data-m="${m[0]}">${m[1]}</button>`).join('');
@@ -193,11 +199,12 @@ cv.addEventListener('pointermove',e=>{
   if(tool==='hose'&&hosing)spray(p);
   if(tool==='flame'&&flaming)flameSpray(p);
   if(tool==='laser'&&lasering){laserPt=p;laserZap(p);}
+  if(tool==='magnet'&&magneting)magnetPt=p;
 });
 function release(e){
   const g=grabs.get(e.pointerId);
   if(g){Composite.remove(world,g.c);grabs.delete(e.pointerId);}
-  hosing=false;flaming=false;lasering=false;
+  hosing=false;flaming=false;lasering=false;magneting=false;
 }
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
 let hosing=false;
@@ -279,6 +286,40 @@ function useTool(p,e){
         msg('🧊 FROZEN SOLID — now blow him up or slam him to shatter!');}
     },900);
   }else if(tool==='laser'){lasering=true;laserPt=p;laserZap(p);
+  }else if(tool==='banana'){
+    const b=Bodies.rectangle(p.x,H-16,54,14,{isStatic:true,label:'banana'});
+    b.plugin.color='#fde047';b.plugin.w=54;b.plugin.h=14;b.plugin.emoji='🍌';
+    Composite.add(world,b);projectiles.push(b);
+    const iv=setInterval(()=>{
+      if(shattered||!parts.legL)return;
+      [parts.legL,parts.legR].forEach(leg=>{
+        if(Math.abs(leg.position.x-p.x)<55&&leg.position.y>H-90){
+          Object.values(parts).forEach(part=>Body.applyForce(part,part.position,{x:(Math.random()<.5?-1:1)*.06*part.mass,y:-.05*part.mass}));
+          earn(18);document.getElementById('face').textContent='🍌😱 WHOA—';
+          clearInterval(iv);Composite.remove(world,b);projectiles=projectiles.filter(x=>x!==b);
+        }
+      });
+    },120);
+    setTimeout(()=>clearInterval(iv),30000);
+  }else if(tool==='pizza'){
+    cheeseUntil=performance.now()+8000;earn(16);
+    document.getElementById('face').textContent='🍕😵 Mamma mia…';
+    Object.values(parts).forEach(b=>Body.applyForce(b,b.position,{x:(b.position.x<p.x?-1:1)*.03*b.mass,y:-.02*b.mass}));
+    for(let i=0;i<18;i++)particles.push({x:p.x+(Math.random()-.5)*70,y:p.y+(Math.random()-.5)*70,vx:(Math.random()-.5)*4,vy:1,r:4,color:'#f59e0b',life:36,shape:'dot'});
+  }else if(tool==='plunger'){
+    if(parts.head){
+      const c=Constraint.create({pointA:{x:parts.head.position.x,y:parts.head.position.y-50},bodyB:parts.head,pointB:{x:0,y:-30},stiffness:.25,damping:.08,length:0});
+      Composite.add(world,c);grabs.set(e.pointerId,{c,last:p,lastT:performance.now(),plunger:true});
+      earn(10);msg('🪠 STUCK! Drag him by the plunger');
+    }
+  }else if(tool==='magnet'){magneting=true;magnetPt=p;
+  }else if(tool==='balloon'){
+    if(performance.now()<balloonUntil){
+      balloonUntil=0;explode(parts.torso.position.x,parts.torso.position.y,.05,200);
+      document.getElementById('face').textContent='🎈💥 POP!';
+    }else{balloonUntil=performance.now()+9000;earn(14);msg('🎈 Inflated! He floats… tap again to pop');}
+  }else if(tool==='tornado'){
+    tornadoUntil=performance.now()+5000;earn(25);msg('🌀 TORNADO! Hold onto something');
   }else if(tool==='hose'){hosing=true;spray(p);if(burnUntil>performance.now()){burnUntil=0;msg('💦 Fire out! Still a little crispy');}}
 }
 function spray(p){
@@ -358,6 +399,7 @@ function frame(){
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
   });
   projectiles.forEach(drawBody);
+  grabs.forEach(g=>{if(g.plunger){ctx.font='36px system-ui';ctx.fillText('🪠',g.c.pointA.x-18,g.c.pointA.y);}});
   if(!shattered){Object.values(parts).forEach(drawBody);drawFace();}
   particles=particles.filter(p=>p.life-->0);
   particles.forEach(p=>{
@@ -368,6 +410,31 @@ function frame(){
     ctx.globalAlpha=1;
   });
   const now=performance.now();
+  if(!shattered&&parts.torso){
+    if(magneting&&magnetPt){
+      Object.values(parts).forEach(b=>{
+        const dx=magnetPt.x-b.position.x,dy=magnetPt.y-b.position.y,d=Math.max(60,Math.hypot(dx,dy));
+        Body.applyForce(b,b.position,{x:dx/d*.028*b.mass,y:dy/d*.028*b.mass});
+      });
+      ctx.font='34px system-ui';ctx.fillText('🧲',magnetPt.x-17,magnetPt.y+12);
+    }
+    if(now<balloonUntil){
+      Object.values(parts).forEach(b=>Body.applyForce(b,b.position,{x:Math.sin(now/300+b.id)*.004*b.mass,y:-.016*b.mass}));
+      ctx.font='40px system-ui';ctx.fillText('🎈',parts.head.position.x-20,parts.head.position.y-85);
+    }
+    if(now<tornadoUntil){
+      const tx=W/2+Math.sin(now/700)*W*.28;
+      Object.values(parts).forEach(b=>{
+        const dx=tx-b.position.x;
+        Body.applyForce(b,b.position,{x:dx*.00006*b.mass+Math.cos(now/120+b.id)*.02*b.mass,y:-.02*b.mass});
+      });
+      ctx.font='64px system-ui';ctx.fillText('🌀',tx-32,H-70);
+      projectiles.forEach(b=>{if(!b.isStatic)Body.applyForce(b,b.position,{x:(tx-b.position.x)*.00005*b.mass,y:-.015*b.mass});});
+    }
+    if(now<cheeseUntil&&parts.head){
+      ctx.font='34px system-ui';ctx.fillText('🍕',parts.head.position.x-17,parts.head.position.y+8);
+    }
+  }
   if(lasering&&laserPt&&parts.torso){
     ctx.strokeStyle='rgba(244,114,182,.95)';ctx.lineWidth=5;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(laserPt.x,laserPt.y);ctx.lineTo(parts.torso.position.x,parts.torso.position.y);ctx.stroke();
