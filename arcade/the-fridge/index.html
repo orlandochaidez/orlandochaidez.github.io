@@ -64,12 +64,22 @@ function stock(kind){
     });
      [30,50,70].forEach(function(x){if(Math.random()<0.75)slots.push({x:x,y:79.5,w:18,ghost:true})});
   }else{
-    [{y:23.8,xs:[46,59]},{y:28.6,xs:[43,54,65]}].forEach(function(s){s.xs.forEach(function(x){if(Math.random()<0.9)slots.push({x:x,y:s.y,w:13+Math.random()*3})})});
+    [34,42.5].forEach(function(y){
+      [43,52,61,70].forEach(function(x,i){
+        if(Math.random()<0.88)slots.push({x:x+(Math.random()*2-1),y:y-7.5+(i%2?0.5:-0.3),w:14+Math.random()*3,back:i%2===0});
+      });
+      if(Math.random()<0.7)slots.push({x:57,y:y-7.5,w:15});
+    });
+    [21,29.5,38.5].forEach(function(y){
+      [26.5,33].forEach(function(x){
+        if(Math.random()<0.85)slots.push({x:x,y:y-5.6,w:9,h:5.6});
+      });
+    });
   }
   slots.forEach(function(s,i){
     var it=pool[i%pool.length],img=document.createElement('img');
     img.src=it.src;img.className='item';img.alt=it.name;
-    img.style.left=s.x+'%';img.style.top=s.y+'%';img.style.height=(kind==='freezer'?7.5:9.2)+'%';img.style.maxWidth=(s.w+6)+'%';img.style.objectFit='contain';
+    img.style.left=s.x+'%';img.style.top=s.y+'%';img.style.height=(s.h||(kind==='freezer'?7.5:9.2))+'%';img.style.maxWidth=(s.w+6)+'%';img.style.objectFit='contain';
     img.style.animationDelay=(i*45)+'ms';if(s.back){img.style.transform='scale(0.86)';img.style.opacity='0.92';img.style.zIndex=1}else{img.style.zIndex=2}if(s.ghost){img.style.opacity='0.55';img.style.zIndex=0}
     img.onclick=function(ev){ev.stopPropagation();showToast(LINES[it.name]||it.name)};
     itemsEl.appendChild(img);
