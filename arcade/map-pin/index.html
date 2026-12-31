@@ -116,12 +116,16 @@ function rating(score){
 function draw(pin,truth){
   const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
   ctx.clearRect(0,0,cv.width,cv.height);
-  ctx.fillStyle='#2c4a35';ctx.strokeStyle='#2c4a35';ctx.lineWidth=3;ctx.lineJoin='round';ctx.shadowColor='#8fd0a0';ctx.shadowBlur=6;
+  const off=document.createElement('canvas');off.width=cv.width;off.height=cv.height;
+  const octx=off.getContext('2d');
+  octx.fillStyle='#2c4a35';octx.strokeStyle='#2c4a35';octx.lineWidth=3;octx.lineJoin='round';
   POLYS.forEach(ring=>{
-    ctx.beginPath();
-    ring.forEach((p,i)=>{const xy=proj(p[0],p[1]);if(i===0)ctx.moveTo(xy[0],xy[1]);else ctx.lineTo(xy[0],xy[1]);});
-    ctx.closePath();ctx.fill();ctx.stroke();
+    octx.beginPath();
+    ring.forEach((p,i)=>{const xy=proj(p[0],p[1]);if(i===0)octx.moveTo(xy[0],xy[1]);else octx.lineTo(xy[0],xy[1]);});
+    octx.closePath();octx.fill();octx.stroke();
   });
+  ctx.shadowColor='#8fd0a0';ctx.shadowBlur=7;
+  ctx.drawImage(off,0,0);ctx.drawImage(off,0,0);
   ctx.shadowBlur=0;
   if(pin&&truth){
     ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.setLineDash([8,7]);
