@@ -57,7 +57,7 @@ function startAnims(){
       var w=cv.clientWidth,h=cv.clientHeight;
       if(cv.width!==w*2){cv.width=w*2;cv.height=h*2}
       ctx.setTransform(2,0,0,2,0,0);
-      var t=(now-t0)/1000;if(kind.indexOf('brain:')===0&&kind!=='brain:orbit'&&kind!=='brain:stopwatch')t=1.35;if(kind==='pong'||kind==='brick'||kind==='pool'||kind==='rpg'||kind==='hoops'||kind==='freeze'||kind==='fractal'||kind==='fridge'||kind==='book'||kind==='ringo'||kind==='lemonade'||kind==='muscle'||kind==='bible'||kind==='fastfood'||kind==='grocery'||kind==='materials')t=1.35;
+      var t=(now-t0)/1000;if(kind.indexOf('brain:')===0&&kind!=='brain:orbit'&&kind!=='brain:stopwatch'&&kind!=='brain:reaction')t=1.35;if(kind==='pong'||kind==='brick'||kind==='pool'||kind==='rpg'||kind==='hoops'||kind==='freeze'||kind==='fractal'||kind==='fridge'||kind==='book'||kind==='ringo'||kind==='lemonade'||kind==='muscle'||kind==='bible'||kind==='fastfood'||kind==='grocery'||kind==='materials')t=1.35;
       drawGame(ctx,kind,w,h,t);
       anims.push(requestAnimationFrame(frame));
     }
@@ -376,7 +376,7 @@ function drawGame(c,kind,w,h,t){
         c.beginPath();c.arc(dx,dy,dr,0,7);c.fill();c.shadowBlur=0}}
     else if(g==="chimp"){var im=CHIMPIMG;if(im&&im.complete&&im.naturalWidth)c.drawImage(im,0,0,w,h);else bg("#44403c");
 }
-    else if(g==="reaction"){bg("#16a34a");txt("⚡",h*0.42,72);txt("WAIT…",h*0.62,20);txt("TAP!",h*0.72,26,"#fef08a")}
+    else if(g==="reaction"){var cyc=t%3.4,green=cyc>2.2;bg(green?"#16a34a":"#dc2626");txt("⚡",h*0.42,72);txt(green?"TAP!":"WAIT…",h*0.64,green?30:20,green?"#fef08a":"#fff")}
     else if(g==="stroop"){bg("#fff");[["RED","#2563eb",0.2],["BLUE","#dc2626",0.38],["GREEN","#f59e0b",0.56],["YELLOW","#16a34a",0.74]].forEach(function(x){txt(x[0],h*x[2],x[0].length>5?24:32,x[1])})}
     else if(g==="memory"){bg("#312e81");var em=["🍎","🚀","🐸","🍎","🎸","🚀"];em.forEach(function(e,i){var x=w*(0.3+(i%2)*0.4),y=h*(0.18+Math.floor(i/2)*0.28);c.fillStyle="#e0e7ff";c.beginPath();c.roundRect(x-26,y-34,52,68,9);c.fill();txt(e,y+13,34)})}
     else if(g==="number"){bg("#0f172a");txt("8 4 7",h*0.3,34,"#38bdf8");txt("2 9 1 5",h*0.48,30,"#e2e8f0");txt("6 3 0 8 4",h*0.66,26,"#facc15");txt("🧠",h*0.86,40)}
