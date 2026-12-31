@@ -20,6 +20,8 @@ html,body{margin:0;height:100%;background:#171310;color:#fff;font-family:system-
 #note{position:absolute;left:16%;top:15%;width:30%;background:#f7e58b;color:#333;padding:10px 12px;font-family:"Comic Sans MS","Segoe Print",cursive;font-size:clamp(12px,3.4vw,17px);line-height:1.25;transform:rotate(-4deg);box-shadow:0 6px 14px rgba(0,0,0,.4);transition:opacity .3s}
 #note:before{content:"";position:absolute;top:-9px;left:50%;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7dd3fc,#2563eb);transform:translateX(-50%);box-shadow:0 2px 4px rgba(0,0,0,.4)}
 #stage.open-fridge #note,#stage.open-freezer #note{opacity:0}
+#hud{transition:opacity .35s}
+#stage.open-fridge #hud,#stage.open-freezer #hud{opacity:0;pointer-events:none}
 #hud{position:absolute;top:calc(10px + env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.8);z-index:5}
 #hud h1{margin:0;font-size:clamp(30px,9vw,46px);letter-spacing:.5px;font-weight:900}
 #hud p{margin:2px 0 0;font-size:14px;opacity:.92}
