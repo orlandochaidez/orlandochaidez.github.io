@@ -26,6 +26,10 @@ canvas.game{position:absolute;inset:0;width:100%;height:100%}
   font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}
 #selName{text-align:center;font-weight:800;font-size:17px;height:26px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 
+
+@media (orientation:landscape) and (max-height:600px){
+  #wrap{position:absolute;top:0;left:100vw;width:100vh;height:100vw;max-width:none;transform:rotate(90deg);transform-origin:top left}
+}
 </style></head><body>
 <div id="wrap">
 <header><div class="handlogo"><svg viewBox="15 27 657 252" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Orlando">
@@ -45,10 +49,11 @@ var PALETTE=[
  "linear-gradient(160deg,#5b7a99,#3f5a75)","linear-gradient(160deg,#7a8b3d,#5c6b2c)","linear-gradient(160deg,#a33b3b,#7e2a2a)",
  "linear-gradient(160deg,#d9cfc0,#bfb09a)","linear-gradient(160deg,#33523f,#22382b)","linear-gradient(160deg,#e0a458,#c47f35)",
  "linear-gradient(160deg,#6b6f8e,#4a4e68)"];
-var REAL={"Chimp Test":"monkey","Cosmos":"galaxy","Brain Games":"brain","Snake":"snakeskin","Boop It!":"wiener"};
+var REAL={"Chimp Test":"monkey","Brain Games":"brain","Snake":"snakeskin","Boop It!":"wiener"};
 
+var GALAXYIMG=new Image();GALAXYIMG.src=DATA.mats.galaxy;
 var TEXIMGS=DATA.tex.map(function(src){var im=new Image();im.src=src;return im});
-var CUSTOM={"Pong":"pong","Brick Breaker":"brick","Rack & Roll":"pool","Pocket Putt":"golf","Tetris":"tetris","Pac-Man":"pac","Ringo":"ringo","Classics":"golf","Flick Hoops":"hoops","Casino":"roulette","Brand RPG":"rpg","Freeze Frame":"freeze","Fractals":"fractal","TILT.":"tilt","Lemonade Enterprise":"lemonade","Learn":"book","The Fridge":"fridge","Muscle Anatomy 3D":"muscle","The Holy Shelf":"bible","Fast Food Deals":"fastfood","Grocery Price Watch":"grocery","Material Matcher":"materials","Other Games":"tilt","What To Eat?":"eat","What To Do?":"todo"};
+var CUSTOM={"Pong":"pong","Brick Breaker":"brick","Rack & Roll":"pool","Pocket Putt":"golf","Tetris":"tetris","Pac-Man":"pac","Ringo":"ringo","Classics":"golf","Flick Hoops":"hoops","Casino":"roulette","Brand RPG":"rpg","Freeze Frame":"freeze","Fractals":"fractal","TILT.":"tilt","Lemonade Enterprise":"lemonade","Learn":"book","The Fridge":"fridge","Muscle Anatomy 3D":"muscle","The Holy Shelf":"bible","Fast Food Deals":"fastfood","Grocery Price Watch":"grocery","Material Matcher":"materials","Other Games":"tilt","What To Eat?":"eat","What To Do?":"todo","Cosmos":"cosmos"};
 var anims=[];
 function startAnims(){
   anims.forEach(function(a){cancelAnimationFrame(a)});anims=[];
@@ -350,6 +355,26 @@ function drawGame(c,kind,w,h,t){
     c.fillStyle="#fff";c.beginPath();c.arc(w*0.55,h*0.22,9,0,7);c.fill();
     c.font="30px system-ui";c.textAlign="center";
     c.fillText("🎡",w*0.32,h*0.62);c.fillText("🏖️",w*0.68,h*0.82);c.fillText("🎬",w*0.35,h*0.42);
+  }
+  else if(kind==="cosmos"){
+    var gimg=GALAXYIMG;
+    if(gimg&&gimg.complete&&gimg.naturalWidth)c.drawImage(gimg,0,0,w,h);
+    else{c.fillStyle="#1e1b4b";c.fillRect(0,0,w,h)}
+    var sx=w/2+Math.sin(t*0.7)*w*0.14,sy=h*0.34+Math.sin(t*1.6)*16;
+    c.save();c.translate(sx,sy);c.rotate(Math.sin(t*0.7)*0.18);
+    c.fillStyle="#1d4ed8";c.strokeStyle="#93c5fd";c.lineWidth=1.4;
+    c.fillRect(-38,-8,26,16);c.strokeRect(-38,-8,26,16);
+    c.fillRect(12,-8,26,16);c.strokeRect(12,-8,26,16);
+    c.strokeStyle="rgba(147,197,253,.7)";
+    for(var px=-32;px<-14;px+=6){c.beginPath();c.moveTo(px,-8);c.lineTo(px,8);c.stroke()}
+    for(var px2=18;px2<36;px2+=6){c.beginPath();c.moveTo(px2,-8);c.lineTo(px2,8);c.stroke()}
+    var bodyG=c.createLinearGradient(-9,0,9,0);bodyG.addColorStop(0,"#94a3b8");bodyG.addColorStop(0.5,"#f1f5f9");bodyG.addColorStop(1,"#64748b");
+    c.fillStyle=bodyG;c.beginPath();c.roundRect(-9,-14,18,28,4);c.fill();
+    c.fillStyle="#f59e0b";c.fillRect(-9,2,18,5);
+    c.strokeStyle="#e2e8f0";c.lineWidth=2;c.beginPath();c.moveTo(0,-14);c.lineTo(0,-24);c.stroke();
+    c.fillStyle="#ef4444";c.globalAlpha=0.4+0.6*Math.abs(Math.sin(t*3));c.beginPath();c.arc(0,-26,3.4,0,7);c.fill();c.globalAlpha=1;
+    c.strokeStyle="rgba(226,232,240,.9)";c.beginPath();c.arc(0,20,9,Math.PI*0.15,Math.PI*0.85);c.stroke();
+    c.restore();
   }
 }
 
