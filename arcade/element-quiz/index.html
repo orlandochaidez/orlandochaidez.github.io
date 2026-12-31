@@ -40,6 +40,9 @@
   #choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
   #choices button{background:#2b303c;color:#fff;border:2px solid #343c4d;border-radius:14px;padding:16px 8px;font-size:16px;font-weight:800;cursor:pointer}
   #choices button:active{background:#3a4256}
+  #worldBoard{margin-top:16px;background:#232833;border:1px solid #343c4d;border-radius:16px;padding:12px 14px;display:none}
+  #worldBoard h2{font-size:15px;margin:0 0 4px;letter-spacing:1px}
+  #worldBoard .wsub{color:#9aa3b2;font-size:12.5px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -51,12 +54,14 @@
     <div>SCORE<b id="hudScore">0</b></div>
     <div>STREAK<b id="hudStreak">0</b></div>
     <div>BEST<b id="hudBest">–</b></div>
+    <div>🌍 WORLD<b id="hudWorld">…</b></div>
   </div>
   <div id="stage"><div id="big">READY?</div><div id="stageHint">periodic table speed round</div></div>
   <div class="bar"><i id="prog"></i></div>
   <div id="choices"></div>
   <div id="msg">+10 per element, streak bonus, wrong −5.<small>Gold is Au. Blame the Romans.</small></div>
   <button id="start">▶ START</button>
+  <div id="worldBoard"></div>
   <div id="history"><h2>📜 PREVIOUS SCORES</h2><div id="histSummary">No games yet — your runs will show up here.</div><div id="histList"></div></div>
   <footer><a href="../index.html">← all games</a></footer>
 </div>
@@ -150,6 +155,7 @@ function endGame(){
   const total=G.correct+G.wrong,acc=total?Math.round(G.correct/total*100):0;
   const r=rating(G.score);
   history.unshift({t:Date.now(),score:G.score,rating:r,detail:G.correct+' correct · '+acc+'% accuracy'});
+  worldSubmit(G.score);
   history=history.slice(0,50);saveHistory();renderHistory();hud();
   document.getElementById('big').textContent='DONE';
   setMsg(r+'<small>'+G.score+' pts · '+G.correct+' correct · '+acc+'% accuracy</small>');
@@ -163,6 +169,51 @@ document.getElementById('start').addEventListener('click',startGame);
 hud();renderHistory();
 window.__element={startGame:startGame,answer:answer,endGame:endGame,state:()=>G,history:()=>history,rating:rating,ELEMENTS:ELEMENTS};
 
+
+/* ===== worldwide board (anonymous, forever) — Orlando Toys Supabase.
+   Until the element_scores table exists the game runs in local mode and flips live on its own. ===== */
+const SB_URL='https://fobjrbrkoochgbuijzfj.supabase.co';
+const SB_KEY='sb_publishable_um44GLENWixFzDjh7YwWUA_s2rcF_FR';
+const W={live:false,top:[],total:0,myRank:0};
+function sbHeaders(x){return Object.assign({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},x||{});}
+function fmtScore(s){return s+' pts';}
+function worldLoad(){
+  if(typeof fetch!=='function')return Promise.resolve(false);
+  const topP=fetch(SB_URL+'/rest/v1/element_scores?select=score,created_at&order=score.desc,created_at.asc&limit=10',{headers:sbHeaders()})
+    .then(r=>{if(!r.ok)throw 0;return r.json();});
+  const cntP=fetch(SB_URL+'/rest/v1/element_scores?select=id',{headers:sbHeaders({Prefer:'count=exact',Range:'0-0'})})
+    .then(r=>{const cr=r.headers.get('content-range')||'';const t=parseInt((cr.split('/')[1]||''),10);return isNaN(t)?0:t;}).catch(()=>0);
+  return Promise.all([topP,cntP]).then(([rows,total])=>{
+    W.live=true;W.top=rows||[];W.total=total;
+    document.getElementById('hudWorld').textContent=W.top.length?fmtScore(W.top[0].score):'—';
+    renderWorld(0);return true;
+  }).catch(()=>{W.live=false;document.getElementById('hudWorld').textContent='local';renderWorld(0);return false;});
+}
+function worldSubmit(myScore){
+  myScore=Math.round(myScore);
+  if(!W.live||!(myScore>=1&&myScore<=10000))return Promise.resolve(false);
+  return fetch(SB_URL+'/rest/v1/element_scores',{method:'POST',headers:sbHeaders({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify({score:myScore})})
+    .then(r=>{if(!r.ok)throw 0;
+      return fetch(SB_URL+'/rest/v1/element_scores?select=id&score=gt.'+myScore,{headers:sbHeaders({Prefer:'count=exact',Range:'0-0'})});})
+    .then(r=>{const cr=(r&&r.headers&&r.headers.get('content-range'))||'';const above=parseInt((cr.split('/')[1]||''),10);
+      W.myRank=(isNaN(above)?0:above)+1;
+      return worldLoad().then(()=>{renderWorld(myScore);return true;});})
+    .catch(()=>false);
+}
+function renderWorld(myScore){
+  const b=document.getElementById('worldBoard');if(!b)return;
+  if(!W.live){b.style.display='none';return;}
+  const rows=W.top.slice(0,5).map((r,i)=>{
+    const d=new Date(r.created_at);
+    const when=(d.getMonth()+1)+'/'+d.getDate()+'/'+String(d.getFullYear()).slice(2);
+    return '<div class="hrow"><span class="hs">#'+(i+1)+'</span><span class="hm">'+fmtScore(r.score)+'</span><span class="hd">'+when+'</span></div>';
+  }).join('');
+  b.innerHTML='<h2>🌍 WORLD TOP 5</h2><div class="wsub">'+'best score'+' · '+W.total+' games played worldwide</div>'+
+    (rows||'<div class="wsub">No scores yet — be the first.</div>')+
+    (myScore>0&&W.myRank?'<div class="hrow best"><span class="hs">YOU</span><span class="hm">'+fmtScore(myScore)+' ranks #'+W.myRank+' worldwide</span></div>':'');
+  b.style.display='block';
+}
+worldLoad();setInterval(()=>{if(!W.live)worldLoad();},45000);
 </script>
 </body>
 </html>
