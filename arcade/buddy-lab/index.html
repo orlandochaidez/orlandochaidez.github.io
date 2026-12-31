@@ -1,0 +1,307 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Buddy Lab — Ragdoll Toy</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{margin:0;font-family:system-ui;background:linear-gradient(180deg,#1b1035,#3b1d5e);color:#fff;overflow:hidden}
+.wrap{max-width:760px;margin:0 auto;padding:10px 12px;height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top a{color:#fff;text-decoration:none;font-weight:900;background:rgba(255,255,255,.14);padding:8px 12px;border-radius:999px}
+.pill{background:rgba(255,255,255,.14);padding:8px 12px;border-radius:999px;font-weight:1000}
+h1{margin:8px 0 2px;font-size:28px}.sub{margin:0 0 8px;color:#d8c9ff;font-weight:700;font-size:14px}
+#stage{position:relative;flex:1;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#ffe8c9,#ffd3a6 62%,#c98a5a);box-shadow:0 10px 30px rgba(0,0,0,.35);touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#face{position:absolute;top:10px;left:12px;background:rgba(255,255,255,.92);color:#3b1d5e;border-radius:16px;padding:7px 12px;font-weight:1000;z-index:2}
+.tools{display:flex;gap:7px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none}
+.tools::-webkit-scrollbar{display:none}
+.tool{flex:0 0 auto;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;border-radius:18px;padding:9px 11px;font-weight:1000;cursor:pointer;text-align:center;min-width:74px}
+.tool small{display:block;font-size:11px;color:#ffd23f}
+.tool.on{background:#ffd23f;color:#3b1d5e;border-color:#ffd23f}
+.tool.on small{color:#3b1d5e}
+.tool.locked{opacity:.55}
+.modes{display:flex;gap:7px;padding:4px 2px 2px;overflow-x:auto;scrollbar-width:none}
+.mode{flex:1;border:0;border-radius:999px;padding:10px 6px;font-weight:1000;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;white-space:nowrap}
+.mode.on{background:#22c55e}
+#msg{text-align:center;font-weight:800;color:#ffe8c9;min-height:20px;font-size:14px}
+</style></head><body>
+<div class="wrap">
+<div class="top"><a href="../index.html">← games</a><span class="pill">💰 $<span id="money">0</span></span><span class="pill">😵 <span id="pain">0</span></span></div>
+<h1>🧸 Buddy Lab</h1><p class="sub">Grab him. Stretch him with two fingers. Earn cash, unlock chaos.</p>
+<div id="stage"><div id="face">🙂 Buddy is chilling</div><canvas id="cv"></canvas></div>
+<div class="tools" id="tools"></div>
+<div class="modes" id="modes"></div>
+<div id="msg">Drag Buddy around — two fingers = Stretch Armstrong mode</div>
+</div>
+<script>
+const {Engine,Bodies,Body,Composite,Constraint,Mouse,MouseConstraint,Events,Vector}=Matter;
+const stage=document.getElementById('stage'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=600,H=520;
+const engine=Engine.create();engine.gravity.y=1.1;
+const world=engine.world;
+let money=+localStorage.getItem('buddy-money')||0;
+let owned=new Set(JSON.parse(localStorage.getItem('buddy-owned')||'["hand","bat"]'));
+let tool='hand',mode='normal',pain=0,shattered=false,particles=[],projectiles=[];
+const TOOLS=[
+ {id:'hand',icon:'✋',name:'Grab',cost:0},{id:'bat',icon:'🏏',name:'Bat',cost:0},
+ {id:'grenade',icon:'💣',name:'Grenade',cost:150},{id:'rocket',icon:'🚀',name:'Rocket',cost:400},
+ {id:'anvil',icon:'⚒️',name:'Anvil',cost:250},{id:'tramp',icon:'🤸',name:'Trampoline',cost:100},
+ {id:'hose',icon:'💦',name:'Hose',cost:200}];
+const MODES=[['normal','🧸 Normal'],['stretch','🪢 Stretchy'],['jelly','🍮 Jelly'],['ice','🧊 Ice'],['liquid','🫠 Liquid']];
+let parts={},joints=[];
+function clay(x,y,w,h,r,color,label){
+  const b=Bodies.rectangle(x,y,w,h,{chamfer:{radius:r},restitution:.35,friction:.6,density:.0012,label});
+  b.plugin.color=color;b.plugin.w=w;b.plugin.h=h;return b;
+}
+function buildBuddy(){
+  Object.values(parts).forEach(b=>Composite.remove(world,b));
+  joints.forEach(j=>Composite.remove(world,j));parts={};joints=[];shattered=false;
+  const cx=W/2,cy=H*0.42,s=Math.min(W,H)/520;
+  parts.head=Bodies.circle(cx,cy-105*s,42*s,{restitution:.4,friction:.5,density:.001,label:'head'});
+  parts.head.plugin.color='#f2b183';parts.head.plugin.r=42*s;
+  parts.torso=clay(cx,cy,78*s,105*s,30*s,'#38bdf8','torso');
+  parts.armL=clay(cx-62*s,cy-18*s,26*s,88*s,13*s,'#f2b183','arm');
+  parts.armR=clay(cx+62*s,cy-18*s,26*s,88*s,13*s,'#f2b183','arm');
+  parts.legL=clay(cx-24*s,cy+92*s,30*s,92*s,15*s,'#334155','leg');
+  parts.legR=clay(cx+24*s,cy+92*s,30*s,92*s,15*s,'#334155','leg');
+  Object.values(parts).forEach(b=>{b.plugin.isBuddy=true;Composite.add(world,b);});
+  const link=(a,b,ax,ay,bx,by,len)=>{
+    const j=Constraint.create({bodyA:a,bodyB:b,pointA:{x:ax*s,y:ay*s},pointB:{x:bx*s,y:by*s},length:len*s,stiffness:.75,damping:.08});
+    joints.push(j);Composite.add(world,j);};
+  link(parts.head,parts.torso,0,34,0,-48,8);
+  link(parts.armL,parts.torso,0,-36,-34,-38,6);
+  link(parts.armR,parts.torso,0,-36,34,-38,6);
+  link(parts.legL,parts.torso,0,-40,-20,48,6);
+  link(parts.legR,parts.torso,0,-40,20,48,6);
+  applyMode();
+}
+let walls=[];
+function buildWalls(){
+  walls.forEach(w=>Composite.remove(world,w));walls=[];
+  const opt={isStatic:true,friction:.8,restitution:.25};
+  walls=[Bodies.rectangle(W/2,H+25,W*2,60,opt),Bodies.rectangle(-25,H/2,60,H*2,opt),
+    Bodies.rectangle(W+25,H/2,60,H*2,opt),Bodies.rectangle(W/2,-35,W*2,60,opt)];
+  walls.forEach(w=>Composite.add(world,w));
+}
+function resize(){
+  const r=stage.getBoundingClientRect();W=r.width;H=r.height;
+  cv.width=W*2;cv.height=H*2;ctx.setTransform(2,0,0,2,0,0);
+  buildWalls();
+}
+function applyMode(){
+  const stiff={normal:.75,stretch:.045,jelly:.16,ice:.95,liquid:.05}[mode];
+  joints.forEach(j=>{j.stiffness=stiff;j.damping=mode==='jelly'?.02:.08;});
+  Object.values(parts).forEach(b=>{
+    b.restitution=mode==='jelly'?.85:mode==='ice'?.1:.35;
+    b.friction=mode==='liquid'?.05:.6;
+    if(mode==='ice')Body.setVelocity(b,{x:b.velocity.x*.2,y:b.velocity.y*.2});
+  });
+  document.querySelectorAll('.mode').forEach(el=>el.classList.toggle('on',el.dataset.m===mode));
+  msg({normal:'Normal buddy physics',stretch:'🪢 STRETCHY — grab with two fingers and pull him apart!',
+    jelly:'🍮 Jelly buddy — poke him, he jiggles',ice:'🧊 Ice buddy — slam him and he shatters!',
+    liquid:'🫠 Liquid buddy — he melts and puddles'}[mode]);
+}
+function msg(t){document.getElementById('msg').textContent=t;}
+function earn(n,why){
+  money+=n;pain+=n;
+  localStorage.setItem('buddy-money',money);
+  document.getElementById('money').textContent=money;
+  document.getElementById('pain').textContent=pain;
+  const f=document.getElementById('face');
+  f.textContent=n>25?'😱 OW OW OW +$'+n:n>8?'😖 Oof! +$'+n:'😬 Hey! +$'+n;
+  clearTimeout(earn.t);earn.t=setTimeout(()=>f.textContent='🙂 Buddy is chilling',1400);
+  renderTools();
+}
+Events.on(engine,'collisionStart',e=>{
+  e.pairs.forEach(p=>{
+    const speed=Math.hypot(p.bodyA.velocity.x-p.bodyB.velocity.x,p.bodyA.velocity.y-p.bodyB.velocity.y);
+    const buddy=p.bodyA.plugin.isBuddy||p.bodyB.plugin.isBuddy;
+    if(buddy&&speed>7){
+      earn(Math.min(40,Math.round(speed*2)));
+      if(mode==='ice'&&speed>11&&!shattered)shatter();
+    }
+  });
+});
+function shatter(){
+  shattered=true;
+  Object.values(parts).forEach(b=>{
+    for(let i=0;i<14;i++)particles.push({x:b.position.x,y:b.position.y,
+      vx:(Math.random()-.5)*10,vy:-Math.random()*8-2,r:3+Math.random()*7,
+      color:'#bae6fd',life:90,shape:'shard'});
+    Composite.remove(world,b);
+  });
+  joints.forEach(j=>Composite.remove(world,j));joints=[];
+  earn(60);msg('🧊💥 SHATTERED! Tap Normal to respawn him');
+  document.getElementById('face').textContent='🥶 Buddy is in pieces';
+}
+// tools UI
+function renderTools(){
+  document.getElementById('tools').innerHTML=TOOLS.map(t=>{
+    const has=owned.has(t.id);
+    return `<button class="tool ${tool===t.id?'on':''} ${has?'':'locked'}" data-t="${t.id}">${t.icon} ${t.name}<small>${has?'owned':'$'+t.cost}</small></button>`;
+  }).join('');
+  document.querySelectorAll('.tool').forEach(el=>el.onclick=()=>{
+    const t=TOOLS.find(x=>x.id===el.dataset.t);
+    if(!owned.has(t.id)){
+      if(money<t.cost){msg('Need $'+t.cost+' — go hurt Buddy more 😈');return;}
+      money-=t.cost;owned.add(t.id);
+      localStorage.setItem('buddy-money',money);
+      localStorage.setItem('buddy-owned',JSON.stringify([...owned]));
+      document.getElementById('money').textContent=money;
+      msg('🔓 Unlocked '+t.name+'!');
+    }
+    tool=t.id;renderTools();
+    msg({hand:'✋ Grab and fling him',bat:'🏏 Tap near Buddy to swing',grenade:'💣 Tap to drop a grenade',
+      rocket:'🚀 Tap to launch a rocket',anvil:'⚒️ Tap above Buddy…',tramp:'🤸 Tap floor to place trampoline',
+      hose:'💦 Hold to spray him'}[tool]);
+  });
+}
+document.getElementById('modes').innerHTML=MODES.map(m=>`<button class="mode" data-m="${m[0]}">${m[1]}</button>`).join('');
+document.querySelectorAll('.mode').forEach(el=>el.onclick=()=>{
+  mode=el.dataset.m;
+  if(shattered)buildBuddy();else applyMode();
+});
+// pointer interaction: multi-touch grab + stretch
+const grabs=new Map();
+function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function nearestPart(p){
+  let best=null,bd=1e9;
+  Object.values(parts).forEach(b=>{const d=Math.hypot(b.position.x-p.x,b.position.y-p.y);if(d<bd){bd=d;best=b;}});
+  return bd<110?best:null;
+}
+cv.addEventListener('pointerdown',e=>{
+  cv.setPointerCapture(e.pointerId);
+  const p=pos(e);
+  if(tool==='hand'||mode==='stretch'||mode==='jelly'||mode==='liquid'){
+    const b=nearestPart(p);
+    if(b&&!shattered){
+      const c=Constraint.create({pointA:p,bodyB:b,pointB:{x:p.x-b.position.x,y:p.y-b.position.y},
+        stiffness:mode==='stretch'?.12:.18,damping:.08,length:0});
+      Composite.add(world,c);grabs.set(e.pointerId,{c,last:p,lastT:performance.now()});
+      if(grabs.size===2)msg('🪢 Two-finger stretch! Pull apart!');
+      return;
+    }
+  }
+  useTool(p,e);
+});
+cv.addEventListener('pointermove',e=>{
+  const g=grabs.get(e.pointerId);const p=pos(e);
+  if(g){g.c.pointA=p;g.last=p;g.lastT=performance.now();}
+  if(tool==='hose'&&hosing)spray(p);
+});
+function release(e){
+  const g=grabs.get(e.pointerId);
+  if(g){Composite.remove(world,g.c);grabs.delete(e.pointerId);}
+  hosing=false;
+}
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
+let hosing=false;
+function explode(x,y,power,radius){
+  for(let i=0;i<42;i++)particles.push({x,y,vx:(Math.random()-.5)*16,vy:(Math.random()-.5)*16,
+    r:2+Math.random()*6,color:['#f97316','#ef4444','#facc15','#78716c'][i%4],life:45,shape:'dot'});
+  Object.values(parts).forEach(b=>{
+    const dx=b.position.x-x,dy=b.position.y-y,d=Math.max(30,Math.hypot(dx,dy));
+    if(d<radius)Body.applyForce(b,b.position,{x:dx/d*power*b.mass,y:dy/d*power*b.mass-.02*b.mass});
+  });
+  earn(35);if(navigator.vibrate)navigator.vibrate(90);
+}
+function useTool(p,e){
+  if(shattered){msg('Buddy is shattered — tap a mode to respawn');return;}
+  if(tool==='bat'){
+    const b=nearestPart(p);
+    Object.values(parts).forEach(part=>{
+      const d=Math.hypot(part.position.x-p.x,part.position.y-p.y);
+      if(d<150)Body.applyForce(part,part.position,{x:(part.position.x<p.x?-1:1)*.09*part.mass,y:-.07*part.mass});
+    });
+    particles.push({x:p.x,y:p.y,vx:0,vy:0,r:34,color:'rgba(255,210,63,.5)',life:12,shape:'ring'});
+    earn(15);
+  }else if(tool==='grenade'){
+    const g=Bodies.circle(p.x,p.y,15,{restitution:.55,label:'grenade'});
+    g.plugin.color='#365314';g.plugin.r=15;g.plugin.emoji='💣';
+    Composite.add(world,g);projectiles.push(g);
+    setTimeout(()=>{explode(g.position.x,g.position.y,.16,260);Composite.remove(world,g);},1100);
+  }else if(tool==='rocket'){
+    const dir=p.x<W/2?1:-1;
+    const r=Bodies.rectangle(p.x,p.y,54,18,{label:'rocket',frictionAir:.005});
+    r.plugin.color='#e2e8f0';r.plugin.w=54;r.plugin.h=18;r.plugin.emoji='🚀';
+    Body.setVelocity(r,{x:dir*16,y:-3});Body.setAngle(r,dir>0?-.15:Math.PI+.15);
+    Composite.add(world,r);projectiles.push(r);
+    const iv=setInterval(()=>particles.push({x:r.position.x-dir*28,y:r.position.y,vx:-dir*3,vy:1,r:5,color:'#f97316',life:22,shape:'dot'}),40);
+    setTimeout(()=>{clearInterval(iv);explode(r.position.x,r.position.y,.2,300);Composite.remove(world,r);},1300);
+  }else if(tool==='anvil'){
+    const a=Bodies.rectangle(p.x,40,74,44,{density:.01,label:'anvil'});
+    a.plugin.color='#475569';a.plugin.w=74;a.plugin.h=44;a.plugin.emoji='⚒️';
+    Composite.add(world,a);projectiles.push(a);
+    setTimeout(()=>Composite.remove(world,a),5000);
+  }else if(tool==='tramp'){
+    const t=Bodies.rectangle(p.x,H-18,170,16,{isStatic:true,restitution:1.6,label:'tramp'});
+    t.plugin.color='#ec4899';t.plugin.w=170;t.plugin.h=16;
+    Composite.add(world,t);projectiles.push(t);msg('🤸 Trampoline placed — drop him on it');
+  }else if(tool==='hose'){hosing=true;spray(p);}
+}
+function spray(p){
+  for(let i=0;i<8;i++)particles.push({x:p.x,y:p.y,vx:(Math.random()-.5)*4,vy:2+Math.random()*3,r:3,color:'#38bdf8',life:30,shape:'dot'});
+  Object.values(parts).forEach(b=>{
+    const d=Math.hypot(b.position.x-p.x,b.position.y-p.y);
+    if(d<170)Body.applyForce(b,b.position,{x:(b.position.x-p.x)/d*.012*b.mass,y:.004*b.mass});
+  });
+}
+// drawing
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,r);}
+function drawBody(b){
+  ctx.save();ctx.translate(b.position.x,b.position.y);ctx.rotate(b.angle);
+  let sx=1,sy=1;
+  if(mode==='jelly'){const t=performance.now()/90;sx=1+Math.sin(t+b.id)*.07;sy=1-Math.cos(t+b.id)*.07;}
+  if(mode==='liquid'){sy=.72;sx=1.25;}
+  ctx.scale(sx,sy);
+  ctx.fillStyle=mode==='ice'?'#bae6fd':b.plugin.color||'#999';
+  ctx.strokeStyle='rgba(59,29,94,.55)';ctx.lineWidth=3;
+  if(b.plugin.r){ctx.beginPath();ctx.arc(0,0,b.plugin.r,0,7);ctx.fill();ctx.stroke();}
+  else if(b.plugin.w){roundRect(0,0,b.plugin.w,b.plugin.h,Math.min(16,b.plugin.h/2));ctx.fill();ctx.stroke();}
+  if(b.plugin.emoji){ctx.font='26px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.plugin.emoji,0,0);}
+  ctx.restore();
+}
+function drawFace(){
+  if(shattered||!parts.head)return;
+  const h=parts.head;ctx.save();ctx.translate(h.position.x,h.position.y);ctx.rotate(h.angle*.6);
+  const r=h.plugin.r;
+  ctx.fillStyle='#3b1d5e';
+  const dizzy=pain>0&&performance.now()- (earn.t?0:0)<0;
+  [-.35,.35].forEach(x=>{ctx.beginPath();ctx.arc(x*r,-.15*r,r*.09,0,7);ctx.fill();});
+  ctx.strokeStyle='#3b1d5e';ctx.lineWidth=3.5;ctx.lineCap='round';
+  ctx.beginPath();
+  if(document.getElementById('face').textContent.includes('OW'))ctx.arc(0,.38*r,r*.18,0,7);
+  else ctx.arc(0,.18*r,r*.42,.15*Math.PI,.85*Math.PI);
+  ctx.stroke();ctx.restore();
+}
+function frame(){
+  Engine.update(engine,1000/60);
+  ctx.clearRect(0,0,W,H);
+  // room
+  ctx.fillStyle='rgba(255,255,255,.35)';
+  ctx.beginPath();ctx.arc(W*.82,H*.16,44,0,7);ctx.fill();
+  ctx.fillStyle='#a16207';ctx.fillRect(0,H-10,W,10);
+  ctx.fillStyle='rgba(120,72,20,.25)';
+  for(let x=0;x<W;x+=64)ctx.fillRect(x,H-10,3,10);
+  // joints
+  ctx.strokeStyle='rgba(59,29,94,.35)';ctx.lineWidth=5;ctx.lineCap='round';
+  joints.forEach(j=>{
+    const a=Vector.add(j.bodyA.position,j.pointA),b=Vector.add(j.bodyB.position,j.pointB);
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  });
+  projectiles.forEach(drawBody);
+  if(!shattered){Object.values(parts).forEach(drawBody);drawFace();}
+  particles=particles.filter(p=>p.life-->0);
+  particles.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.vy+=p.shape==='shard'?.35:.12;
+    ctx.globalAlpha=Math.min(1,p.life/25);ctx.fillStyle=p.color;
+    if(p.shape==='ring'){ctx.strokeStyle=p.color;ctx.lineWidth=6;ctx.beginPath();ctx.arc(p.x,p.y,p.r+(12-p.life)*4,0,7);ctx.stroke();}
+    else{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();}
+    ctx.globalAlpha=1;
+  });
+  requestAnimationFrame(frame);
+}
+resize();buildBuddy();renderTools();
+document.getElementById('money').textContent=money;
+window.addEventListener('resize',()=>{resize();});
+frame();
+</script></body></html>
