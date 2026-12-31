@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Orlando. — spines test</title>
-<meta name="theme-color" content="#f4efe6">
+<meta name="theme-color" content="#f4efe6"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#f4efe6;color:#1c1917;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
@@ -12,7 +12,7 @@ header{text-align:center;padding:calc(14px + env(safe-area-inset-top)) 16px 4px}
 header p{margin:2px 0 0;font-size:13px;letter-spacing:3px;text-transform:uppercase;opacity:.55}
 #crumb{height:34px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700}
 #back{display:none;border:1.5px solid #1c1917;background:transparent;border-radius:999px;padding:5px 16px;font:700 14px system-ui;cursor:pointer}
-#shelf{flex:1;display:flex;align-items:stretch;gap:7px;overflow-x:auto;overflow-y:hidden;padding:10px 42vw 12px;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+#shelf{touch-action:pan-x;flex:1;display:flex;align-items:stretch;gap:7px;overflow-x:auto;overflow-y:hidden;padding:10px 42vw 12px;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 #shelf::-webkit-scrollbar{display:none}
 .spine{position:relative;flex:0 0 auto;width:52px;border-radius:14px;cursor:pointer;overflow:hidden;scroll-snap-align:center;
   box-shadow:0 14px 28px rgba(60,45,25,.28),inset 0 0 0 1px rgba(0,0,0,.12);
@@ -53,7 +53,7 @@ var REAL={"Chimp Test":"monkey","Brain Games":"brain","Snake":"snakeskin","Boop 
 
 var GALAXYIMG=new Image();GALAXYIMG.src=DATA.mats.galaxy;
 var TEXIMGS=DATA.tex.map(function(src){var im=new Image();im.src=src;return im});
-var CUSTOM={"Pong":"pong","Brick Breaker":"brick","Rack & Roll":"pool","Pocket Putt":"golf","Tetris":"tetris","Pac-Man":"pac","Ringo":"ringo","Classics":"golf","Flick Hoops":"hoops","Casino":"roulette","Brand RPG":"rpg","Freeze Frame":"freeze","Fractals":"fractal","TILT.":"tilt","Lemonade Enterprise":"lemonade","Learn":"book","The Fridge":"fridge","Muscle Anatomy 3D":"muscle","The Holy Shelf":"bible","Fast Food Deals":"fastfood","Grocery Price Watch":"grocery","Material Matcher":"materials","Other Games":"tilt","What To Eat?":"eat","What To Do?":"todo","Cosmos":"cosmos"};
+var CUSTOM={"Pong":"pong","Brick Breaker":"brick","Rack & Roll":"pool","Pocket Putt":"golf","Tetris":"tetris","Pac-Man":"pac","Ringo":"ringo","Classics":"golf","Flick Hoops":"hoops","Casino":"roulette","Brand RPG":"rpg","Freeze Frame":"freeze","Fractals":"fractal","TILT.":"tilt","Lemonade Enterprise":"lemonade","Learn":"book","The Fridge":"fridge","Muscle Anatomy 3D":"muscle","The Holy Shelf":"bible","Fast Food Deals":"fastfood","Grocery Price Watch":"grocery","Material Matcher":"materials","Other Games":"tilt","What To Eat?":"eat","What To Do?":"todo",};
 var anims=[];
 function startAnims(){
   anims.forEach(function(a){cancelAnimationFrame(a)});anims=[];
@@ -407,6 +407,5 @@ function updateSel(){
 var ticking=false;
 shelf.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(function(){updateSel();ticking=false})}});
 backBtn.onclick=function(){parent=null;backBtn.style.display='none';crumbTxt.textContent='swipe · tap a folder to open it · tap again to go';render(DATA.top,false)};
-window.addEventListener('resize',function(){scrollToIdx(selIdx,true);updateSel()});
 render(DATA.top,false);
 </script></body></html>
