@@ -361,7 +361,7 @@ function drawGame(c,kind,w,h,t){
     c.strokeStyle="rgba(226,232,240,.9)";c.beginPath();c.arc(0,20,9,Math.PI*0.15,Math.PI*0.85);c.stroke();
     c.restore();
   }
-  else if(kind==="buddy"){bg("#fef3c7");c.strokeStyle="#92400e";c.lineWidth=7;c.lineCap="round";c.beginPath();c.moveTo(w*0.5,h*0.42);c.lineTo(w*0.5,h*0.62);c.moveTo(w*0.5,h*0.48);c.lineTo(w*0.22,h*0.58);c.moveTo(w*0.5,h*0.48);c.lineTo(w*0.78,h*0.38);c.moveTo(w*0.5,h*0.62);c.lineTo(w*0.3,h*0.8);c.moveTo(w*0.5,h*0.62);c.lineTo(w*0.7,h*0.8);c.stroke();c.fillStyle="#fde68a";c.beginPath();c.arc(w*0.5,h*0.32,w*0.3,0,7);c.fill();c.strokeStyle="#92400e";c.lineWidth=4;c.stroke();c.fillStyle="#111";c.beginPath();c.arc(w*0.4,h*0.3,4,0,7);c.arc(w*0.6,h*0.3,4,0,7);c.fill();c.strokeStyle="#111";c.lineWidth=3.5;c.beginPath();c.arc(w*0.5,h*0.35,w*0.14,0.3,Math.PI-0.3);c.stroke();txt("🧪",h*0.9,34)}}
+  else if(kind==="buddy"){c.fillStyle="#fef3c7";c.fillRect(0,0,w,h);c.strokeStyle="#92400e";c.lineWidth=7;c.lineCap="round";c.beginPath();c.moveTo(w*0.5,h*0.42);c.lineTo(w*0.5,h*0.62);c.moveTo(w*0.5,h*0.48);c.lineTo(w*0.22,h*0.58);c.moveTo(w*0.5,h*0.48);c.lineTo(w*0.78,h*0.38);c.moveTo(w*0.5,h*0.62);c.lineTo(w*0.3,h*0.8);c.moveTo(w*0.5,h*0.62);c.lineTo(w*0.7,h*0.8);c.stroke();c.fillStyle="#fde68a";c.beginPath();c.arc(w*0.5,h*0.32,w*0.3,0,7);c.fill();c.strokeStyle="#92400e";c.lineWidth=4;c.stroke();c.fillStyle="#111";c.beginPath();c.arc(w*0.4,h*0.3,4,0,7);c.arc(w*0.6,h*0.3,4,0,7);c.fill();c.strokeStyle="#111";c.lineWidth=3.5;c.beginPath();c.arc(w*0.5,h*0.35,w*0.14,0.3,Math.PI-0.3);c.stroke();c.font="34px system-ui";c.textAlign="center";c.fillText("🧪",w/2,h*0.9)}
   else if(kind.indexOf("brain:")===0){
     var g=kind.slice(6);
     function bg(col){c.fillStyle=col;c.fillRect(0,0,w,h)}
