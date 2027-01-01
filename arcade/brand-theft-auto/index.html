@@ -424,6 +424,29 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
         S.terrazzaDay=S.day; const loot=Math.random()<0.4?5+Math.floor(Math.random()*16):0; if(loot) earn(loot);
         S.mood=clamp(S.mood+5);
         addLog(loot?('Brandino explored La Terrazza and found $'+loot+' in the old register. The ghost cook nodded approvingly.'):'Brandino explored La Terrazza. Menus still on the tables, like everybody just stepped out in 2009.'); break; }
+      case 'container': {
+        const st=S.container||0;
+        if(st===6){ addLog('The good container is home, washed, and back in the cabinet where it belongs. Mom checks it daily. Trust, but verify.'); break; }
+        if(scene==='home' && st===0){ S.container=1; S.mood=clamp(S.mood-5);
+          addLog('🥡 QUEST: Mom\'s Good Container. Mom sent Brandino out with leftovers in THE good container — the one with the lid that actually seals — and it never came home. Last place he remembers having it: Shotz. Find it before she starts asking questions. She is already asking questions.'); break; }
+        if(scene==='home' && st===5){ S.container=6; touchMom(15); S.mood=clamp(S.mood+14); S.energy=clamp(S.energy+10);
+          addLog('🥡🏆 Brandino returned the good container, washed. Mom inspected the lid seal like a jeweler. It sealed. She nodded once — the highest honor — and filled it with fresh leftovers. Mom Rep way up.'); passTime(1); break; }
+        if(scene==='home'){ addLog('Mom: “Shotz, Brandino. Start at Shotz. And don\'t come home without it.” The cats watched him leave. They know something.'); break; }
+        if(scene==='shotz' && st===1){ S.container=2;
+          addLog('The Shotz bartender: “The good container? Yeah, J-Dawg took it. Said he was ‘holding it for Brandino.’ He\'s at the Bowl, probably polishing his 169.”'); break; }
+        if(scene==='shotz'){ addLog(st<1?'The bartender: “Container? Talk to your mom first, Brandino.”':'The bartender: “J-Dawg. The Bowl. Go.”'); break; }
+        if(scene==='bowl' && st===2){ S.container=3;
+          addLog('J-Dawg: “The container? I gave it to Eddie. He said he\'d trade it back for weed money. I don\'t make the rules. Also, 169.” Eddie\'s at the factory dock.'); break; }
+        if(scene==='bowl'){ addLog(st<2?'J-Dawg: “169.” That is all he said.':'J-Dawg: “Eddie. Factory dock. Bring money. Also, 169.”'); break; }
+        if(scene==='factory' && st===3){
+          if(S.inv.weed>0){ S.inv.weed--; S.container=5;
+            addLog('Eddie: “Yo dawg, the good container, yo dawg, I been keeping it safe, yo dawg. One bag and it\'s yours, yo dawg, let\'s get the money and the leftovers, yo dawg.” Trade done. Container recovered. Get it home to Mom.'); }
+          else if(spend(10)){ S.container=5;
+            addLog('Eddie: “Yo dawg, ten dollars, yo dawg, that\'s the container tax, yo dawg, let\'s get the money, yo dawg.” Container recovered. Get it home to Mom.'); }
+          else addLog('Eddie: “Yo dawg, I got the good container, yo dawg, but it\'s $10 or a bag, yo dawg, business is business, yo dawg.”');
+          break; }
+        if(scene==='factory'){ addLog(st<3?'Eddie: “Yo dawg, let\'s get the money, yo dawg.”':'Eddie: “Yo dawg, take that container home, yo dawg, your mom scares me, yo dawg.”'); break; }
+        break; }
       case 'petCats': {
         S.catPets=(S.catPets||0)+1; S.mood=clamp(S.mood+6); S.health=clamp(S.health+1);
         addLog(pick(['Brandino pet the cats. All of them. It took a while. Worth it. (Cat-petting sessions: '+S.catPets+')',
@@ -498,6 +521,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
     scrapHunt:['🏭 Hunt for Scrap','1 hr · sell what you haul · once a day',1],
     exploreBakery:['🍞 Explore the Bakery','free · bread archaeology · once a day',0],
     exploreTerrazza:['🌮 Explore La Terrazza','free · kitchen ghosts · once a day',0],
+    container:['🥡 The Good Container','quest · Mom\'s good one · follow the trail',1],
     petCats:['🐱 Pet the Cats','all 43 · mood ++ · lap knighthood possible',1], feedCats:['🐟 Feed the Cats','needs cat food · Mom Rep ++ · 1 hr',0],
     eternalSnack:['🧁 Eternal Snack Cake','$2 · baked 2012 · still soft',1], exploreWonder:['👻 Explore the Outlet','free · ghost shelves · once a day',0],
     bearBurger:['🍔 Blind Bear Burger','$13 · scratch kitchen · energy ++',1], bearCocktail:['🍹 Craft Cocktail','$11 · bear-y fancy · mood ++',0],
@@ -617,7 +641,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
   const PAL_SPARKLE={H:'#3a2a1a',S:'#c98d5f',T:'#2e7a4e',G:'#2e7a4e',P:'#33383f',R:'#191919',stringy:true};
   const PAL_WONDER={H:'#e8e2d4',S:'#f6ecd9',T:'#e8e2d4',G:'#e8e2d4',P:'#cfd6da',R:'#e8e2d4'};
   const PAL_SAL={H:'#2a2a2e',S:'#d99e63',T:'#c9403d',G:'#c9403d',P:'#2e2a26',R:'#5d4a36'};
-  const MOM_LINES=["Don't sit there, that's Biscuit's chair. They're all Biscuit's chairs.","I counted the cats this morning. I stopped at forty. I got scared.","That one? That's Chairman Meow. He runs the kitchen now.","The orange one talks. I don't acknowledge it anymore.","Did you eat? You're always not eating.","Your cousin's doing GREAT, by the way.","I saved you a plate. It's in the fridge.","That factory better appreciate you.","Call your aunt. She asks about you.","You look thin. Sit. I'm making something."];
+  const MOM_LINES=["Brandino. Where is my good container. THE good one.","Don't sit there, that's Biscuit's chair. They're all Biscuit's chairs.","I counted the cats this morning. I stopped at forty. I got scared.","That one? That's Chairman Meow. He runs the kitchen now.","The orange one talks. I don't acknowledge it anymore.","Did you eat? You're always not eating.","Your cousin's doing GREAT, by the way.","I saved you a plate. It's in the fridge.","That factory better appreciate you.","Call your aunt. She asks about you.","You look thin. Sit. I'm making something."];
   function drawPeep(x,y,pal,frame,faceLeft,pxs){
     let rows=(pal.spr||SPR).slice();
     if(!pal.spr && frame===1){ for(let r=10;r<16;r++) rows[r]=LEGS_B[r]; } // stride frame swaps ONLY the legs — swapping the whole sprite made heads vanish (the "blinking gingers" bug)
@@ -704,7 +728,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
       water:[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[0,11],[0,12],[0,13],[0,14],[0,15],[0,16],[0,17],[0,18],[0,19],[2,17],[2,18],[3,18]],
       props:[[1,1,'tree'],[18,1,'tree'],[1,6,'tree'],[1,10,'tree'],[18,7,'tree'],[18,11,'tree'],[18,9,'car'],[1,16,'tree'],[17,16,'tree'],[18,18,'tree'],[15,17,'flag'],[4,19,'tree']],
       spots:[
-        {p:[8.4,5.9],r:1.15,acts:['buyWeed','comboStrain'],place:'factory',label:'Eddie'}
+        {p:[8.4,5.9],r:1.15,acts:['buyWeed','comboStrain','container'],place:'factory',label:'Eddie'}
       ],
       doors:{ '8,5':{to:'factory',at:[5,5]}, '8,8':{to:'steel',at:[4,4.5]}, '8,11':{to:'wedgewood',at:[4,4.5]}, '8,12':{to:'liquor',at:[2,5]}, '8,14':{to:'circlek',at:[2,3.5]},
               '11,4':{to:'home',at:[4,6]}, '11,6':{to:'schwebels',at:[4,4.5]}, '11,10':{to:'shotz',at:[6,4]},
@@ -771,7 +795,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
         {i0:2,j0:4,i1:3,j1:5,h:8,wall:'#4a3220',roof:'#5d4028',emoji:'🥃'},
         {i0:3,j0:3,i1:6,j1:5,h:7,wall:'#5d3a1e',roof:'#177a4c',emoji:'🎱',label:'POOL',labelC:'#ffe9a8'}
       ],
-      spots:[ {p:[3.5,2.4],r:1.6,acts:['shotzBeer','shotzShot','comboShotz'],place:'shotz',label:'Bar'},
+      spots:[ {p:[3.5,2.4],r:1.6,acts:['shotzBeer','shotzShot','comboShotz','container'],place:'shotz',label:'Bar'},
               {p:[6.7,4],r:1.35,acts:['poolGame'],place:'shotz',label:'Pool table'},
               {p:[4.5,5.4],r:1.35,acts:['poolGame'],place:'shotz',label:'Pool table'} ],
       doors:{ '6,5':{to:'town',at:[9.5,10.6]} },
@@ -798,7 +822,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
         {i0:6,j0:5,i1:8,j1:6,h:6,wall:'#31517a',roof:'#3f6494',emoji:'🪑'}
       ],
       spots:[
-        {p:[2,1.7],r:1.35,acts:['bowlGame'],place:'bowl',label:'Shoe counter'},
+        {p:[2,1.7],r:1.35,acts:['bowlGame','container'],place:'bowl',label:'Shoe counter'},
         {p:[7,2.5],r:1.8,acts:['bowlGame'],place:'bowl',label:'Lane 3'}
       ],
       doors:{ '1,6':{to:'town',at:[9.6,12.4]} },
@@ -1325,7 +1349,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
   function allSpots(){
     if(scene==='town') return rtSpots();
     const list=curScene().spots.slice();
-    if(scene==='home') list.push({p:[mom.i,mom.j],r:1.3,acts:['chillMom'],place:'home',label:'Mom',dyn:true});
+    if(scene==='home') list.push({p:[mom.i,mom.j],r:1.3,acts:['chillMom','container'],place:'home',label:'Mom',dyn:true});
     return list;
   }
   let curSpotKey='';
