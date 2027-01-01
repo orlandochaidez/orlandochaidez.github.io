@@ -154,7 +154,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
     factory:{name:"🔪 Knife Sharpening Factory", text:"The good money. Eight hours of sparks, blades, and trying not to lose a fingertip. Eddie hangs by the loading dock outside."},
     liquor:{name:"🍾 Liquor Store", text:"Brandino can work the register here — and it's the spot for beer, bottles, and cigs."},
     shotz:{name:"🍸 Shotz", text:"The neighborhood bar — and let's be honest, the pool table is the main attraction. Half the regulars only come for that table."},
-    bowl:{name:"🎳 West Side Bowl", text:"IT'S OPEN. The balls are chipped, Lane 3 slopes like it has opinions, and there hasn't been a pool table in here in years. Brandino is about to put up a number anyway."},
+    bowl:{name:"🎳 West Side Bowl", text:"IT'S OPEN. The balls are chipped, Lane 3 slopes like it has opinions, and J-Dawg's 169 is on the wall like scripture. Beat it and he pays $50. He will not shut up until somebody does."},
     hunan:{name:"🥡 Hunan Express", text:"The good Chinese spot next to the Bowl. Plates that undo a whole factory shift, egg rolls that fix a mood."},
     circlek:{name:"⛽ Circle K", text:"Snacks, scratchers, and 24-hour fluorescent-light honesty. Brandino's third home, honestly."},
     wedgewood:{name:'Wedgewood Pizzeria', text:'Wedgewood. The ovens are roaring, the line is real, and nobody in the Valley has ever once said \'let\'s just get Domino\'s.\''},
@@ -338,6 +338,8 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
         addLog('Brandino took a shot at Shotz. Immediate confidence boost.'); passTime(1); break;
       case 'bowlGame': {
         if(BG.open) break;
+        if((S.bowlBest||0)>169 && !S.beat169){ S.beat169=true; earn(50);
+          addLog('🎳🏆 J-Dawg checked the wall, checked Brandino\'s best ('+S.bowlBest+'), and paid the $50 on the spot. “A bet\'s a bet.”'); }
         if(!spend(6)){ addLog('Brandino needs $6 to bowl. The shoe guy does not do charity.'); break; }
         openBowling(); break; }
       case 'buyPlate':
@@ -609,6 +611,7 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
   const PAL_BARISTA={H:'#14100c',S:'#d9a06b',T:'#2e5e4e',G:'#2e5e4e',P:'#26221f',R:'#191919'};
   const PAL_DOLLAR={H:'#20242c',S:'#f7d3ac',T:'#f5c542',G:'#f5c542',P:'#33383f',R:'#191919'};
   const PAL_GHOSTCOOK={H:'#e8e8e8',S:'#f6ecd9',T:'#e8e8e8',G:'#e8e8e8',P:'#cfd6da',R:'#e8e8e8'};
+  const PAL_JDAWG={H:'#14161c',S:'#8a5a3b',T:'#c0392b',G:'#c0392b',P:'#23262e',R:'#f2f2f2'};
   const PAL_BEAR={H:'#5b3a1e',S:'#d9a06b',T:'#3a3a3a',G:'#3a3a3a',P:'#26221f',R:'#111111'};
   const PAL_MILLER={H:'#d8d3c8',S:'#eec39a',T:'#7a6a55',G:'#7a6a55',P:'#5d4a36',R:'#4a4038'};
   const PAL_SPARKLE={H:'#3a2a1a',S:'#c98d5f',T:'#2e7a4e',G:'#2e7a4e',P:'#33383f',R:'#191919',stringy:true};
@@ -801,7 +804,8 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
       doors:{ '1,6':{to:'town',at:[9.6,12.4]} },
       npcs:[ {p:[3.6,1.2],pal:PAL_BOWL_ATT,off:0,lines:["Pool table? Gone for years, hon.","That ball's chipped. They all are.","Lane 3 slopes. We don't talk about it.","Shoes are included. Dignity's free.","Half our regulars are at Shotz now. Pool."]},
              {p:[5.4,5.5],pal:PAL_STU1,off:5,lines:["Man, I miss the pool table in here.","Ain't been a pool table here in years.","Half the homies at Shotz? Pool table.","They took our table. We never healed.","That ball's chipped, I swear on Lane 3."]},
-             {p:[7.2,6.4],pal:PAL_DALE,off:10,lines:["This lane slopes. Watch the ball.","Chipped ball. Crooked lane. Classic.","I only gutter on the crooked lane.","Shotz got pool. We got... this slope.","That ball wobbled. Y'all saw it wobble."]} ]
+             {p:[7.2,6.4],pal:PAL_DALE,off:10,lines:["This lane slopes. Watch the ball.","Chipped ball. Crooked lane. Classic.","I only gutter on the crooked lane.","Shotz got pool. We got... this slope.","That ball wobbled. Y'all saw it wobble."]},
+             {p:[8.4,5.6],pal:PAL_JDAWG,off:3,lines:["169. One. Six. Nine. On THESE lanes.","Beat my 169 and I got $50 with your name on it. You won't.","Chipped ball? Crooked lane? I bowled 169 anyway. Built different.","Nice. Wait, the score. 169. Focus.","Everybody talks. The wall don't lie. 169."]} ]
     },
     hunan:{ w:8,h:6,oy:80,walls:true,zoom:1.75,sign:{text:'🥡 HUNAN EXPRESS',at:[4,0],c:'#ffb03a'},
       floor(i,j){ return (i+j)%2?'#a34a3a':'#964233'; },
@@ -1914,6 +1918,11 @@ document.getElementById('ageNo').onclick=function(){location.href='../kitten-maz
       const moodGain=score>=200?20:score>=160?17:score>=120?14:score>=90?11:score>=60?8:5;
       S.energy=clamp(S.energy-4); S.mood=clamp(S.mood+moodGain);
       addLog('Brandino bowled a '+score+'. '+flavor+(newBest?' New personal best! 🏆':''));
+      if(score>169 && !S.beat169){ S.beat169=true; earn(50); S.mood=clamp(S.mood+15);
+        addLog('🎳🏆 HE BEAT J-DAWG\'S 169! J-Dawg stared at the scoreboard, then at the wall, then paid the $50 in silence. The Bowl erupted. Legend status: permanent.');
+        flavor='🏆 '+score+' — J-DAWG\'S 169 IS DEAD. He paid the $50. The wall has a new name on it.'; }
+      else if(score===169 && !S.beat169){ addLog('169 EXACTLY. A tie. J-Dawg is doing a victory lap about a TIE. One more pin, Brandino. One.'); }
+      else if(score>=150 && !S.beat169){ addLog('So close to J-Dawg\'s 169 he could taste it. J-Dawg: “169, baby. Nice try though.”'); }
       passTime(1);
       renderHUD(); save();
     }
